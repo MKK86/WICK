@@ -36,6 +36,7 @@ Every level has one main flavour. **Never put two levels of the same main flavou
 | **Light** | Lighting the way, shadow moss, waking Hoot, guiding Pip (later worlds: mirrors and beams) |
 | **Guardian and critters** | Using Snip, Nutkin, Hoot, Shelly, Croak or the Root-Beast as the key piece |
 | **Detour** | High road / low road, walk backward to go forward |
+| **Escape** | A creeping hazard (water, gloom, frost, lava, a furnace line) gets worse during the run; open the way before the trio is trapped |
 
 A world of 20 levels uses every flavour at least twice, and each world finale combines three or more.
 
