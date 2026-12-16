@@ -14,7 +14,9 @@ export function check(data: unknown): Level {
   for (const o of data.fixed)
     if (
       (o.type === "bellows" && !o.target) ||
-      [o.target, o.requires, o.auto].some((x) => x && !ids.has(x))
+      [o.target, o.type === "moth_jar" ? undefined : o.requires, o.auto].some(
+        (x) => x && !ids.has(x),
+      )
     )
       throw Error("Broken link on " + o.id);
   for (const t of data.tray)

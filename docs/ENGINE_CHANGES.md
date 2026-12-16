@@ -1,0 +1,30 @@
+# Phase 2 · Engine and Workshop
+
+## Start
+
+Use Node 24, Python 3 with NumPy and FFmpeg with libvorbis. Run `npm ci`, then `npm run dev`. For a static build run `npm run build` and serve dist with a fallback to index.html. Vite loads campaign JSON at build time. Until the first authored level exists the three files under content/_fixtures are playable instead.
+
+Run `npm run validate`, `npm test`, `npm run test:levels` and `npm run lint`. The replay report is reports/levels.md. The CI job builds a downloadable preview and report. It has read access only. Live deployment, PR comments and automatic artwork commits are disabled.
+
+## Editing
+
+Open /editor or /editor?level=1 (zero-based). The editor works on a copy. Select terrain and tap ordered corners, then Finish shape. Draw a tube with three taps before placing its bellows. Place a gate before its hook, and the log before its beast. Use JSON for IDs, target wiring, text, creature lists, knob ranges, slot rules or custom paths. Reset edited solutions when changing geometry. Erase targets fixed origins and polygon vertices. Tray taps increase inventory and add a slot in slots mode. Test, play through, then Record solution or Record failure. Save downloads a checked file. The menu switches editing and testing. Save before closing.
+
+## Fields and units
+
+- Level id ends in a two-digit level number. Coordinates use 1920 × 1080, down positive. Spawn and goal y are floor heights. Terrain is a simple polygon. Draw top edges left to right. Heights up to 25 units can be stepped onto, including a resting plank. Weight units are independent of area.
+- See schemas and fixtures for the supported snake_case names. Each tutorial slot is a placed part with x and y and optional fixed knobs. Free levels use tray ranges. Tap a placed part for knobs, flipping or removal. Drag to the tray to discard. Two fingers undo. Springs and fans face right by default.
+- Hooks and plates target gate IDs. The weight snaps within 66 units of a hook. Ropes have from, to and optional via IDs. Drop near the nearest pair of anchors, with a pulley to route. A cuttable rope responds to a tap at its placement point in RUN. Knob length is in cells. A fragile plank breaks under Bumble.
+- A moth_jar can require a part via requires. Set auto to a tube ID for automatic release. Pip visits unvisited lights in order of distance. A root_beast requires a gate ID and targets a log. The beast range bounds horizontal travel. The log landing is the centre of its top surface. Set wait to hold the group until the lift completes. Record possess, right or left, stop, action and exit as timestamped taps on the beast. Build taps use at=build. Other taps use at_s, rounded to the closest 120 Hz tick.
+- Scores are local. Rewind replays from tick zero and new input replaces the future. A solve clock keeps counting retries. A level timer never forces a loss. The offline tester has a bounded time horizon. It compares exact final states for all authored replays and winning candidates. It samples 2,400 additional candidates per level, enumerates subsets up to 12 slots and caches equivalent attempts. It reuses recorded tap sequences. A sampled minimum is an upper bound outside finite enumerations. Review unexpected wins before release. Tutorial 03 intentionally costs one part without the moth and two with it. Its par remains two.
+- The spec gives no cutscene example. The provisional schema accepts id, optional music and shots with duration_s plus optional image, text and sound. Playback belongs to the later narrative phase.
+
+## Media
+
+Run `npm run audio` for offline placeholder generation. Dev and build do this automatically. Existing files are preserved. The generated Oggs are build outputs. Replace a track at its configured path before building. The 13 game images are decoded from WICK v0.2. Phaser PNGs are documented alongside them.
+
+`npm run backgrounds` is manual. It uses OPENAI_API_KEY and the forest reference for missing levels only. It can incur API fees. Existing files are skipped. The three fixtures explicitly reference the forest so no image request is needed. The game falls back to the original forest. No key belongs in client code or version control.
+
+## Limits
+
+Local play and exports only. No rankings or server submission. Planck runs at a fixed timestep, with scripted character contacts on top. Test on the intended hardware before claiming cross-device bit identity. Later-world actors and services are outside this phase.

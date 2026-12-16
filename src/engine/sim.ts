@@ -46,6 +46,15 @@ export function position(level: Level, parts: Piece[], p: Piece) {
     return false;
   for (let [key, val] of Object.entries(p.knobs ?? {})) {
     let r = item.knobs?.[key];
+    if (
+      !r &&
+      level.placement === "slots" &&
+      level.slots?.some(
+        (s) =>
+          s.part === p.part && distance(p, s) < 1 && s.knobs?.[key] === val,
+      )
+    )
+      continue;
     if (!r || val < r[0] || val > r[1]) return false;
   }
   if (level.placement === "slots")
@@ -495,7 +504,7 @@ export class Sim {
       }
       let z = surface(a, b, x);
       if (
-        z >= p.y - (p.air ? 0.001 : 4) &&
+        z >= p.y - (p.air ? 0.001 : 25) &&
         z <= y + (p.air ? 0 : 4) &&
         p.vy >= 0
       )

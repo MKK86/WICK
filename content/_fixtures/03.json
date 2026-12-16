@@ -1,0 +1,288 @@
+{
+  "id": "01-03",
+  "world": "01-dark-forest",
+  "title": "The Root-Beast",
+  "intro_text": "Hang the weight. Wake the guardian and lift the log.",
+  "tutorial": true,
+  "difficulty": 3,
+  "teaches": [
+    "lantern_weight",
+    "glow_mushroom"
+  ],
+  "terrain": [
+    {
+      "type": "ground",
+      "points": [
+        [
+          0,
+          780
+        ],
+        [
+          886,
+          780
+        ],
+        [
+          886,
+          1080
+        ],
+        [
+          0,
+          1080
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          1415,
+          780
+        ],
+        [
+          1920,
+          780
+        ],
+        [
+          1920,
+          1080
+        ],
+        [
+          1415,
+          1080
+        ]
+      ]
+    }
+  ],
+  "fixed": [
+    {
+      "type": "root_beast",
+      "id": "root_beast",
+      "x": 298,
+      "y": 780,
+      "target": "log",
+      "requires": "gate",
+      "range": [
+        296,
+        700
+      ]
+    },
+    {
+      "type": "gate",
+      "id": "gate",
+      "x": 595,
+      "y": 780,
+      "height": 446
+    },
+    {
+      "type": "hook",
+      "id": "hook",
+      "x": 753,
+      "y": 344,
+      "target": "gate"
+    },
+    {
+      "type": "log",
+      "id": "log",
+      "x": 579,
+      "y": 710,
+      "landing": [
+        1150,
+        780
+      ],
+      "width": 606,
+      "wait": true
+    },
+    {
+      "type": "moth_jar",
+      "id": "moth_jar",
+      "x": 1513,
+      "y": 316,
+      "requires": "glow_mushroom"
+    },
+    {
+      "type": "burrow",
+      "id": "burrow",
+      "x": 1755,
+      "y": 780
+    }
+  ],
+  "creatures": [
+    {
+      "type": "sleepwalker",
+      "color": "pink"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "teal"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "purple"
+    }
+  ],
+  "spawn": {
+    "x": 195,
+    "y": 780,
+    "direction": "right",
+    "interval_s": 1.1
+  },
+  "tray": [
+    {
+      "part": "lantern_weight",
+      "count": 1
+    },
+    {
+      "part": "glow_mushroom",
+      "count": 1
+    }
+  ],
+  "slots": [
+    {
+      "part": "lantern_weight",
+      "x": 753,
+      "y": 344
+    },
+    {
+      "part": "glow_mushroom",
+      "x": 1492,
+      "y": 780
+    }
+  ],
+  "placement": "slots",
+  "par_parts": 2,
+  "target_times": {
+    "solve_s": 45,
+    "machine_s": 21
+  },
+  "solutions": [
+    {
+      "name": "Lift and rescue",
+      "parts": [
+        {
+          "part": "lantern_weight",
+          "x": 753,
+          "y": 344
+        },
+        {
+          "part": "glow_mushroom",
+          "x": 1492,
+          "y": 780
+        }
+      ],
+      "taps": [
+        {
+          "target": "moth_jar",
+          "at": "build"
+        },
+        {
+          "target": "root_beast",
+          "at_s": 6.5,
+          "action": "possess"
+        },
+        {
+          "target": "root_beast",
+          "at_s": 7,
+          "action": "right"
+        },
+        {
+          "target": "root_beast",
+          "at_s": 8.35,
+          "action": "stop"
+        },
+        {
+          "target": "root_beast",
+          "at_s": 8.5,
+          "action": "action"
+        }
+      ]
+    },
+    {
+      "name": "Lift only",
+      "parts": [
+        {
+          "part": "lantern_weight",
+          "x": 753,
+          "y": 344
+        }
+      ],
+      "taps": [
+        {
+          "target": "root_beast",
+          "at_s": 6.5,
+          "action": "possess"
+        },
+        {
+          "target": "root_beast",
+          "at_s": 7,
+          "action": "right"
+        },
+        {
+          "target": "root_beast",
+          "at_s": 8.35,
+          "action": "stop"
+        },
+        {
+          "target": "root_beast",
+          "at_s": 8.5,
+          "action": "action"
+        }
+      ]
+    }
+  ],
+  "must_fail": [
+    {
+      "name": "No parts",
+      "parts": [],
+      "taps": []
+    },
+    {
+      "name": "No action",
+      "parts": [
+        {
+          "part": "lantern_weight",
+          "x": 753,
+          "y": 344
+        }
+      ],
+      "taps": []
+    },
+    {
+      "name": "Wrong weight",
+      "parts": [
+        {
+          "part": "glow_mushroom",
+          "x": 1492,
+          "y": 780
+        }
+      ],
+      "taps": [
+        {
+          "target": "root_beast",
+          "at_s": 6.5,
+          "action": "possess"
+        },
+        {
+          "target": "root_beast",
+          "at_s": 7,
+          "action": "right"
+        },
+        {
+          "target": "root_beast",
+          "at_s": 8.35,
+          "action": "stop"
+        },
+        {
+          "target": "root_beast",
+          "at_s": 8.5,
+          "action": "action"
+        }
+      ]
+    }
+  ],
+  "background": {
+    "image": "assets/backgrounds/prototype/forest.webp",
+    "scene": "A deep chasm cut through ancient roots"
+  },
+  "story_clues": [],
+  "music_override": null
+}

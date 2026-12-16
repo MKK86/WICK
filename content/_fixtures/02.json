@@ -1,0 +1,247 @@
+{
+  "id": "01-02",
+  "world": "01-dark-forest",
+  "title": "Bellows Line",
+  "intro_text": "Try the spring or fan. A glow draws Pip out.",
+  "tutorial": true,
+  "difficulty": 2,
+  "teaches": [
+    "spring",
+    "fan",
+    "glow_mushroom"
+  ],
+  "terrain": [
+    {
+      "type": "ground",
+      "points": [
+        [
+          0,
+          780
+        ],
+        [
+          1150,
+          780
+        ],
+        [
+          1150,
+          1080
+        ],
+        [
+          0,
+          1080
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          1410,
+          630
+        ],
+        [
+          1920,
+          630
+        ],
+        [
+          1920,
+          1080
+        ],
+        [
+          1410,
+          1080
+        ]
+      ]
+    }
+  ],
+  "fixed": [
+    {
+      "type": "bellows",
+      "id": "bellows",
+      "x": 470,
+      "y": 780,
+      "target": "tube"
+    },
+    {
+      "id": "tube",
+      "type": "tube",
+      "path": [
+        [
+          486,
+          331
+        ],
+        [
+          656,
+          362
+        ],
+        [
+          891,
+          365
+        ],
+        [
+          946,
+          424
+        ],
+        [
+          946,
+          510
+        ]
+      ]
+    },
+    {
+      "type": "moth_jar",
+      "id": "moth_jar",
+      "x": 750,
+      "y": 231,
+      "auto": "tube",
+      "requires": "glow_mushroom"
+    },
+    {
+      "type": "burrow",
+      "id": "burrow",
+      "x": 1795,
+      "y": 630
+    }
+  ],
+  "creatures": [
+    {
+      "type": "sleepwalker",
+      "color": "pink"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "teal"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "purple"
+    }
+  ],
+  "spawn": {
+    "x": 195,
+    "y": 780,
+    "direction": "right",
+    "interval_s": 1.1
+  },
+  "tray": [
+    {
+      "part": "spring",
+      "count": 1
+    },
+    {
+      "part": "fan",
+      "count": 1
+    },
+    {
+      "part": "glow_mushroom",
+      "count": 1
+    }
+  ],
+  "slots": [
+    {
+      "part": "spring",
+      "x": 946,
+      "y": 780,
+      "knobs": {
+        "tension": 1.12,
+        "angle": 30
+      }
+    },
+    {
+      "part": "fan",
+      "x": 1120,
+      "y": 780,
+      "knobs": {
+        "tilt": -30,
+        "strength": 0.72
+      }
+    },
+    {
+      "part": "glow_mushroom",
+      "x": 1280,
+      "y": 348
+    }
+  ],
+  "placement": "slots",
+  "par_parts": 1,
+  "target_times": {
+    "solve_s": 45,
+    "machine_s": 21
+  },
+  "solutions": [
+    {
+      "name": "Spring",
+      "parts": [
+        {
+          "part": "spring",
+          "x": 946,
+          "y": 780,
+          "knobs": {
+            "tension": 1.12,
+            "angle": 30
+          }
+        }
+      ],
+      "taps": []
+    },
+    {
+      "name": "Fan",
+      "parts": [
+        {
+          "part": "fan",
+          "x": 1120,
+          "y": 780,
+          "knobs": {
+            "tilt": -30,
+            "strength": 0.72
+          }
+        }
+      ],
+      "taps": []
+    },
+    {
+      "name": "Spring and glow",
+      "parts": [
+        {
+          "part": "spring",
+          "x": 946,
+          "y": 780,
+          "knobs": {
+            "tension": 1.12,
+            "angle": 30
+          }
+        },
+        {
+          "part": "glow_mushroom",
+          "x": 1280,
+          "y": 348
+        }
+      ],
+      "taps": []
+    }
+  ],
+  "must_fail": [
+    {
+      "name": "No parts",
+      "parts": [],
+      "taps": []
+    },
+    {
+      "name": "Only glow",
+      "parts": [
+        {
+          "part": "glow_mushroom",
+          "x": 1280,
+          "y": 348
+        }
+      ],
+      "taps": []
+    }
+  ],
+  "background": {
+    "image": "assets/backgrounds/prototype/forest.webp",
+    "scene": "A high ridge in the mist"
+  },
+  "story_clues": [],
+  "music_override": null
+}

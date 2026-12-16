@@ -1,0 +1,169 @@
+{
+  "id": "01-01",
+  "world": "01-dark-forest",
+  "title": "The Hanging Jar",
+  "intro_text": "Bridge the gap. Tap the chain to free Pip.",
+  "tutorial": true,
+  "difficulty": 1,
+  "teaches": [
+    "plank"
+  ],
+  "terrain": [
+    {
+      "type": "ground",
+      "points": [
+        [
+          0,
+          780
+        ],
+        [
+          875,
+          780
+        ],
+        [
+          875,
+          1080
+        ],
+        [
+          0,
+          1080
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          1045,
+          780
+        ],
+        [
+          1920,
+          780
+        ],
+        [
+          1920,
+          1080
+        ],
+        [
+          1045,
+          1080
+        ]
+      ]
+    }
+  ],
+  "fixed": [
+    {
+      "type": "moth_jar",
+      "id": "moth_jar",
+      "x": 620,
+      "y": 377
+    },
+    {
+      "type": "burrow",
+      "id": "burrow",
+      "x": 1730,
+      "y": 780
+    }
+  ],
+  "creatures": [
+    {
+      "type": "sleepwalker",
+      "color": "pink"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "teal"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "purple"
+    }
+  ],
+  "spawn": {
+    "x": 195,
+    "y": 780,
+    "direction": "right",
+    "interval_s": 1.1
+  },
+  "tray": [
+    {
+      "part": "plank",
+      "count": 1
+    }
+  ],
+  "slots": [
+    {
+      "part": "plank",
+      "x": 960,
+      "y": 780,
+      "knobs": {
+        "length": 2
+      }
+    }
+  ],
+  "placement": "slots",
+  "par_parts": 1,
+  "target_times": {
+    "solve_s": 45,
+    "machine_s": 21
+  },
+  "solutions": [
+    {
+      "name": "Rescue Pip",
+      "parts": [
+        {
+          "part": "plank",
+          "x": 960,
+          "y": 780,
+          "knobs": {
+            "length": 2
+          }
+        }
+      ],
+      "taps": [
+        {
+          "target": "moth_jar",
+          "at": "build"
+        }
+      ]
+    },
+    {
+      "name": "Simple bridge",
+      "parts": [
+        {
+          "part": "plank",
+          "x": 960,
+          "y": 780,
+          "knobs": {
+            "length": 2
+          }
+        }
+      ],
+      "taps": []
+    }
+  ],
+  "must_fail": [
+    {
+      "name": "No parts",
+      "parts": [],
+      "taps": []
+    },
+    {
+      "name": "Jar only",
+      "parts": [],
+      "taps": [
+        {
+          "target": "moth_jar",
+          "at": "build"
+        }
+      ]
+    }
+  ],
+  "background": {
+    "image": "assets/backgrounds/prototype/forest.webp",
+    "scene": "A mossy trail below hanging jars"
+  },
+  "story_clues": [],
+  "music_override": null
+}
