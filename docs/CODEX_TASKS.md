@@ -14,14 +14,14 @@ Work through the open tasks in order. Before starting, pull the latest `main`. I
 
 ### Task 2: Make the creatures feel alive (motion polish)
 Marek's main feedback: the creatures' movement feels rough. The new sprite frames are in; now polish the motion.
-- [ ] **Smooth rendering:** interpolate positions between the 120 Hz simulation steps and the screen frame rate, so creatures glide instead of stuttering. (Rendering only: the simulation stays deterministic.)
-- [ ] **Walk cycle:** play the 4 walk frames in time with the walking speed, plus a small up-down bob (2–3 px) and a slight lean in the walking direction.
-- [ ] **Squash and stretch:** a quick squash on landing, a stretch when launched by a spring or bellows, a small wobble on bump, then turn around with a short pause (about 0.15 s, visual only).
-- [ ] **Reactions:** use the bump, fall, land, wait and cheer frames at the right moments. Waiting creatures (dark zone, closed gate) idle with sleepy breathing and occasional blinks. Creatures reaching home do the cheer frame and hop into the burrow.
-- [ ] **Bumble:** slower, heavier bob; a small screen shake (very subtle) when it lands or presses a plate.
-- [ ] **Moth:** flap between fly frames, flutter in a soft curve instead of a straight line (visual only; the simulation path stays the same), land frame when resting.
-- [ ] **Wick:** gentle floating bob, smoothed follow of the finger or cursor, tap frame on taps, possess frame and spark trail during possession.
-- [ ] **Sounds in sync:** footstep sounds on walk-frame contacts, breathing during idle and walking, and the reaction sounds from `docs/ART_AND_AUDIO.md` at the matching animation moments.
+- [x] **Smooth rendering:** interpolate positions between the 120 Hz simulation steps and the screen frame rate, so creatures glide instead of stuttering. (Rendering only: the simulation stays deterministic.)
+- [x] **Walk cycle:** play the 4 walk frames in time with the walking speed, plus a small up-down bob (2–3 px) and a slight lean in the walking direction.
+- [x] **Squash and stretch:** a quick squash on landing, a stretch when launched by a spring or bellows, a small wobble on bump, then turn around with a short pause (about 0.15 s, visual only).
+- [x] **Reactions:** use the bump, fall, land, wait and cheer frames at the right moments. Waiting creatures (dark zone, closed gate) idle with sleepy breathing and occasional blinks. Creatures reaching home do the cheer frame and hop into the burrow.
+- [x] **Bumble:** slower, heavier bob; a small screen shake (very subtle) when it lands or presses a plate.
+- [x] **Moth:** flap between fly frames, flutter in a soft curve instead of a straight line (visual only; the simulation path stays the same), land frame when resting.
+- [x] **Wick:** gentle floating bob, smoothed follow of the finger or cursor, tap frame on taps, possess frame and spark trail during possession.
+- [x] **Sounds in sync:** footstep sounds on walk-frame contacts, breathing during idle and walking, and the reaction sounds from `docs/ART_AND_AUDIO.md` at the matching animation moments.
 - [ ] Test on a phone in landscape at 60 fps. If it drops below that on a mid-range phone, reduce particles first, never the simulation rate.
 
 ### Task 3: Hint system

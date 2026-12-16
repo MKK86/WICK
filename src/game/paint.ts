@@ -1,11 +1,10 @@
+import { Motion, lag } from "./motion";
 import { guardPose } from "../creatures/moth_baron_guard";
 import {
   spriteKey,
   walkerActor,
-  walkerPose,
   beastPose,
   wickPose,
-  cheerTicks,
   type Actor,
 } from "./animation";
 import { Sim, clamp } from "../engine/sim";
@@ -24,6 +23,14 @@ for (const [key, url] of Object.entries(files)) {
   if (key.endsWith(".webp")) textures[key.split("/").pop()!.split(".")[0]] = im;
 }
 export class Paint {
+  motion = new Motion();
+  private lastFrame = 0;
+  private impactTime = -Infinity;
+  private slowFrames = 0;
+  reduced = false;
+  impact() {
+    this.impactTime = performance.now();
+  }
   private lastTap = -Infinity;
   private lastMotion = 0;
   tap() {
@@ -39,6 +46,9 @@ export class Paint {
     width: number,
     height: number,
     dir = 1,
+    lean = 0,
+    sy = 1,
+    blink = 0,
   ) {
     const key = spriteKey(
       actor,
@@ -48,7 +58,10 @@ export class Paint {
     );
     const g = this.g;
     g.save();
-    g.translate(x, y);
+    g.translate(x, y + height / 2);
+    g.rotate(lean);
+    g.scale(1 / Math.sqrt(sy), sy);
+    g.translate(0, -height / 2);
     if (dir < 0 !== (key === "moth")) g.scale(-1, 1);
     if (["pink", "teal", "purple"].includes(key)) {
       const z = actor === "bumble" ? 1.38 : 1;
@@ -69,7 +82,39 @@ export class Paint {
       g.strokeStyle = "#ffe4a0";
       g.lineWidth = 3;
       g.stroke();
-    } else this.image(key, 0, 0, width, height);
+    } else {
+      this.image(key, 0, 0, width, height);
+      // The sleepy poses are drawn eyes shut. Briefly peek between breaths.
+      if (blink > 0 && (pose === "wait" || actor === "bumble")) {
+        const eyes =
+          actor === "bumble"
+            ? [[0.72, 0.56]]
+            : [
+                [0.57, 0.56],
+                [0.733, 0.58],
+              ];
+        for (const [u, v] of eyes) {
+          const ex = (u - 0.5) * width,
+            ey = (v - 0.5) * height;
+          g.fillStyle = "#361927";
+          g.beginPath();
+          g.ellipse(
+            ex,
+            ey,
+            width * 0.042,
+            height * 0.073 * blink,
+            0,
+            0,
+            Math.PI * 2,
+          );
+          g.fill();
+          if (blink > 0.55) {
+            g.fillStyle = "#fffbe0";
+            g.fillRect(ex, ey - 3, 2, 2);
+          }
+        }
+      }
+    }
     g.restore();
   }
   sparks: number[][] = [];
@@ -106,7 +151,7 @@ export class Paint {
     g.shadowBlur = 0;
   }
   burst(x: number, y: number) {
-    for (let i = 0; i < 32; i++)
+    for (let i = 0; i < (this.reduced ? 12 : 32); i++)
       this.sparks.push([
         x,
         y,
@@ -218,6 +263,7 @@ export class Paint {
     preview?: Piece,
     ok = true,
     victoryTicks = 0,
+    alpha = 1,
   ) {
     let g = this.g,
       l = s.level,
@@ -225,6 +271,16 @@ export class Paint {
         l.background.image ||
         "assets/backgrounds/" + l.world + "/" + l.id.split("-").pop() + ".png",
       w = this.wick;
+    const tick = Math.max(0, s.tick - 1 + alpha) + victoryTicks;
+    const now = performance.now(),
+      dt = this.lastFrame ? Math.min(100, now - this.lastFrame) : 16;
+    this.lastFrame = now;
+    this.slowFrames = Math.max(0, this.slowFrames + (dt > 20 ? 1 : -0.5));
+    if (this.slowFrames > 14) this.reduced = true;
+    const impact = now - this.impactTime;
+    g.save();
+    if (impact < 180)
+      g.translate(0, 2.4 * Math.sin(impact * 0.12) * (1 - impact / 180));
     g.lineCap = "round";
     g.fillStyle = "#05112b";
     g.fillRect(0, 0, 1920, 1080);
@@ -244,7 +300,7 @@ export class Paint {
     g.fillStyle = mist;
     g.fillRect(0, 760, 1920, 320);
     this.glow(1090, 1120, 244, "#2678bc");
-    for (let i = 0; i < 52; i++) {
+    for (let i = 0; i < (this.reduced ? 16 : 52); i++) {
       g.fillStyle = "#f8e79699";
       g.fillRect(
         (t * 0.007 + i * 357) % 1920,
@@ -364,8 +420,8 @@ export class Paint {
         this.actor(
           "root-beast",
           beastPose(s, o),
-          s.tick / 26,
-          x,
+          tick / 26,
+          this.motion.point(o, alpha).x,
           y - 268,
           748,
           544,
@@ -447,18 +503,22 @@ export class Paint {
     }
 
     for (const p of s.people) {
-      const cheer = p.home
-        ? (s.tick + victoryTicks - p.homeTick) / cheerTicks
-        : 0;
-      if (cheer >= 1) continue;
-      const big = p.type === "bumble";
-      const height = big ? 126 : 91,
+      const m = this.motion.walker(
+        p,
+        tick,
+        alpha,
+        build,
+        build ? t / 1000 : tick / 120,
+      );
+      if (m.hop >= 1) continue;
+      const big = p.type === "bumble",
+        height = big ? 126 : 91,
         width = big ? 138 : 102;
-      let x = p.x + p.dir * cheer * 32;
-      const y = p.y + 3 - height / 2 - 46 * Math.sin(cheer * Math.PI);
+      let x = m.x,
+        y = m.y + 3 - height / 2;
       if (s.tick < p.start) x -= p.dir * (p.index * 66 + 26);
       g.save();
-      g.globalAlpha = s.tick < p.start ? 0.67 : Math.min(1, (1 - cheer) * 3);
+      g.globalAlpha = s.tick < p.start ? 0.67 : Math.min(1, (1 - m.hop) * 3);
       this.glow(
         x,
         y,
@@ -471,41 +531,45 @@ export class Paint {
               ? "#70fff4"
               : "#c492ff",
       );
-      const pose = walkerPose(p, s.tick, build);
       this.actor(
         walkerActor(p),
-        pose,
-        Math.max(0, s.tick - p.start) / (big ? 21 : 15),
+        m.pose,
+        m.step,
         x,
         y,
         width,
         height,
-        pose === "bump" ? -p.dir : p.dir,
+        m.dir,
+        m.lean,
+        m.sy,
+        m.blink,
       );
       g.restore();
       if (p.waiting) this.text("?", x, p.y - height - 8, 43);
     }
     if (s.pip && (!s.pip.home || s.tick + victoryTicks - s.pip.homeTick < 45)) {
-      const { x, y, rest } = s.pip;
+      const { x, y, dir } = this.motion.moth(s.pip, tick, alpha);
+      const rest = s.pip.rest;
       // Keep Pip’s eyes steady as the wings sweep from high to low.
-      const phase = [0, 1, 2, 1][Math.floor(s.tick / 9) % 4];
+      const phase = [0, 1, 2, 1][Math.floor(tick / 9) % 4];
       this.glow(x, y, 94, "#ff83af");
       this.actor(
         "moth",
         rest > 0 ? "land" : "fly",
         phase,
-        x - (rest > 0 ? 0 : [0, 8, 10][phase]),
+        x - dir * (rest > 0 ? 0 : [0, 8, 10][phase]),
         y + (rest <= 0 && phase === 2 ? 18 : 0),
         84,
         80,
+        dir,
       );
     }
     let beast = s.objects.find((o) => o.id === s.owner),
       dest = beast ? { x: beast.x + 43, y: beast.y - 207 } : target;
-    w.x += (dest.x - w.x) * 0.16;
-    w.y += (dest.y - w.y) * 0.16;
+    w.x += (dest.x - w.x) * lag(dt);
+    w.y += (dest.y - w.y) * lag(dt);
     this.glow(w.x, w.y, 116);
-    const now = performance.now();
+
     if (Math.hypot(w.x - dest.x, w.y - dest.y) > 6) this.lastMotion = now;
     const quiet = now - Math.max(this.lastMotion, this.lastTap);
     const pose = wickPose(
@@ -514,7 +578,16 @@ export class Paint {
       build && quiet % 8500 > 5100 && quiet % 8500 < 7400,
     );
     this.actor("wick", pose, 0, w.x, w.y + 6 * Math.sin(t * 0.005), 80, 124);
-    this.sparks.push([w.x, w.y + 30, Math.sin(t), 0.7, 18]);
+    if (!this.reduced || this.sparks.length < 9)
+      this.sparks.push([w.x, w.y + 30, Math.sin(t), 0.7, 18]);
+    if (beast)
+      this.sparks.push([
+        w.x + 43 * Math.sin(t * 0.009),
+        w.y + 40 * Math.cos(t * 0.009),
+        Math.cos(t * 0.009),
+        -1.6,
+        22,
+      ]);
     this.sparks = this.sparks.filter((a) => {
       g.fillStyle = "#ffcb68";
       g.fillRect((a[0] += a[2]), (a[1] += a[3]), a[4] / 6, a[4] / 6);
@@ -531,6 +604,7 @@ export class Paint {
       this.glow(preview.x, preview.y, 140, ok ? "#4effa6" : "#ff2033");
       this.part(preview, 0);
     }
+    g.restore();
   }
 }
 function distance2(a: XY, b: XY) {

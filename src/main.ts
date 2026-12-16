@@ -45,7 +45,8 @@ let level: Level,
   idx = 0,
   uid = 0;
 let timeout = 0,
-  lastIdle = -1;
+  lastIdle = -1,
+  lastBreath = -1;
 function say(text: string) {
   clearTimeout(timeout);
   el("toast").textContent = text;
@@ -365,6 +366,7 @@ window.addEventListener("pointerdown", (e) => {
   if (!(e.target instanceof HTMLCanvasElement)) return;
   el("knobs").replaceChildren();
   target = world(e);
+  paint.tap();
   if (editor?.editing) {
     editor.place(target);
     return;
@@ -596,6 +598,10 @@ function draw(t: number, delta: number) {
     if (lastIdle >= 0) sound.play("idle");
     lastIdle = Math.floor(t / 11000);
   }
+  if (build && Math.floor(t / 2350) !== lastBreath) {
+    lastBreath = Math.floor(t / 2350);
+    sound.play("breath", lastBreath % scene.people.length, 1, 0.55);
+  }
   solve += delta / 1000;
   el("clock").textContent = relaxed
     ? ""
@@ -606,6 +612,7 @@ function draw(t: number, delta: number) {
     acc += Math.min(delta, 150) * 0.12 * speed;
     const priorOwner = scene.owner;
     while (acc >= 1 && scene.status === "run") {
+      paint.motion.capture(scene);
       scene.step();
       acc--;
       if (scene.tick % 15 === 0)
@@ -636,6 +643,8 @@ function draw(t: number, delta: number) {
         : 1,
     );
     let p = scene.people[+i];
+    if (p?.mass === 3 && (key === "land" || key === "bumble_press"))
+      paint.impact();
     if (key === "home" || key === "bumble_home")
       sound.play("star", 0, [1, 1.25, 1.5][(scene.home - 1) % 3]);
     if (p && ["home", "bumble_home", "spring", "bellows", "lost"].includes(key))
@@ -645,7 +654,17 @@ function draw(t: number, delta: number) {
   scene.events = [];
   if (scene.status !== "win") victoryTicks = 0;
   else if (!paused) victoryTicks += Math.min(delta, 100) * 0.12;
-  paint.draw(scene, t, build, target, ghost, drag, ok, victoryTicks);
+  paint.draw(
+    scene,
+    t,
+    build,
+    target,
+    ghost,
+    drag,
+    ok,
+    victoryTicks,
+    build || paused || scene.status !== "run" ? 1 : acc,
+  );
   if (editor?.editing) {
     paint.stroke(editor.points, "#76ffce", 6);
     for (let [x, y] of editor.points) paint.text("●", x, y, 34);
@@ -661,15 +680,22 @@ function draw(t: number, delta: number) {
   if (!ended && (scene.status === "fail" || victoryTicks >= cheerTicks))
     finish();
 }
+// Keep a 1920 × 1080 logical world. Limit touch-screen fill cost on both canvases.
+const scale = matchMedia("(pointer: coarse)").matches ? 2 / 3 : 1;
 new Phaser.Game({
   type: Phaser.CANVAS,
-  width: 1920,
-  height: 1080,
+  width: 1920 * scale,
+  height: 1080 * scale,
   parent: "main",
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   scene: {
     create() {
-      let tex = this.textures.createCanvas("world", 1920, 1080)!;
+      let tex = this.textures.createCanvas(
+        "world",
+        1920 * scale,
+        1080 * scale,
+      )!;
+      tex.context.scale(scale, scale);
       this.add.image(0, 0, "world").setOrigin(0);
       paint = new Paint(tex.context);
       if (levels.length && location.pathname.startsWith("/editor")) {

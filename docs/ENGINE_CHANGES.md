@@ -57,3 +57,9 @@ All 15 authored levels passed and matched par. The seeded search flagged 81 Worl
 | 01-11 | 119, 120, 122, 123 |
 
 None beat par. Keep these candidates for design review.
+
+## Batch 2 · Motion
+
+Rendering interpolates adjacent 120 Hz samples. Steps follow distance, with separate Bumble timing. Turns hold for 18 ticks visually. Reactions, cheering, Pip’s flutter and Wick’s follow stay independent of physics. Touch rendering uses a 1280 × 720 buffer with 1920 × 1080 world coordinates. Slow frames reduce particles.
+
+A four-second Chromium touch emulation sample (844 × 390, DPR 2, First Light during play) averaged 60 RAF callbacks/s. A physical mid-range phone test remains open.

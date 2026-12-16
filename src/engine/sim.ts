@@ -86,6 +86,9 @@ function walker(l: Level, index: number) {
     home: false,
     homeTick: -1,
     reactionTick: -100,
+    launchTick: -100,
+    turnX: l.spawn.x,
+    stride: 0,
     reaction: "idle",
     waiting: false,
     used: "",
@@ -409,6 +412,8 @@ export class Sim {
   }
   walk(p: Walker) {
     const emit = (key: string) => {
+      if (key === "spring" || key === "bellows") p.launchTick = this.tick;
+      if (key === "turn") p.turnX = p.x;
       // Retain short reactions across render frames and reconstruct them on rewind.
       if (key === "turn" || key === "land" || key === "bumble_press") {
         p.reactionTick = this.tick;
@@ -447,6 +452,7 @@ export class Sim {
       }
       return;
     }
+    if (!p.air && (this.tick - p.start) % 240 === 120) emit("breath");
     let blocked = false,
       stop = false;
     for (const o of this.objects) {
@@ -515,9 +521,6 @@ export class Sim {
         p.dir *= -1;
         emit("turn");
       }
-      if ((this.tick - p.start) % 60 === 0)
-        emit(p.mass === 3 ? "bumble_walk" : "walk");
-      if ((this.tick - p.start) % 240 === 0) emit("breath");
     }
     let windY: number | undefined;
     for (const q of this.parts) {
@@ -655,6 +658,13 @@ export class Sim {
       }
       p.air = true;
       p.top = Math.min(p.top, y);
+    }
+    // Each half-cycle ends on one foot contact. Never step in air or mid-reaction.
+    if (!p.air && !p.waiting && this.tick - p.reactionTick >= 32) {
+      const stride = p.stride + Math.abs(x - p.x) / (p.mass === 3 ? 21 : 15);
+      if (Math.floor(stride / 2) > Math.floor(p.stride / 2))
+        emit(p.mass === 3 ? "bumble_walk" : "walk");
+      p.stride = stride;
     }
     p.x = x;
     p.y = y;
