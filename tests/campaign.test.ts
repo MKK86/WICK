@@ -80,3 +80,37 @@ test("a loose weight can fire a plate and open its linked gate", () => {
   for (let i = 0; i < 120; i++) sim.step();
   expect(sim.active.has("door")).toBe(true);
 });
+test("ACTION from the sleeping position walks to the log, lifts and wins without a moth or arrow input", () => {
+  const l = check(third);
+  const solution = {
+    name: "Phone tap",
+    parts: [{ part: "lantern_weight", x: 753, y: 344 }],
+    taps: [
+      { target: "root_beast", action: "possess", at_s: 7 },
+      { target: "root_beast", action: "action", at_s: 7.1 },
+    ],
+  };
+  const sim = new Sim(l, solution);
+  for (let i = 0; i < 860; i++) sim.step();
+  expect(sim.approaching).toBe(true);
+  expect(sim.lift).toBe(0);
+  for (let i = 0; i < 2000; i++) sim.step();
+  expect(sim.progress).toBe(1);
+  expect(sim.home).toBe(3);
+  expect(sim.status).toBe("win");
+  const replay = new Sim(l, solution);
+  for (let i = 0; i < 2860; i++) replay.step();
+  expect(sim.snapshot()).toBe(replay.snapshot());
+});
+test("Exit cancels a queued pickup", () => {
+  const l = check(third);
+  const sim = new Sim(l, {
+    ...empty(),
+    parts: [{ part: "lantern_weight", x: 753, y: 344 }],
+  });
+  for (const action of ["possess", "action", "exit"])
+    sim.input({ target: "root_beast", action });
+  for (let i = 0; i < 200; i++) sim.step();
+  expect(sim.approaching).toBe(false);
+  expect(sim.lift).toBe(0);
+});

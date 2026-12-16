@@ -106,6 +106,7 @@ export class Sim {
   owner = "";
   move = 0;
   lift = 0;
+  approaching = false;
   log?: Fixture;
   scheduled = new Map<number, Tap[]>();
   constructor(
@@ -252,19 +253,32 @@ export class Sim {
     if (t.action === "exit") {
       this.owner = "";
       this.move = 0;
+      this.approaching = false;
     }
     if (t.action === "action") {
-      let log = this.objects.find((q) => q.id === o.target && q.type === "log");
-      if (log?.landing && canLift(o, log)) {
-        this.lift = this.tick + 1;
-        this.log = log;
-        this.owner = "";
-        this.move = 0;
-        this.events.push("creak");
-      }
+      this.move = 0;
+      this.tryLift(o);
     }
-    if (["left", "right", "stop"].includes(t.action!))
+    if (["left", "right", "stop"].includes(t.action!)) {
+      this.approaching = false;
       this.move = t.action === "left" ? -1 : t.action === "right" ? 1 : 0;
+    }
+  }
+  private tryLift(o: Fixture) {
+    const log = this.objects.find((q) => q.id === o.target && q.type === "log");
+    this.approaching = false;
+    if (!log?.landing) return;
+    if (!canLift(o, log)) {
+      // Approach only if the authored travel range contains a valid pickup point.
+      const [min, max] = o.range ?? [0, 1920];
+      this.approaching = canLift({ x: clamp(log.x, min, max), y: o.y }, log);
+      return;
+    }
+    this.lift = this.tick + 1;
+    this.log = log;
+    this.owner = "";
+    this.move = 0;
+    this.events.push("creak");
   }
   get progress() {
     return this.lift ? clamp((this.tick + 1 - this.lift) / 192, 0, 1) : 0;
@@ -316,8 +330,14 @@ export class Sim {
     for (const t of this.scheduled.get(this.tick) ?? []) this.input(t);
     for (let o of this.objects)
       if (o.id === this.owner) {
-        o.x = clamp(o.x + this.move * 2, ...(o.range ?? ([0, 1920] as Point)));
-        if (this.move && this.tick % 80 === 0) this.events.push("stomp");
+        let direction = this.move;
+        if (this.approaching) {
+          const log = this.objects.find((q) => q.id === o.target)!;
+          direction = Math.sign(log.x - o.x);
+        }
+        o.x = clamp(o.x + direction * 2, ...(o.range ?? ([0, 1920] as Point)));
+        if (direction && this.tick % 80 === 0) this.events.push("stomp");
+        if (this.approaching) this.tryLift(o);
       }
     if (this.log && this.tick === this.lift + 191) {
       this.events.push("plank");
@@ -595,6 +615,7 @@ export class Sim {
       this.owner,
       this.move,
       this.lift,
+      this.approaching,
       [...this.active],
       [...this.broken],
       this.phy.snapshot(),

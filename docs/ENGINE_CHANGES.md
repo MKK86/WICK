@@ -30,3 +30,7 @@ Run `npm run audio` for offline placeholder generation. Dev and build do this au
 Local play and exports only. No rankings or server submission. Planck runs at a fixed timestep, with scripted character contacts on top. Test on the intended hardware before claiming cross-device bit identity. Later-world actors and services are outside this phase.
 
 Generated Oggs are ignored. To track a hand-produced replacement use `git add -f assets/music/01-dark-forest/01.ogg` with its exact path.
+
+### Root-Beast touch controls
+
+One ACTION input now walks the possessed guardian into reach and lifts the linked log. Tapping the log issues the same input. A direction or Exit cancels the approach. Existing manual walking replays still work. The gate must be open and the authored movement range must reach the log.

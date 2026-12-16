@@ -155,14 +155,20 @@ function input(t: Tap) {
     scene.events = [];
   }
   plan.taps.push({ ...t, at_s: scene.tick / 120 });
+  const previous = scene.owner;
   scene.input(t);
-  controls();
+  if (previous !== scene.owner) controls();
+  if (!previous && scene.owner) say("Tap ACTION to lift the log.");
+  if (previous && !scene.owner) say("");
 }
 function action(action: string) {
   if (scene.owner) {
     let b = scene.objects.find((o) => o.id === scene.owner)!;
     input({ target: b.id, action });
-    if (action === "action" && !scene.lift) say("Move closer to the log.");
+    if (action === "action")
+      say(
+        scene.approaching ? "" : scene.lift ? "" : "The log is out of reach.",
+      );
   }
 }
 function seek(t: number) {
@@ -233,7 +239,10 @@ function controls() {
       });
       for (let dir of ["left", "right"]) {
         let b = button(move, dir === "left" ? "◀" : "▶", () => {});
-        b.onpointerdown = () => action(dir);
+        b.onpointerdown = (e) => {
+          b.setPointerCapture(e.pointerId);
+          action(dir);
+        };
       }
       button(tools, "Exit", () => action("exit"));
       button(tools, "ACTION", () => action("action"), true);
@@ -377,6 +386,21 @@ window.addEventListener("pointerdown", (e) => {
     return;
   }
   if (!build) {
+    if (scene.owner) {
+      const log = scene.objects.find(
+        (o) =>
+          o.type === "log" &&
+          o.id === scene.objects.find((q) => q.id === scene.owner)?.target,
+      );
+      if (
+        log &&
+        Math.abs(target.x - log.x) < (log.width ?? 600) / 2 + radius &&
+        Math.abs(target.y - log.y) < radius
+      ) {
+        action("action");
+        return;
+      }
+    }
     let beast = scene.objects.find(
       (o) =>
         o.type === "root_beast" &&
@@ -578,7 +602,10 @@ function draw(t: number, delta: number) {
           if (!p.home) paths[i].push([p.x, p.y - 33]);
         });
     }
-    if (priorOwner !== scene.owner) controls();
+    if (priorOwner !== scene.owner) {
+      controls();
+      say("");
+    }
     furthest = Math.max(furthest, scene.tick);
     if (timeline) {
       timeline.max = "" + furthest;
