@@ -54,5 +54,8 @@ Marek's playtest: the v1 levels are too easy and nothing like The Incredible Mac
 - [ ] **Walker-triggered parts:** light buttons and perches that a single walker (weight 1) holds down while standing on them; a one-passenger leaf ferry on a rope that sinks if two board. Walkers waiting on a perch stay put until it drops or the door they hold is no longer needed.
 - [ ] **Wick's nudge:** tapping a loose object in BUILD mode gives it a small push when PLAY starts (count limited per level).
 - [ ] **Schema and editor:** every new type gets a schema entry, editor support and a unit test. Ropes are drawn by dragging between anchors.
+- [ ] **Design simulator CLI** (`npm run sim -- <level> [solution name]`): runs one level headless and prints a readable log of what happened, for example "2/3 home. Walker 3 fell into the pit at x=640, t=9.2 s. Unused parts: fan. Bucket weight reached 2 of 3." Claude uses this in a loop while building levels.
+- [ ] **Tolerance test:** for every documented solution, rerun it with each part moved up to ±60 units and knobs nudged slightly (seeded, about 20 variations). At least 70% must still win; report the rate per level.
+- [ ] **Screenshot export:** `npm run shot -- <level> [solution name] [time]` saves a PNG of the level (BUILD view, or the run at a given time) for the critic pass.
 - [ ] **Testers:** the shortcut hunter must also try nudges and rope connections. Keep everything deterministic (replay the same solution twice and compare).
 - [ ] When done, write the exact numbers (speeds, weights, launch strengths, fuse speed) into `docs/GAME_RULES.md` so Claude can design levels precisely, then tell Marek it's ready for Claude to write World 1 v2.

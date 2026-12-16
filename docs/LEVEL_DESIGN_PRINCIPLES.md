@@ -62,3 +62,22 @@ Each level is designed in this order, and the catalogue records all of it:
 - Spawn spacing is a design tool: walkers normally leave about 1 second apart, but a level can bunch or spread them.
 - Self-resetting machines are welcome: a mechanism that works once per walker is a natural desync puzzle.
 - Check the catalogue first, so every batch adds something new.
+
+## How Claude builds a level (the pipeline)
+
+Levels are never written blind. Every level goes through these passes, using the headless simulator:
+
+1. **Build the solution first.** Place the terrain, the burrow, the hazards and every part in its working position. Simulate until all three walkers get home.
+2. **Strip it.** Move 2–6 key parts into the tray (plus 1–2 decoys). Leave the fixed half of the machine in place.
+3. **Break the lazy bypass.** Simulate the obvious shortcuts (flat plank across the gap, spring straight at the burrow, every single part alone). If one works, change the level (a low ceiling, a reverse draught, a brittle branch) until it fails. These become the `must_fail` entries, including the near-miss trap.
+4. **Tolerance check.** The intended solutions must still work when each part is moved a little (about half a cell) or a knob is nudged. A solution that only works to the exact pixel is rejected, because it'd feel random on a phone.
+5. **Critic pass.** A second, separate reviewer (a sub-agent that didn't build the level) looks at a screenshot and the solution and rejects the level if it:
+   - is solved with fewer than 2 interactions (after the tutorial),
+   - leaves more than about 40% of the screen as dead empty space,
+   - repeats the main gadget combination of the previous level, or
+   - has no clear near-miss trap.
+6. **Tag it.** Flavour, patterns, difficulty (1–10) and the "aha" in one line, into the catalogue, so the progression curve stays smooth.
+
+## Building blocks
+
+`docs/BUILDING_BLOCKS.md` (written once the Batch 3 parts exist) lists 20 or so small, proven two-part interactions with exact working numbers, for example "a weight dropped 2 cells onto a seesaw end flings a seed 4 cells up". Levels combine two or three blocks instead of inventing physics from scratch, and each block has its own test.
