@@ -1,0 +1,626 @@
+{
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "world": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "intro_text": {
+      "type": "string"
+    },
+    "difficulty": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tutorial": {
+      "type": "boolean"
+    },
+    "teaches": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0
+    },
+    "terrain": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "enum": [
+              "ground",
+              "ledge"
+            ]
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 3
+          }
+        },
+        "required": [
+          "type",
+          "points"
+        ]
+      },
+      "minItems": 1
+    },
+    "fixed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "enum": [
+              "burrow",
+              "bellows",
+              "tube",
+              "moth_jar",
+              "hook",
+              "gate",
+              "pressure_plate",
+              "seesaw",
+              "dark_zone",
+              "root_beast",
+              "thorns",
+              "log",
+              "bloom_switch",
+              "light"
+            ]
+          },
+          "path": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 2
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "chain_length": {
+            "type": "number",
+            "minimum": 0
+          },
+          "width": {
+            "type": "number",
+            "minimum": 0
+          },
+          "height": {
+            "type": "number",
+            "minimum": 0
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "type"
+        ],
+        "if": {
+          "properties": {
+            "type": {
+              "const": "tube"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "path"
+          ]
+        },
+        "else": {
+          "required": [
+            "x",
+            "y"
+          ]
+        }
+      },
+      "minItems": 1
+    },
+    "creatures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "enum": [
+              "sleepwalker",
+              "bumble"
+            ]
+          },
+          "color": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "minItems": 1
+    },
+    "spawn": {
+      "type": "object",
+      "properties": {
+        "direction": {
+          "enum": [
+            "left",
+            "right"
+          ]
+        },
+        "interval_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "direction",
+        "x",
+        "y"
+      ]
+    },
+    "tray": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "enum": [
+              "plank",
+              "spring",
+              "fan",
+              "lantern_weight",
+              "glow_mushroom",
+              "pulley",
+              "rope"
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "knobs": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        },
+        "required": [
+          "part",
+          "count"
+        ]
+      },
+      "minItems": 0
+    },
+    "placement": {
+      "enum": [
+        "free",
+        "slots"
+      ]
+    },
+    "slots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "enum": [
+              "plank",
+              "spring",
+              "fan",
+              "lantern_weight",
+              "glow_mushroom",
+              "pulley",
+              "rope"
+            ]
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "part",
+          "x",
+          "y"
+        ]
+      },
+      "minItems": 1
+    },
+    "par_parts": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "target_times": {
+      "type": "object",
+      "properties": {
+        "solve_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "machine_s": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "solve_s",
+        "machine_s"
+      ]
+    },
+    "solutions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "part": {
+                  "enum": [
+                    "plank",
+                    "spring",
+                    "fan",
+                    "lantern_weight",
+                    "glow_mushroom",
+                    "pulley",
+                    "rope"
+                  ]
+                },
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "rotation": {
+                  "type": "number"
+                },
+                "facing": {
+                  "enum": [
+                    "left",
+                    "right"
+                  ]
+                },
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "knobs": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "number"
+                  }
+                },
+                "fragile": {
+                  "type": "boolean"
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "to": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "via": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "part",
+                "x",
+                "y"
+              ]
+            },
+            "minItems": 0
+          },
+          "taps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "target": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "at": {
+                  "enum": [
+                    "build"
+                  ]
+                },
+                "at_s": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "action": {
+                  "enum": [
+                    "tap",
+                    "possess",
+                    "left",
+                    "right",
+                    "stop",
+                    "action",
+                    "exit",
+                    "cut"
+                  ]
+                }
+              },
+              "required": [
+                "target"
+              ],
+              "oneOf": [
+                {
+                  "required": [
+                    "at"
+                  ]
+                },
+                {
+                  "required": [
+                    "at_s"
+                  ]
+                }
+              ]
+            },
+            "minItems": 0
+          }
+        },
+        "required": [
+          "name",
+          "parts",
+          "taps"
+        ]
+      },
+      "minItems": 0
+    },
+    "must_fail": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "part": {
+                  "enum": [
+                    "plank",
+                    "spring",
+                    "fan",
+                    "lantern_weight",
+                    "glow_mushroom",
+                    "pulley",
+                    "rope"
+                  ]
+                },
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "rotation": {
+                  "type": "number"
+                },
+                "facing": {
+                  "enum": [
+                    "left",
+                    "right"
+                  ]
+                },
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "knobs": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "number"
+                  }
+                },
+                "fragile": {
+                  "type": "boolean"
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "to": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "via": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "part",
+                "x",
+                "y"
+              ]
+            },
+            "minItems": 0
+          },
+          "taps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "target": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "at": {
+                  "enum": [
+                    "build"
+                  ]
+                },
+                "at_s": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "action": {
+                  "enum": [
+                    "tap",
+                    "possess",
+                    "left",
+                    "right",
+                    "stop",
+                    "action",
+                    "exit",
+                    "cut"
+                  ]
+                }
+              },
+              "required": [
+                "target"
+              ],
+              "oneOf": [
+                {
+                  "required": [
+                    "at"
+                  ]
+                },
+                {
+                  "required": [
+                    "at_s"
+                  ]
+                }
+              ]
+            },
+            "minItems": 0
+          }
+        },
+        "required": [
+          "name",
+          "parts",
+          "taps"
+        ]
+      },
+      "minItems": 0
+    },
+    "background": {
+      "type": "object",
+      "properties": {
+        "image": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scene": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "scene"
+      ]
+    },
+    "story_clues": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0
+    },
+    "music_override": {
+      "type": [
+        "null",
+        "string"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "world",
+    "title",
+    "intro_text",
+    "difficulty",
+    "tutorial",
+    "teaches",
+    "terrain",
+    "fixed",
+    "creatures",
+    "spawn",
+    "tray",
+    "placement",
+    "par_parts",
+    "target_times",
+    "solutions",
+    "must_fail",
+    "background"
+  ],
+  "if": {
+    "properties": {
+      "placement": {
+        "const": "slots"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "slots"
+    ]
+  }
+}

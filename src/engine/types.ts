@@ -1,0 +1,58 @@
+export type Point = [number, number];
+export type XY = { x: number; y: number };
+export type Piece = XY & {
+  id?: string;
+  part: string;
+  knobs?: Record<string, number>;
+  rotation?: number;
+  facing?: string;
+  fragile?: boolean;
+  from?: string;
+  to?: string;
+  via?: string;
+  cuttable?: boolean;
+};
+export type Fixture = XY & {
+  id: string;
+  type: string;
+  width?: number;
+  height?: number;
+  path?: Point[];
+  chain_length?: number;
+  target?: string;
+  requires?: string;
+  color?: string;
+  landing?: Point;
+  range?: Point;
+  wait?: boolean;
+  auto?: string;
+};
+export type Tap = {
+  target: string;
+  action?: string;
+  at?: "build";
+  at_s?: number;
+};
+export type Solution = { name: string; parts: Piece[]; taps: Tap[] };
+export type Level = {
+  id: string;
+  title: string;
+  intro_text: string;
+  difficulty: number;
+  tutorial: boolean;
+  teaches: string[];
+  world: string;
+  terrain: { type: string; points: Point[] }[];
+  fixed: Fixture[];
+  spawn: XY & { direction: string; interval_s?: number };
+  creatures: { type: string; color?: string }[];
+  tray: { part: string; count: number; knobs?: Record<string, Point> }[];
+  slots?: Piece[];
+  placement: string;
+  par_parts: number;
+  target_times: { solve_s: number; machine_s: number };
+  solutions: Solution[];
+  must_fail: Solution[];
+  background: { image?: string | null; scene: string };
+  music_override?: string | null;
+};

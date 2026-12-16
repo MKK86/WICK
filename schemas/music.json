@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "additionalProperties": {
+    "type": "object",
+    "properties": {
+      "track": {
+        "type": "string",
+        "minLength": 1
+      },
+      "mood_prompt": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "track",
+      "mood_prompt"
+    ]
+  }
+}

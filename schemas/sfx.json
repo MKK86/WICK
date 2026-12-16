@@ -1,0 +1,34 @@
+{
+  "type": "object",
+  "additionalProperties": {
+    "type": "object",
+    "properties": {
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1
+      },
+      "volume": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "pitch": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2
+      }
+    },
+    "required": [
+      "files",
+      "volume",
+      "pitch"
+    ]
+  }
+}
