@@ -42,7 +42,8 @@ let level: Level,
   ok = false,
   idx = 0,
   uid = 0;
-let timeout = 0;
+let timeout = 0,
+  lastIdle = -1;
 function say(text: string) {
   clearTimeout(timeout);
   el("toast").textContent = text;
@@ -188,6 +189,29 @@ function controls() {
         row.part.replace("lantern_", "").replace("glow_", "") + " ×" + count,
         () => {},
       );
+      const icon = document.createElement("canvas");
+      icon.width = 146;
+      icon.height = 84;
+      const ctx = icon.getContext("2d")!;
+      ctx.scale(0.68, 0.68);
+      if (row.part === "rope") {
+        ctx.strokeStyle = "#ffda91";
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.arc(103, 60, 37, 0, Math.PI * 2);
+        ctx.stroke();
+      } else
+        new Paint(ctx).part(
+          {
+            part: row.part,
+            x: 107,
+            y: ["plank", "pulley", "lantern_weight"].includes(row.part)
+              ? 61
+              : 108,
+          },
+          0,
+        );
+      b.prepend(icon);
       b.disabled = count < 1;
       b.style.opacity = count ? "1" : ".45";
       b.onpointerdown = (e) => {
@@ -200,9 +224,13 @@ function controls() {
         el("knobs").replaceChildren();
       };
     }
-    button(tools, "▶ Play", play, true);
+    button(tools, "Play", play, true);
   } else {
     if (scene.owner && !paused) {
+      button(move, "Ⅱ", () => {
+        paused = true;
+        controls();
+      });
       for (let dir of ["left", "right"]) {
         let b = button(move, dir === "left" ? "◀" : "▶", () => {});
         b.onpointerdown = () => action(dir);
@@ -342,6 +370,9 @@ window.addEventListener("pointerdown", (e) => {
       target.y >= o.y - (o.chain_length ?? o.y) - radius,
   );
   if (obj) {
+    if (obj.auto) return say("The tube will shake this jar loose.");
+    if (obj.requires && !plan.parts.some((p) => p.part === obj.requires))
+      return say("Plant the glow-mushroom first.");
     input({ target: obj.id });
     return;
   }
@@ -512,7 +543,7 @@ function finish() {
       editor?.record(plan, win),
     );
   button(dialog, "Retry", reset);
-  if (win)
+  if (win && !editor)
     button(
       dialog,
       "Next →",
@@ -526,6 +557,10 @@ dialog.oncancel = (e) => {
 };
 function draw(t: number, delta: number) {
   if (!level || dialog.open || document.hidden) return;
+  if (build && Math.floor(t / 11000) !== lastIdle) {
+    if (lastIdle >= 0) sound.play("idle");
+    lastIdle = Math.floor(t / 11000);
+  }
   solve += delta / 1000;
   el("clock").textContent = relaxed
     ? ""
@@ -534,6 +569,7 @@ function draw(t: number, delta: number) {
         : "Run " + (scene.tick / 120).toFixed(1)) + "s";
   if (!build && !paused && !ended) {
     acc += Math.min(delta, 150) * 0.12 * speed;
+    const priorOwner = scene.owner;
     while (acc >= 1 && scene.status === "run") {
       scene.step();
       acc--;
@@ -542,6 +578,7 @@ function draw(t: number, delta: number) {
           if (!p.home) paths[i].push([p.x, p.y - 33]);
         });
     }
+    if (priorOwner !== scene.owner) controls();
     furthest = Math.max(furthest, scene.tick);
     if (timeline) {
       timeline.max = "" + furthest;
@@ -561,7 +598,9 @@ function draw(t: number, delta: number) {
         : 1,
     );
     let p = scene.people[+i];
-    if (p && ["home", "spring", "bellows"].includes(key))
+    if (key === "home" || key === "bumble_home")
+      sound.play("star", 0, [1, 1.25, 1.5][(scene.home - 1) % 3]);
+    if (p && ["home", "bumble_home", "spring", "bellows", "lost"].includes(key))
       paint.burst(p.x, p.y - 42);
     if (key === "possess" || key === "jar") paint.burst(target.x, target.y);
   }

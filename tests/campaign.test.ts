@@ -66,3 +66,17 @@ test("cuttable rope releases a hanging weight", () => {
   for (let i = 0; i < 75; i++) sim.step();
   expect(sim.coord(p.parts[0]).y).toBeGreaterThan(560);
 });
+test("a loose weight can fire a plate and open its linked gate", () => {
+  const l = structuredClone(check(first));
+  l.fixed.push(
+    { id: "plate", type: "pressure_plate", x: 320, y: 780, target: "door" },
+    { id: "door", type: "gate", x: 600, y: 780 },
+  );
+  const sim = new Sim(l, {
+    ...empty(),
+    parts: [{ part: "lantern_weight", x: 320, y: 660 }],
+  });
+  expect(sim.active.has("door")).toBe(false);
+  for (let i = 0; i < 120; i++) sim.step();
+  expect(sim.active.has("door")).toBe(true);
+});

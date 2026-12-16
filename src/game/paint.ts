@@ -178,7 +178,13 @@ export class Paint {
     );
     g.fillStyle = "rgba(2,10,35," + (0.35 - 0.045 * s.home) + ")";
     g.fillRect(0, 0, 1920, 1080);
-    this.glow(1030, 1100, 330, "#227ca3");
+    let mist = g.createLinearGradient(0, 760, 0, 1080);
+    mist.addColorStop(0, "#01051b00");
+    mist.addColorStop(0.45, "#03071dec");
+    mist.addColorStop(1, "#000310");
+    g.fillStyle = mist;
+    g.fillRect(0, 760, 1920, 320);
+    this.glow(1090, 1120, 244, "#2678bc");
     for (let i = 0; i < 52; i++) {
       g.fillStyle = "#f8e79699";
       g.fillRect(
@@ -192,7 +198,7 @@ export class Paint {
       g.beginPath();
       for (let [x, y] of a.points) g.lineTo(x, y);
       g.closePath();
-      g.fillStyle = "#090c1c";
+      g.fillStyle = "#090c1cb9";
       g.fill();
       a.points.forEach(([x, y], i) => {
         let [u, v] = a.points[(i + 1) % a.points.length];
@@ -201,7 +207,15 @@ export class Paint {
           g.translate(x, y);
           g.rotate(Math.atan2(v - y, u - x));
           let d = Math.hypot(u - x, v - y);
-          this.image("moss-root", d / 2, 37, d, 121);
+          let count = Math.max(1, Math.round(d / 640));
+          for (let i = 0; i < count; i++)
+            this.image(
+              "moss-root",
+              (d * (i + 0.5)) / count,
+              37,
+              d / count + 2,
+              121,
+            );
           g.restore();
         }
       });

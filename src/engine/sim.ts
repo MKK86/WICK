@@ -293,9 +293,12 @@ export class Sim {
         ["glow_mushroom", "lantern_weight"].includes(o.part),
       ),
     ].filter((o) => !p.visited.includes(o.id!));
-    let q = lights[nearest(p, lights)!];
+    const candidates = lights.map((o) => ("part" in o ? this.coord(o) : o));
+    const index = nearest(p, candidates)!;
+    let q = lights[index];
     if (!q) return;
-    let r = distance(p, q);
+    const dest = candidates[index];
+    let r = distance(p, dest);
     if (r <= 3) {
       p.visited.push(q.id!);
       p.rest = 120;
@@ -303,8 +306,8 @@ export class Sim {
       if ("type" in q && q.type === "bloom_switch") this.trigger(q);
       this.events.push("moth_land");
     } else {
-      p.x += (3 * (q.x - p.x)) / r;
-      p.y += (3 * (q.y - p.y)) / r;
+      p.x += (3 * (dest.x - p.x)) / r;
+      p.y += (3 * (dest.y - p.y)) / r;
       if (this.tick % 60 === 0) this.events.push("flutter");
     }
   }
@@ -346,6 +349,19 @@ export class Sim {
           }
         }
     this.phy.step();
+    for (const o of this.objects) {
+      if (o.type === "pressure_plate" && !this.active.has(o.id)) {
+        const mass =
+          this.parts.filter(
+            (p) =>
+              p.part === "lantern_weight" && distance(this.coord(p), o) <= 50,
+          ).length * 3;
+        if (pressed(mass)) {
+          this.trigger(o);
+          this.events.push("plate");
+        }
+      }
+    }
     this.fly();
     for (let p of this.people)
       if (!p.home && this.tick >= p.start) this.walk(p);
