@@ -69,3 +69,9 @@ A four-second Chromium touch emulation sample (844 × 390, DPR 2, First Light du
 Levels accept an optional `"hints": "One short nudge."` (up to 140 characters). The first documented solution supplies the fallback clue, part settings and ghost replay. A reset during a live run counts toward the three failed attempts so a stalled puzzle can unlock help. Ghosts never save a score or change the build.
 
 Initial balance is six glimmers. Nudge, part and full replay cost one, three and six. Each home arrival, rescued moth and earned star pays one when the attempt ends. Balances persist locally. Hinted wins still earn stars but are ineligible for rankings.
+
+## Batch 2 · World 1 art and verification
+
+All 15 World 1 levels now have individual 1536 × 864 backdrops. Only the current level’s scene is requested. The renderer draws transparent objects and builds mossy terrain from the collision polygons. The arrival animation uses the same burrow check as the simulation. The authored World 1 puzzles are unchanged.
+
+Batch 2 covers collision fixes and replay auditing, interpolated animation and sound, three glimmer-funded hints, and the Dark Forest artwork. Validation, 56 tests, level replays, lint and the production build passed. Each of the 15 levels loaded its own scene in a landscape touch browser check. Two four-second First Light runs with the final artwork averaged 58.8 and 59.3 animation callbacks/s in Chromium emulation. Verification on a physical phone remains open.

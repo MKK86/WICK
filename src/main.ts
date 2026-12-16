@@ -25,7 +25,7 @@ import Phaser from "phaser";
 import "./ui/theme.css";
 import { Sim, empty, distance, position, clamp } from "./engine/sim";
 import { cheerTicks } from "./game/animation";
-import { Paint } from "./game/paint";
+import { Paint, textures } from "./game/paint";
 import { levels } from "./game/content";
 import type { Piece, Point, XY, Solution, Level, Tap } from "./engine/types";
 const el = (id: string) => document.getElementById(id)!;
@@ -329,17 +329,23 @@ function controls() {
         ctx.beginPath();
         ctx.arc(103, 60, 37, 0, Math.PI * 2);
         ctx.stroke();
-      } else
-        new Paint(ctx).part(
-          {
-            part: row.part,
-            x: 107,
-            y: ["plank", "pulley", "lantern_weight"].includes(row.part)
-              ? 61
-              : 108,
-          },
-          0,
-        );
+      } else {
+        const renderPart = () =>
+          new Paint(ctx).part(
+            {
+              part: row.part,
+              x: 107,
+              y: ["plank", "pulley", "lantern_weight"].includes(row.part)
+                ? 61
+                : 108,
+            },
+            0,
+          );
+        const sprite = textures[row.part];
+        if (sprite && !sprite.complete)
+          sprite.addEventListener("load", renderPart, { once: true });
+        else renderPart();
+      }
       b.prepend(icon);
       b.disabled = count < 1;
       b.style.opacity = count ? "1" : ".45";

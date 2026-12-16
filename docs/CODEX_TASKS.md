@@ -29,11 +29,11 @@ Marek's main feedback: the creatures' movement feels rough. The new sprite frame
 
 ### Task 4: Fresh backgrounds and object art for every level
 Right now every level falls back to the two old prototype backgrounds, which don't match the new level layouts. Things look out of place, especially in levels 2 and 3.
-- [ ] Generate a **new background for each of the 15 World 1 levels** from its `background.scene` text plus the world's `background_style`, following `docs/ART_AND_AUDIO.md` section 1 and ARCHITECTURE.md section 7. Use the prototype backgrounds as the style reference. Use the built-in image generator, as you did for the sprites; `tools/generate_backgrounds` stays for later runs with an API key.
-- [ ] Backgrounds are scenery only: no platforms, gaps, ledges, walls, characters, machines or UI painted in, because the game draws all of those on top. Keep the lower part of each image soft and dark so the drawn terrain reads clearly. Nothing in the background may look like a path or a gap that isn't really there.
-- [ ] Save them as `assets/backgrounds/01-dark-forest/NN.png` and make the game use them (fallback only if a file is missing). Replace any older generated backgrounds.
-- [ ] **Redraw the level objects** in the same style, as separate transparent PNGs that sit naturally on the terrain: the burrow (home door), gate, hook, moth jar on chain, pressure plate, bloom switch, log, thorns, dark-zone edges, plus the parts (plank, spring, fan, lantern weight, glow-mushroom). Make the burrow's doorway line up exactly with the spot where creatures enter.
-- [ ] Draw the terrain itself (ground, ledges, walls, pit edges) as mossy root shapes with a clean readable edge, so players can see exactly where they can walk.
-- [ ] Show Marek a contact sheet of the 15 backgrounds and one of the objects when done.
+- [x] Generate a **new background for each of the 15 World 1 levels** from its `background.scene` text plus the world's `background_style`, following `docs/ART_AND_AUDIO.md` section 1 and ARCHITECTURE.md section 7. Use the prototype backgrounds as the style reference. Use the built-in image generator, as you did for the sprites; `tools/generate_backgrounds` stays for later runs with an API key.
+- [x] Backgrounds are scenery only: no platforms, gaps, ledges, walls, characters, machines or UI painted in, because the game draws all of those on top. Keep the lower part of each image soft and dark so the drawn terrain reads clearly. Nothing in the background may look like a path or a gap that isn't really there.
+- [x] Save them as `assets/backgrounds/01-dark-forest/NN.png` and make the game use them (fallback only if a file is missing). Replace any older generated backgrounds.
+- [x] **Redraw the level objects** in the same style, as separate transparent PNGs that sit naturally on the terrain: the burrow (home door), gate, hook, moth jar on chain, pressure plate, bloom switch, log, thorns, dark-zone edges, plus the parts (plank, spring, fan, lantern weight, glow-mushroom). Make the burrow's doorway line up exactly with the spot where creatures enter.
+- [x] Draw the terrain itself (ground, ledges, walls, pit edges) as mossy root shapes with a clean readable edge, so players can see exactly where they can walk.
+- [x] Show Marek a contact sheet of the 15 backgrounds and one of the objects when done.
 
 When all four tasks are done, write a short summary in `docs/ENGINE_CHANGES.md` and push.
