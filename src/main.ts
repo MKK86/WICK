@@ -1,3 +1,8 @@
+import { result, save } from "./game/results";
+let solve = 0,
+  locked = 0,
+  hinted = false,
+  relaxed = false;
 import Phaser from "phaser";
 import "./ui/theme.css";
 import { Sim, empty, distance, position, clamp } from "./engine/sim";
@@ -62,6 +67,10 @@ function choose() {
   menu("W I C K   ·   The Last Ember");
   levels.forEach((l, i) => button(dialog, l.title, () => openLevel(l, i)));
   dialog.append(document.createElement("hr"));
+  button(dialog, relaxed ? "Show clocks" : "Relaxed mode", () => {
+    relaxed = !relaxed;
+    dialog.close();
+  });
   button(dialog, "Workshop", () => location.assign("/editor"));
   button(dialog, "Resume", () => dialog.close(), true);
 }
@@ -70,6 +79,9 @@ function openLevel(l: Level, index = 0) {
   level = l;
   idx = index;
   fails = 0;
+  solve = 0;
+  locked = 0;
+  hinted = false;
   history = [];
   plan = empty();
   ghost = [];
@@ -102,6 +114,7 @@ function refresh() {
 }
 function play() {
   if (!build) return reset();
+  locked = solve;
   build = false;
   paths = level.creatures.map(() => []);
   refresh();
@@ -423,12 +436,42 @@ function finish() {
       ? "All lights home"
       : scene.home + " of " + scene.people.length + " home!",
   );
+  if (win) {
+    let r = result(
+      locked,
+      scene.tick / 120,
+      plan.parts.length,
+      level.par_parts,
+      !!scene.pip?.home,
+    );
+    save(level.id, r, plan, !relaxed && !hinted);
+    let stars = document.createElement("div");
+    stars.id = "stars";
+    stars.textContent = "★".repeat(r.stars) + "☆".repeat(3 - r.stars);
+    dialog.append(stars);
+    let score = document.createElement("p");
+    score.textContent =
+      Math.floor(r.score) +
+      " points • " +
+      r.count +
+      " parts / par " +
+      level.par_parts +
+      (relaxed
+        ? ""
+        : " • Solve " +
+          r.solve.toFixed(1) +
+          "s • Machine " +
+          r.machine.toFixed(1) +
+          "s");
+    dialog.append(score);
+  }
   if (!win) {
     ghost = paths;
     fails++;
     if (fails >= 3)
       button(dialog, "One hint", () => {
         reset();
+        hinted = true;
         let a = level.solutions[0]?.parts[0];
         if (a) {
           target = a;
@@ -451,6 +494,12 @@ dialog.oncancel = (e) => {
 };
 function draw(t: number, delta: number) {
   if (!level || dialog.open || document.hidden) return;
+  solve += delta / 1000;
+  el("clock").textContent = relaxed
+    ? ""
+    : (build
+        ? "Solve " + solve.toFixed(1)
+        : "Run " + (scene.tick / 120).toFixed(1)) + "s";
   if (!build && !paused && !ended) {
     acc += Math.min(delta, 150) * 0.12 * speed;
     while (acc >= 1 && scene.status === "run") {
