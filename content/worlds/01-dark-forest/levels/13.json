@@ -1,0 +1,206 @@
+{
+  "id": "01-13",
+  "world": "01-dark-forest",
+  "title": "Long Way Round",
+  "intro_text": "A door, then the dark. One part for each.",
+  "tutorial": false,
+  "difficulty": 4,
+  "teaches": [
+    "combining",
+    "dark_zone"
+  ],
+  "terrain": [
+    {
+      "type": "ground",
+      "points": [
+        [
+          0,
+          780
+        ],
+        [
+          1920,
+          780
+        ],
+        [
+          1920,
+          1080
+        ],
+        [
+          0,
+          1080
+        ]
+      ]
+    }
+  ],
+  "fixed": [
+    {
+      "type": "pressure_plate",
+      "id": "plate",
+      "x": 600,
+      "y": 780,
+      "target": "gate"
+    },
+    {
+      "type": "hook",
+      "id": "hook",
+      "x": 900,
+      "y": 400,
+      "target": "gate"
+    },
+    {
+      "type": "gate",
+      "id": "gate",
+      "x": 1100,
+      "y": 780,
+      "height": 330
+    },
+    {
+      "type": "dark_zone",
+      "id": "dark",
+      "x": 1450,
+      "y": 780,
+      "width": 480,
+      "height": 120
+    },
+    {
+      "type": "moth_jar",
+      "id": "moth_jar",
+      "x": 1250,
+      "y": 300
+    },
+    {
+      "type": "burrow",
+      "id": "burrow",
+      "x": 1800,
+      "y": 780
+    }
+  ],
+  "creatures": [
+    {
+      "type": "sleepwalker",
+      "color": "pink"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "teal"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "purple"
+    }
+  ],
+  "spawn": {
+    "x": 195,
+    "y": 780,
+    "direction": "right",
+    "interval_s": 1.1
+  },
+  "tray": [
+    {
+      "part": "lantern_weight",
+      "count": 1
+    },
+    {
+      "part": "glow_mushroom",
+      "count": 2
+    }
+  ],
+  "placement": "free",
+  "par_parts": 2,
+  "target_times": {
+    "solve_s": 60,
+    "machine_s": 20
+  },
+  "solutions": [
+    {
+      "name": "Plate and glow",
+      "parts": [
+        {
+          "part": "lantern_weight",
+          "x": 600,
+          "y": 745
+        },
+        {
+          "part": "glow_mushroom",
+          "x": 1450,
+          "y": 780
+        }
+      ],
+      "taps": []
+    },
+    {
+      "name": "Hook and glow",
+      "parts": [
+        {
+          "part": "lantern_weight",
+          "x": 900,
+          "y": 400
+        },
+        {
+          "part": "glow_mushroom",
+          "x": 1450,
+          "y": 780
+        }
+      ],
+      "taps": []
+    },
+    {
+      "name": "Hook, glow and Pip",
+      "parts": [
+        {
+          "part": "lantern_weight",
+          "x": 900,
+          "y": 400
+        },
+        {
+          "part": "glow_mushroom",
+          "x": 1450,
+          "y": 780
+        }
+      ],
+      "taps": [
+        {
+          "target": "moth_jar",
+          "at": "build"
+        }
+      ]
+    }
+  ],
+  "must_fail": [
+    {
+      "name": "No parts",
+      "parts": [],
+      "taps": []
+    },
+    {
+      "name": "Door only",
+      "parts": [
+        {
+          "part": "lantern_weight",
+          "x": 600,
+          "y": 745
+        }
+      ],
+      "taps": []
+    },
+    {
+      "name": "Light only",
+      "parts": [
+        {
+          "part": "glow_mushroom",
+          "x": 1450,
+          "y": 780
+        }
+      ],
+      "taps": []
+    }
+  ],
+  "background": {
+    "image": "assets/backgrounds/01-dark-forest/13.png",
+    "scene": "a root gate leading into a dark hollow tree trunk, the burrow glowing faintly at the far end"
+  },
+  "story_clues": [
+    "inside the hollow trunk, rows of empty jar hooks"
+  ],
+  "music_override": null
+}

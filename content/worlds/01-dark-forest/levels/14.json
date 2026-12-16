@@ -1,0 +1,197 @@
+{
+  "id": "01-14",
+  "world": "01-dark-forest",
+  "title": "Pip's Errand",
+  "intro_text": "Pip can open the door, if you show it the way.",
+  "tutorial": false,
+  "difficulty": 4,
+  "teaches": [
+    "moth_lure",
+    "bloom_switch"
+  ],
+  "terrain": [
+    {
+      "type": "ground",
+      "points": [
+        [
+          0,
+          780
+        ],
+        [
+          1920,
+          780
+        ],
+        [
+          1920,
+          1080
+        ],
+        [
+          0,
+          1080
+        ]
+      ]
+    }
+  ],
+  "fixed": [
+    {
+      "type": "gate",
+      "id": "gate",
+      "x": 1300,
+      "y": 780,
+      "height": 330
+    },
+    {
+      "type": "bloom_switch",
+      "id": "bloom",
+      "x": 150,
+      "y": 150,
+      "target": "gate"
+    },
+    {
+      "type": "hook",
+      "id": "hook",
+      "x": 1100,
+      "y": 420,
+      "target": "gate"
+    },
+    {
+      "type": "moth_jar",
+      "id": "moth_jar",
+      "x": 1300,
+      "y": 250
+    },
+    {
+      "type": "burrow",
+      "id": "burrow",
+      "x": 1750,
+      "y": 780
+    }
+  ],
+  "creatures": [
+    {
+      "type": "sleepwalker",
+      "color": "pink"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "teal"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "purple"
+    }
+  ],
+  "spawn": {
+    "x": 195,
+    "y": 780,
+    "direction": "right",
+    "interval_s": 1.1
+  },
+  "tray": [
+    {
+      "part": "glow_mushroom",
+      "count": 2
+    },
+    {
+      "part": "lantern_weight",
+      "count": 1
+    }
+  ],
+  "placement": "free",
+  "par_parts": 1,
+  "target_times": {
+    "solve_s": 60,
+    "machine_s": 20
+  },
+  "solutions": [
+    {
+      "name": "Hang the hook",
+      "parts": [
+        {
+          "part": "lantern_weight",
+          "x": 1100,
+          "y": 420
+        }
+      ],
+      "taps": []
+    },
+    {
+      "name": "Trail of light",
+      "parts": [
+        {
+          "part": "glow_mushroom",
+          "x": 900,
+          "y": 780
+        },
+        {
+          "part": "glow_mushroom",
+          "x": 450,
+          "y": 780
+        }
+      ],
+      "taps": [
+        {
+          "target": "moth_jar",
+          "at": "build"
+        }
+      ]
+    },
+    {
+      "name": "Hook and Pip home",
+      "parts": [
+        {
+          "part": "lantern_weight",
+          "x": 1100,
+          "y": 420
+        }
+      ],
+      "taps": [
+        {
+          "target": "moth_jar",
+          "at": "build"
+        }
+      ]
+    }
+  ],
+  "must_fail": [
+    {
+      "name": "No parts",
+      "parts": [],
+      "taps": []
+    },
+    {
+      "name": "Pip flies straight home",
+      "parts": [],
+      "taps": [
+        {
+          "target": "moth_jar",
+          "at": "build"
+        }
+      ]
+    },
+    {
+      "name": "Trail too short",
+      "parts": [
+        {
+          "part": "glow_mushroom",
+          "x": 900,
+          "y": 780
+        }
+      ],
+      "taps": [
+        {
+          "target": "moth_jar",
+          "at": "build"
+        }
+      ]
+    }
+  ],
+  "background": {
+    "image": "assets/backgrounds/01-dark-forest/14.png",
+    "scene": "a tall mossy wall with a sleeping flower bud high in the top-left corner, a vine gate on the right, hanging jars between"
+  },
+  "story_clues": [
+    "one jar is labelled with a tiny Baron seal"
+  ],
+  "music_override": null
+}

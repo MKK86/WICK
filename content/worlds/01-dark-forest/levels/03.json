@@ -1,0 +1,161 @@
+{
+  "id": "01-03",
+  "world": "01-dark-forest",
+  "title": "Breeze",
+  "intro_text": "Too far to jump. Let the wind carry them.",
+  "tutorial": true,
+  "difficulty": 2,
+  "teaches": [
+    "fan"
+  ],
+  "terrain": [
+    {
+      "type": "ground",
+      "points": [
+        [
+          0,
+          780
+        ],
+        [
+          800,
+          780
+        ],
+        [
+          800,
+          1080
+        ],
+        [
+          0,
+          1080
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          1320,
+          780
+        ],
+        [
+          1920,
+          780
+        ],
+        [
+          1920,
+          1080
+        ],
+        [
+          1320,
+          1080
+        ]
+      ]
+    }
+  ],
+  "fixed": [
+    {
+      "type": "moth_jar",
+      "id": "moth_jar",
+      "x": 1060,
+      "y": 300
+    },
+    {
+      "type": "burrow",
+      "id": "burrow",
+      "x": 1750,
+      "y": 780
+    }
+  ],
+  "creatures": [
+    {
+      "type": "sleepwalker",
+      "color": "pink"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "teal"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "purple"
+    }
+  ],
+  "spawn": {
+    "x": 195,
+    "y": 780,
+    "direction": "right",
+    "interval_s": 1.1
+  },
+  "tray": [
+    {
+      "part": "fan",
+      "count": 1
+    }
+  ],
+  "slots": [
+    {
+      "part": "fan",
+      "x": 760,
+      "y": 780,
+      "knobs": {
+        "strength": 1
+      }
+    }
+  ],
+  "placement": "slots",
+  "par_parts": 1,
+  "target_times": {
+    "solve_s": 45,
+    "machine_s": 20
+  },
+  "solutions": [
+    {
+      "name": "Blow across",
+      "parts": [
+        {
+          "part": "fan",
+          "x": 760,
+          "y": 780,
+          "knobs": {
+            "strength": 1
+          }
+        }
+      ],
+      "taps": []
+    },
+    {
+      "name": "Blow across and free Pip",
+      "parts": [
+        {
+          "part": "fan",
+          "x": 760,
+          "y": 780,
+          "knobs": {
+            "strength": 1
+          }
+        }
+      ],
+      "taps": [
+        {
+          "target": "moth_jar",
+          "at": "build"
+        }
+      ]
+    }
+  ],
+  "must_fail": [
+    {
+      "name": "No parts",
+      "parts": [],
+      "taps": []
+    }
+  ],
+  "background": {
+    "image": "assets/backgrounds/01-dark-forest/03.png",
+    "scene": "a deep misty chasm with wind ribbons curling through it, broken rope bridge hanging on the far side, glowing spores in the air"
+  },
+  "story_clues": [
+    "the broken bridge ropes are tied with velvet ribbon"
+  ],
+  "music_override": null
+}

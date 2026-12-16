@@ -1,0 +1,224 @@
+{
+  "id": "01-06",
+  "world": "01-dark-forest",
+  "title": "Open Ground",
+  "intro_text": "No more glowing hints. Put parts anywhere.",
+  "tutorial": false,
+  "difficulty": 3,
+  "teaches": [
+    "free_placement"
+  ],
+  "terrain": [
+    {
+      "type": "ground",
+      "points": [
+        [
+          0,
+          780
+        ],
+        [
+          860,
+          780
+        ],
+        [
+          860,
+          1080
+        ],
+        [
+          0,
+          1080
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          1100,
+          780
+        ],
+        [
+          1920,
+          780
+        ],
+        [
+          1920,
+          1080
+        ],
+        [
+          1100,
+          1080
+        ]
+      ]
+    }
+  ],
+  "fixed": [
+    {
+      "type": "moth_jar",
+      "id": "moth_jar",
+      "x": 1300,
+      "y": 320
+    },
+    {
+      "type": "burrow",
+      "id": "burrow",
+      "x": 1750,
+      "y": 780
+    }
+  ],
+  "creatures": [
+    {
+      "type": "sleepwalker",
+      "color": "pink"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "teal"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "purple"
+    }
+  ],
+  "spawn": {
+    "x": 195,
+    "y": 780,
+    "direction": "right",
+    "interval_s": 1.1
+  },
+  "tray": [
+    {
+      "part": "plank",
+      "count": 1,
+      "knobs": {
+        "length": [
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "part": "spring",
+      "count": 1,
+      "knobs": {
+        "tension": [
+          0.8,
+          1.2
+        ],
+        "angle": [
+          0,
+          30
+        ]
+      }
+    },
+    {
+      "part": "fan",
+      "count": 1,
+      "knobs": {
+        "strength": [
+          0.6,
+          1.0
+        ]
+      }
+    }
+  ],
+  "placement": "free",
+  "par_parts": 1,
+  "target_times": {
+    "solve_s": 60,
+    "machine_s": 20
+  },
+  "solutions": [
+    {
+      "name": "Long plank",
+      "parts": [
+        {
+          "part": "plank",
+          "x": 980,
+          "y": 780,
+          "knobs": {
+            "length": 3
+          }
+        }
+      ],
+      "taps": []
+    },
+    {
+      "name": "Spring hop",
+      "parts": [
+        {
+          "part": "spring",
+          "x": 800,
+          "y": 780,
+          "knobs": {
+            "tension": 1,
+            "angle": 20
+          }
+        }
+      ],
+      "taps": []
+    },
+    {
+      "name": "Gentle breeze",
+      "parts": [
+        {
+          "part": "fan",
+          "x": 820,
+          "y": 780,
+          "knobs": {
+            "strength": 0.8
+          }
+        }
+      ],
+      "taps": []
+    },
+    {
+      "name": "Plank and Pip",
+      "parts": [
+        {
+          "part": "plank",
+          "x": 980,
+          "y": 780,
+          "knobs": {
+            "length": 3
+          }
+        }
+      ],
+      "taps": [
+        {
+          "target": "moth_jar",
+          "at": "build"
+        }
+      ]
+    }
+  ],
+  "must_fail": [
+    {
+      "name": "No parts",
+      "parts": [],
+      "taps": []
+    },
+    {
+      "name": "Too short",
+      "parts": [
+        {
+          "part": "plank",
+          "x": 980,
+          "y": 780,
+          "knobs": {
+            "length": 1
+          }
+        }
+      ],
+      "taps": []
+    }
+  ],
+  "background": {
+    "image": "assets/backgrounds/01-dark-forest/06.png",
+    "scene": "an open clearing split by a ravine, fallen logs and ferns at the edges, the moon visible through a hole in the canopy"
+  },
+  "story_clues": [
+    "an old lantern post, unlit, beside the ravine"
+  ],
+  "music_override": null
+}

@@ -1,0 +1,181 @@
+{
+  "id": "01-12",
+  "world": "01-dark-forest",
+  "title": "Heavy Door",
+  "intro_text": "Two ways to open one door.",
+  "tutorial": false,
+  "difficulty": 3,
+  "teaches": [
+    "pressure_plate",
+    "hook"
+  ],
+  "terrain": [
+    {
+      "type": "ground",
+      "points": [
+        [
+          0,
+          780
+        ],
+        [
+          1920,
+          780
+        ],
+        [
+          1920,
+          1080
+        ],
+        [
+          0,
+          1080
+        ]
+      ]
+    }
+  ],
+  "fixed": [
+    {
+      "type": "pressure_plate",
+      "id": "plate",
+      "x": 650,
+      "y": 780,
+      "target": "gate"
+    },
+    {
+      "type": "hook",
+      "id": "hook",
+      "x": 1000,
+      "y": 420,
+      "target": "gate"
+    },
+    {
+      "type": "gate",
+      "id": "gate",
+      "x": 1250,
+      "y": 780,
+      "height": 330
+    },
+    {
+      "type": "moth_jar",
+      "id": "moth_jar",
+      "x": 1500,
+      "y": 330
+    },
+    {
+      "type": "burrow",
+      "id": "burrow",
+      "x": 1750,
+      "y": 780
+    }
+  ],
+  "creatures": [
+    {
+      "type": "sleepwalker",
+      "color": "pink"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "teal"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "purple"
+    }
+  ],
+  "spawn": {
+    "x": 195,
+    "y": 780,
+    "direction": "right",
+    "interval_s": 1.1
+  },
+  "tray": [
+    {
+      "part": "lantern_weight",
+      "count": 1
+    },
+    {
+      "part": "plank",
+      "count": 1,
+      "knobs": {
+        "length": [
+          1,
+          3
+        ]
+      }
+    }
+  ],
+  "placement": "free",
+  "par_parts": 1,
+  "target_times": {
+    "solve_s": 60,
+    "machine_s": 20
+  },
+  "solutions": [
+    {
+      "name": "Weigh the plate",
+      "parts": [
+        {
+          "part": "lantern_weight",
+          "x": 650,
+          "y": 745
+        }
+      ],
+      "taps": []
+    },
+    {
+      "name": "Hang the hook",
+      "parts": [
+        {
+          "part": "lantern_weight",
+          "x": 1000,
+          "y": 420
+        }
+      ],
+      "taps": []
+    },
+    {
+      "name": "Plate and Pip",
+      "parts": [
+        {
+          "part": "lantern_weight",
+          "x": 650,
+          "y": 745
+        }
+      ],
+      "taps": [
+        {
+          "target": "moth_jar",
+          "at": "build"
+        }
+      ]
+    }
+  ],
+  "must_fail": [
+    {
+      "name": "No parts",
+      "parts": [],
+      "taps": []
+    },
+    {
+      "name": "A plank won't open doors",
+      "parts": [
+        {
+          "part": "plank",
+          "x": 900,
+          "y": 780,
+          "knobs": {
+            "length": 2
+          }
+        }
+      ],
+      "taps": []
+    }
+  ],
+  "background": {
+    "image": "assets/backgrounds/01-dark-forest/12.png",
+    "scene": "a heavy round wooden door in a wall of roots, a stone pressure plate in the path, a hook on a chain above"
+  },
+  "story_clues": [
+    "the stone plate is carved with a lantern"
+  ],
+  "music_override": null
+}

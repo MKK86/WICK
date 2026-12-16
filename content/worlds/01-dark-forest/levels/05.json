@@ -1,0 +1,157 @@
+{
+  "id": "01-05",
+  "world": "01-dark-forest",
+  "title": "Pip's Bloom",
+  "intro_text": "Pip follows the nearest light. Show it the sleeping flower.",
+  "tutorial": true,
+  "difficulty": 2,
+  "teaches": [
+    "glow_mushroom",
+    "moth",
+    "bloom_switch"
+  ],
+  "terrain": [
+    {
+      "type": "ground",
+      "points": [
+        [
+          0,
+          780
+        ],
+        [
+          1920,
+          780
+        ],
+        [
+          1920,
+          1080
+        ],
+        [
+          0,
+          1080
+        ]
+      ]
+    }
+  ],
+  "fixed": [
+    {
+      "type": "gate",
+      "id": "gate",
+      "x": 1150,
+      "y": 780,
+      "height": 330
+    },
+    {
+      "type": "bloom_switch",
+      "id": "bloom",
+      "x": 400,
+      "y": 150,
+      "target": "gate"
+    },
+    {
+      "type": "moth_jar",
+      "id": "moth_jar",
+      "x": 1300,
+      "y": 250
+    },
+    {
+      "type": "burrow",
+      "id": "burrow",
+      "x": 1750,
+      "y": 780
+    }
+  ],
+  "creatures": [
+    {
+      "type": "sleepwalker",
+      "color": "pink"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "teal"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "purple"
+    }
+  ],
+  "spawn": {
+    "x": 195,
+    "y": 780,
+    "direction": "right",
+    "interval_s": 1.1
+  },
+  "tray": [
+    {
+      "part": "glow_mushroom",
+      "count": 1
+    }
+  ],
+  "slots": [
+    {
+      "part": "glow_mushroom",
+      "x": 900,
+      "y": 780
+    }
+  ],
+  "placement": "slots",
+  "par_parts": 1,
+  "target_times": {
+    "solve_s": 60,
+    "machine_s": 20
+  },
+  "solutions": [
+    {
+      "name": "Light the way",
+      "parts": [
+        {
+          "part": "glow_mushroom",
+          "x": 900,
+          "y": 780
+        }
+      ],
+      "taps": [
+        {
+          "target": "moth_jar",
+          "at": "build"
+        }
+      ]
+    }
+  ],
+  "must_fail": [
+    {
+      "name": "No parts",
+      "parts": [],
+      "taps": []
+    },
+    {
+      "name": "Jar only",
+      "parts": [],
+      "taps": [
+        {
+          "target": "moth_jar",
+          "at": "build"
+        }
+      ]
+    },
+    {
+      "name": "Glow without Pip",
+      "parts": [
+        {
+          "part": "glow_mushroom",
+          "x": 900,
+          "y": 780
+        }
+      ],
+      "taps": []
+    }
+  ],
+  "background": {
+    "image": "assets/backgrounds/01-dark-forest/05.png",
+    "scene": "a hollow under a giant mushroom cap, a closed glowing flower bud high on the left wall, a vine-covered gate to the right"
+  },
+  "story_clues": [
+    "the flower bud is the same pink as Pip's wings"
+  ],
+  "music_override": null
+}

@@ -1,0 +1,181 @@
+{
+  "id": "01-09",
+  "world": "01-dark-forest",
+  "title": "Lights Out",
+  "intro_text": "They won't walk into the dark. Give them light.",
+  "tutorial": false,
+  "difficulty": 3,
+  "teaches": [
+    "dark_zone",
+    "glow_mushroom"
+  ],
+  "terrain": [
+    {
+      "type": "ground",
+      "points": [
+        [
+          0,
+          780
+        ],
+        [
+          1920,
+          780
+        ],
+        [
+          1920,
+          1080
+        ],
+        [
+          0,
+          1080
+        ]
+      ]
+    }
+  ],
+  "fixed": [
+    {
+      "type": "dark_zone",
+      "id": "dark",
+      "x": 1000,
+      "y": 780,
+      "width": 720,
+      "height": 120
+    },
+    {
+      "type": "moth_jar",
+      "id": "moth_jar",
+      "x": 1500,
+      "y": 320
+    },
+    {
+      "type": "burrow",
+      "id": "burrow",
+      "x": 1750,
+      "y": 780
+    }
+  ],
+  "creatures": [
+    {
+      "type": "sleepwalker",
+      "color": "pink"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "teal"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "purple"
+    }
+  ],
+  "spawn": {
+    "x": 195,
+    "y": 780,
+    "direction": "right",
+    "interval_s": 1.1
+  },
+  "tray": [
+    {
+      "part": "glow_mushroom",
+      "count": 2,
+      "knobs": {
+        "radius": [
+          2,
+          3
+        ]
+      }
+    }
+  ],
+  "placement": "free",
+  "par_parts": 1,
+  "target_times": {
+    "solve_s": 60,
+    "machine_s": 20
+  },
+  "solutions": [
+    {
+      "name": "One big glow",
+      "parts": [
+        {
+          "part": "glow_mushroom",
+          "x": 1000,
+          "y": 780,
+          "knobs": {
+            "radius": 3
+          }
+        }
+      ],
+      "taps": []
+    },
+    {
+      "name": "Two small glows",
+      "parts": [
+        {
+          "part": "glow_mushroom",
+          "x": 880,
+          "y": 780,
+          "knobs": {
+            "radius": 2
+          }
+        },
+        {
+          "part": "glow_mushroom",
+          "x": 1120,
+          "y": 780,
+          "knobs": {
+            "radius": 2
+          }
+        }
+      ],
+      "taps": []
+    },
+    {
+      "name": "Big glow and Pip",
+      "parts": [
+        {
+          "part": "glow_mushroom",
+          "x": 1000,
+          "y": 780,
+          "knobs": {
+            "radius": 3
+          }
+        }
+      ],
+      "taps": [
+        {
+          "target": "moth_jar",
+          "at": "build"
+        }
+      ]
+    }
+  ],
+  "must_fail": [
+    {
+      "name": "No parts",
+      "parts": [],
+      "taps": []
+    },
+    {
+      "name": "Too small",
+      "parts": [
+        {
+          "part": "glow_mushroom",
+          "x": 1000,
+          "y": 780,
+          "knobs": {
+            "radius": 2
+          }
+        }
+      ],
+      "taps": []
+    }
+  ],
+  "background": {
+    "image": "assets/backgrounds/01-dark-forest/09.png",
+    "scene": "a pitch-black tunnel of tangled roots in the middle of the forest path, faint glowing eyes of tiny critters in the dark"
+  },
+  "story_clues": [
+    "empty jar shelves carved into the tunnel walls"
+  ],
+  "music_override": null
+}

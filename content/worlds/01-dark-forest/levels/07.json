@@ -1,0 +1,208 @@
+{
+  "id": "01-07",
+  "world": "01-dark-forest",
+  "title": "The Ledge",
+  "intro_text": "Home is up high tonight.",
+  "tutorial": false,
+  "difficulty": 3,
+  "teaches": [
+    "spring_angle",
+    "fan_tilt"
+  ],
+  "terrain": [
+    {
+      "type": "ground",
+      "points": [
+        [
+          0,
+          780
+        ],
+        [
+          1000,
+          780
+        ],
+        [
+          1000,
+          1080
+        ],
+        [
+          0,
+          1080
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          1150,
+          540
+        ],
+        [
+          1920,
+          540
+        ],
+        [
+          1920,
+          1080
+        ],
+        [
+          1150,
+          1080
+        ]
+      ]
+    }
+  ],
+  "fixed": [
+    {
+      "type": "moth_jar",
+      "id": "moth_jar",
+      "x": 700,
+      "y": 300
+    },
+    {
+      "type": "burrow",
+      "id": "burrow",
+      "x": 1750,
+      "y": 540
+    }
+  ],
+  "creatures": [
+    {
+      "type": "sleepwalker",
+      "color": "pink"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "teal"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "purple"
+    }
+  ],
+  "spawn": {
+    "x": 195,
+    "y": 780,
+    "direction": "right",
+    "interval_s": 1.1
+  },
+  "tray": [
+    {
+      "part": "spring",
+      "count": 1,
+      "knobs": {
+        "tension": [
+          0.8,
+          1.3
+        ],
+        "angle": [
+          0,
+          40
+        ]
+      }
+    },
+    {
+      "part": "fan",
+      "count": 1,
+      "knobs": {
+        "strength": [
+          0.6,
+          1.2
+        ],
+        "tilt": [
+          -30,
+          0
+        ]
+      }
+    }
+  ],
+  "placement": "free",
+  "par_parts": 1,
+  "target_times": {
+    "solve_s": 60,
+    "machine_s": 20
+  },
+  "solutions": [
+    {
+      "name": "Angled spring",
+      "parts": [
+        {
+          "part": "spring",
+          "x": 880,
+          "y": 780,
+          "knobs": {
+            "tension": 1,
+            "angle": 20
+          }
+        }
+      ],
+      "taps": []
+    },
+    {
+      "name": "Rising wind",
+      "parts": [
+        {
+          "part": "fan",
+          "x": 700,
+          "y": 780,
+          "knobs": {
+            "strength": 1,
+            "tilt": -30
+          }
+        }
+      ],
+      "taps": []
+    },
+    {
+      "name": "Spring and Pip",
+      "parts": [
+        {
+          "part": "spring",
+          "x": 880,
+          "y": 780,
+          "knobs": {
+            "tension": 1,
+            "angle": 20
+          }
+        }
+      ],
+      "taps": [
+        {
+          "target": "moth_jar",
+          "at": "build"
+        }
+      ]
+    }
+  ],
+  "must_fail": [
+    {
+      "name": "No parts",
+      "parts": [],
+      "taps": []
+    },
+    {
+      "name": "Flat wind hits the wall",
+      "parts": [
+        {
+          "part": "fan",
+          "x": 700,
+          "y": 780,
+          "knobs": {
+            "strength": 1,
+            "tilt": 0
+          }
+        }
+      ],
+      "taps": []
+    }
+  ],
+  "background": {
+    "image": "assets/backgrounds/01-dark-forest/07.png",
+    "scene": "a tall mossy ledge with a burrow door at the top, roots hanging down the cliff face, a pit of shadows at its base"
+  },
+  "story_clues": [
+    "scratch marks on the cliff, like something tried to climb it"
+  ],
+  "music_override": null
+}

@@ -107,7 +107,11 @@ minimum 1000 for any win
 - **Instant retry:** under 1 second from fail to BUILD mode.
 - **Near-miss:** "2 of 3 home!" plus a faint ghost of the last run's paths.
 - **Win:** chain-reaction glow burst, creatures cheer, stars fly in, rank shown ("4 seconds from the top 10%").
-- **Hints:** after 3 failed runs, offer a one-step hint (marks the run as hinted).
+- **Hints cost glimmers, never real money.** Glimmers are an in-game currency earned by playing (each creature brought home, each star, each moth). Hints come in three tiers:
+  1. **Nudge** (cheap): a one-line clue, for example "The fan matters here."
+  2. **Show a part** (medium): reveals the position and settings of one part of a working solution.
+  3. **Full solution** (expensive): plays a ghost of a complete solution.
+  The hint button appears after 3 failed runs. Any hinted run still counts as a win and earns its stars, but isn't submitted to leaderboards. Glimmers can't be bought.
 - **Replay export:** one tap makes a 15-second vertical clip of the winning run for sharing.
 
 ## 9. Audio
