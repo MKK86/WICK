@@ -11,7 +11,8 @@
     "test:levels": "node --import tsx tools/test_levels.ts",
     "audio": "python3 tools/generate_sfx.py && python3 tools/generate_music.py",
     "predev": "npm run audio",
-    "prebuild": "npm run audio"
+    "prebuild": "npm run audio",
+    "backgrounds": "node --import tsx tools/generate_backgrounds.ts"
   },
   "keywords": [],
   "author": "",
