@@ -67,6 +67,22 @@ Gaps, walls, ledges, burrows, gates, hooks, moth jars, bloom switches, dark zone
 
 Later worlds add their own critters (Moth Baron guards, Drift, Frost, Boing, Skitter, Munch).
 
+## 4b. World 2 · The Sunken Gardens: water
+
+Water is **not** a fluid simulation. Each pool is a flat glowing surface with a level that moves at a set speed, which keeps it simple and perfectly repeatable.
+
+| Thing | Behaviour |
+|---|---|
+| **Rising water / glowing sap** | A pool's surface rises (or falls) at a set speed once PLAY is pressed. It's a visible timer: no clock needed. Walkers can't swim: water over their path sweeps them back to the last safe spot with a sad "blub" (counts as lost). |
+| **Buoyant objects** | Logs, cork planks, empty jars and nutshell crates float on the surface and rise and fall with it. A sunken log becomes a bridge when the water lifts it to ledge height. |
+| **Drain plug** | Brittle stopper: break it (a dropped weight, a launched stone) and the water level falls. |
+| **Spout and valve** | Adds water while open; a button, plate or rope opens and closes it. Blocking a drain makes the water rise. |
+| **Float switch** | Triggers its device (gate, hatch, bridge) when the water, or something floating on it, reaches it. |
+| **Current** | Moving water that carries floating things sideways. |
+| **Drift** | World 2 critter-creature: floats on water and rides currents (the one walker that doesn't fear the flood). |
+
+Puzzle ideas this unlocks: the flood as a built-in timer; a sunken log that floats up into a bridge just as the walkers arrive; drain the water to pass under a low root, or flood it to float a raft up to a switch; a stranded walker in a lower chamber that floods first and has to be lifted out before the others can go home; dewdrops and water putting out embers (interacts with fuses).
+
 ## 5. Interaction rules (what sets what off)
 
 - **Hits:** any moving object hitting a button, bellows, puffball, music box crank, Croak or Shelly triggers it.
