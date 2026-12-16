@@ -8,7 +8,10 @@
     "lint": "eslint src tools tests",
     "validate": "node --import tsx tools/validate_content.ts",
     "test": "vitest run",
-    "test:levels": "node --import tsx tools/test_levels.ts"
+    "test:levels": "node --import tsx tools/test_levels.ts",
+    "audio": "python3 tools/generate_sfx.py && python3 tools/generate_music.py",
+    "predev": "npm run audio",
+    "prebuild": "npm run audio"
   },
   "keywords": [],
   "author": "",

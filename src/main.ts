@@ -1,3 +1,7 @@
+import { Mixer } from "./audio/mixer";
+const sound = new Mixer();
+window.addEventListener("pointerdown", () => sound.resume(), { once: true });
+window.addEventListener("keydown", () => sound.resume(), { once: true });
 import { result, save } from "./game/results";
 let solve = 0,
   locked = 0,
@@ -65,6 +69,8 @@ function menu(title: string) {
 function choose() {
   if (dialog.open) return;
   menu("W I C K   ·   The Last Ember");
+  sound.settings(dialog);
+  sound.play("click");
   levels.forEach((l, i) => button(dialog, l.title, () => openLevel(l, i)));
   dialog.append(document.createElement("hr"));
   button(dialog, relaxed ? "Show clocks" : "Relaxed mode", () => {
@@ -77,6 +83,7 @@ function choose() {
 el("menu").onclick = choose;
 function openLevel(l: Level, index = 0) {
   level = l;
+  sound.enter(l);
   idx = index;
   fails = 0;
   solve = 0;
@@ -98,6 +105,7 @@ function undo() {
   }
 }
 function reset() {
+  if (!build) sound.play("reset");
   dialog.close();
   build = true;
   paused = ended = false;
@@ -114,12 +122,15 @@ function refresh() {
 }
 function play() {
   if (!build) return reset();
+  sound.play("play");
+  if (plan.parts.some((q) => q.part === "fan")) sound.play("fan");
   locked = solve;
   build = false;
   paths = level.creatures.map(() => []);
   refresh();
 }
 function input(t: Tap) {
+  sound.play("tap");
   if (build) {
     remember();
     plan.taps.push({ ...t, at: "build" });
@@ -175,6 +186,7 @@ function controls() {
       b.style.opacity = count ? "1" : ".45";
       b.onpointerdown = (e) => {
         if (!count) return;
+        sound.play("pick");
         selected = -1;
         drag = { part: row.part, id: "p" + ++uid, ...world(e) };
         origin = undefined;
@@ -231,6 +243,7 @@ function knobs(i: number) {
     let tag = document.createElement("label");
     k.append(tag);
     let update = (v: number) => {
+      sound.play("tick");
       p.knobs ??= {};
       p.knobs[key] = v;
       tag.textContent = key + " " + v;
@@ -406,6 +419,8 @@ window.addEventListener("pointerup", (e) => {
   if (selected >= 0) plan.parts[selected] = p;
   else plan.parts.push(p);
   paint.burst(p.x, p.y);
+  sound.play(p.part);
+  sound.play("drop");
   refresh();
 });
 window.onkeydown = (e) => {
@@ -431,6 +446,8 @@ window.onkeyup = (e) => {
 function finish() {
   ended = true;
   let win = scene.status === "win";
+  sound.play(win ? "win" : "fail");
+  if (win) setTimeout(() => sound.play("star"), 470);
   menu(
     win
       ? "All lights home"
@@ -518,6 +535,16 @@ function draw(t: number, delta: number) {
   }
   for (let event of scene.events) {
     let [key, i] = event.split(":");
+    sound.play(
+      key,
+      Number(i) || 0,
+      key === "spring"
+        ? plan.parts.find((p) => p.part === "spring")?.knobs?.tension
+        : 1,
+      key === "fan"
+        ? plan.parts.find((p) => p.part === "fan")?.knobs?.strength
+        : 1,
+    );
     let p = scene.people[+i];
     if (p && ["home", "spring", "bellows"].includes(key))
       paint.burst(p.x, p.y - 42);

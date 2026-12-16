@@ -1,0 +1,556 @@
+{
+  "walk": {
+    "files": [
+      "assets/sounds/walk0.ogg",
+      "assets/sounds/walk1.ogg",
+      "assets/sounds/walk2.ogg"
+    ],
+    "volume": 0.13,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "breath": {
+    "files": [
+      "assets/sounds/breath0.ogg",
+      "assets/sounds/breath1.ogg",
+      "assets/sounds/breath2.ogg"
+    ],
+    "volume": 0.13,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "spawn": {
+    "files": [
+      "assets/sounds/spawn0.ogg",
+      "assets/sounds/spawn1.ogg",
+      "assets/sounds/spawn2.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "turn": {
+    "files": [
+      "assets/sounds/turn0.ogg",
+      "assets/sounds/turn1.ogg",
+      "assets/sounds/turn2.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "wait": {
+    "files": [
+      "assets/sounds/wait0.ogg",
+      "assets/sounds/wait1.ogg",
+      "assets/sounds/wait2.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "whee": {
+    "files": [
+      "assets/sounds/whee0.ogg",
+      "assets/sounds/whee1.ogg",
+      "assets/sounds/whee2.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "fall": {
+    "files": [
+      "assets/sounds/fall0.ogg",
+      "assets/sounds/fall1.ogg",
+      "assets/sounds/fall2.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "land": {
+    "files": [
+      "assets/sounds/land0.ogg",
+      "assets/sounds/land1.ogg",
+      "assets/sounds/land2.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "danger": {
+    "files": [
+      "assets/sounds/danger0.ogg",
+      "assets/sounds/danger1.ogg",
+      "assets/sounds/danger2.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "home": {
+    "files": [
+      "assets/sounds/home0.ogg",
+      "assets/sounds/home1.ogg",
+      "assets/sounds/home2.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "lost": {
+    "files": [
+      "assets/sounds/lost0.ogg",
+      "assets/sounds/lost1.ogg",
+      "assets/sounds/lost2.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "bumble_walk": {
+    "files": [
+      "assets/sounds/bumble_walk0.ogg",
+      "assets/sounds/bumble_walk1.ogg",
+      "assets/sounds/bumble_walk2.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "bumble_press": {
+    "files": [
+      "assets/sounds/bumble_press0.ogg",
+      "assets/sounds/bumble_press1.ogg",
+      "assets/sounds/bumble_press2.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "bumble_home": {
+    "files": [
+      "assets/sounds/bumble_home0.ogg",
+      "assets/sounds/bumble_home1.ogg",
+      "assets/sounds/bumble_home2.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "hop": {
+    "files": [
+      "assets/sounds/hop0.ogg",
+      "assets/sounds/hop1.ogg",
+      "assets/sounds/hop2.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "squeak": {
+    "files": [
+      "assets/sounds/squeak0.ogg",
+      "assets/sounds/squeak1.ogg",
+      "assets/sounds/squeak2.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "chomp": {
+    "files": [
+      "assets/sounds/chomp0.ogg",
+      "assets/sounds/chomp1.ogg",
+      "assets/sounds/chomp2.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "moth_free": {
+    "files": [
+      "assets/sounds/moth_free0.ogg",
+      "assets/sounds/moth_free1.ogg",
+      "assets/sounds/moth_free2.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "flutter": {
+    "files": [
+      "assets/sounds/flutter0.ogg",
+      "assets/sounds/flutter1.ogg",
+      "assets/sounds/flutter2.ogg"
+    ],
+    "volume": 0.13,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "moth_land": {
+    "files": [
+      "assets/sounds/moth_land0.ogg",
+      "assets/sounds/moth_land1.ogg",
+      "assets/sounds/moth_land2.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "tap": {
+    "files": [
+      "assets/sounds/tap0.ogg",
+      "assets/sounds/tap1.ogg",
+      "assets/sounds/tap2.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "possess": {
+    "files": [
+      "assets/sounds/possess0.ogg",
+      "assets/sounds/possess1.ogg",
+      "assets/sounds/possess2.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "idle": {
+    "files": [
+      "assets/sounds/idle0.ogg",
+      "assets/sounds/idle1.ogg",
+      "assets/sounds/idle2.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "wake": {
+    "files": [
+      "assets/sounds/wake0.ogg",
+      "assets/sounds/wake1.ogg",
+      "assets/sounds/wake2.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "stomp": {
+    "files": [
+      "assets/sounds/stomp0.ogg",
+      "assets/sounds/stomp1.ogg",
+      "assets/sounds/stomp2.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "patrol": {
+    "files": [
+      "assets/sounds/patrol0.ogg",
+      "assets/sounds/patrol1.ogg",
+      "assets/sounds/patrol2.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "spot": {
+    "files": [
+      "assets/sounds/spot0.ogg",
+      "assets/sounds/spot1.ogg",
+      "assets/sounds/spot2.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "plank": {
+    "files": [
+      "assets/sounds/plank0.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "spring": {
+    "files": [
+      "assets/sounds/spring0.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "fan": {
+    "files": [
+      "assets/sounds/fan0.ogg"
+    ],
+    "volume": 0.13,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "rope": {
+    "files": [
+      "assets/sounds/rope0.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "lantern_weight": {
+    "files": [
+      "assets/sounds/lantern_weight0.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "glow_mushroom": {
+    "files": [
+      "assets/sounds/glow_mushroom0.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "gate": {
+    "files": [
+      "assets/sounds/gate0.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "plate": {
+    "files": [
+      "assets/sounds/plate0.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "bellows": {
+    "files": [
+      "assets/sounds/bellows0.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "tube": {
+    "files": [
+      "assets/sounds/tube0.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "jar": {
+    "files": [
+      "assets/sounds/jar0.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "seesaw": {
+    "files": [
+      "assets/sounds/seesaw0.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "pick": {
+    "files": [
+      "assets/sounds/pick0.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "drop": {
+    "files": [
+      "assets/sounds/drop0.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "tick": {
+    "files": [
+      "assets/sounds/tick0.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "play": {
+    "files": [
+      "assets/sounds/play0.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "reset": {
+    "files": [
+      "assets/sounds/reset0.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "win": {
+    "files": [
+      "assets/sounds/win0.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "star": {
+    "files": [
+      "assets/sounds/star0.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "fail": {
+    "files": [
+      "assets/sounds/fail0.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "click": {
+    "files": [
+      "assets/sounds/click0.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "pulley": {
+    "files": [
+      "assets/sounds/pulley0.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  },
+  "creak": {
+    "files": [
+      "assets/sounds/creak0.ogg"
+    ],
+    "volume": 0.44,
+    "pitch": [
+      0.956,
+      1.046
+    ]
+  }
+}
