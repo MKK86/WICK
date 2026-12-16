@@ -37,3 +37,18 @@ Right now every level falls back to the two old prototype backgrounds, which don
 - [x] Show Marek a contact sheet of the 15 backgrounds and one of the objects when done.
 
 When all four tasks are done, write a short summary in `docs/ENGINE_CHANGES.md` and push.
+
+
+---
+
+## Batch 3 (December 2026): the Toybox
+
+Marek's playtest: the v1 levels are too easy and nothing like The Incredible Machine. Claude has redesigned World 1 as real chain-reaction puzzles (`docs/WORLD1_REDESIGN.md`) built from a new set of parts and critters (`docs/TOYBOX.md`). Build the engine side so Claude can write those levels as files.
+
+- [ ] **Loose objects:** seed, stone, acorn, puffball (pops in a spore burst on a hard hit), dewdrop (puts out flames, washes sap), crate. Real deterministic physics: rolling, bouncing, collisions with terrain, parts and each other.
+- [ ] **Mechanisms:** seesaw that flings objects and creatures, bucket that weighs its contents, rope (drag between any two anchors; can be cut or burned), pulley, funnel, hatch, drawbridge, trapdoor, button, bellows triggered by hits, balloon (lift, pops), windmill, drive band, powered conveyor, gear, sticky sap, leaf glider, ember lantern and fuse vine (flame travels at a set speed and burns ropes), music box (freezes critters 5 s).
+- [ ] **Critters:** Snip (cuts ropes it walks into), Nutkin (squirrel wheel that runs toward an acorn in view and powers banded things), Hoot (wakes in light, one strong gust), Shelly (hides and rolls as weight 3 when touched), Croak (leaps when something lands nearby). Follow `docs/TOYBOX.md` section 4. Ask Codex's image tool for their sprites in the established style.
+- [ ] **Wick's nudge:** tapping a loose object in BUILD mode gives it a small push when PLAY starts (count limited per level).
+- [ ] **Schema and editor:** every new type gets a schema entry, editor support and a unit test. Ropes are drawn by dragging between anchors.
+- [ ] **Testers:** the shortcut hunter must also try nudges and rope connections. Keep everything deterministic (replay the same solution twice and compare).
+- [ ] When done, write the exact numbers (speeds, weights, launch strengths, fuse speed) into `docs/GAME_RULES.md` so Claude can design levels precisely, then tell Marek it's ready for Claude to write World 1 v2.
