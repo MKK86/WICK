@@ -70,3 +70,24 @@ Marek's playtest: the v1 levels are too easy and nothing like The Incredible Mac
   - Match the concept video's music as closely as you can: soft, slow and magical (about 70–80 BPM), a music-box or celesta melody on top, warm sustained pads underneath, gentle plucked harp or kalimba, light glass chimes and sparkles, no drums (at most a very soft heartbeat-like pulse), bittersweet but hopeful (a minor key that lifts toward major), dreamy and slightly mysterious like a glowing forest at night.
   - 60–90 seconds, looping seamlessly (the end must flow straight into the start), normalised so it sits under the sound effects.
   - If you can't produce audio at this quality yourself, tell Marek, and he'll generate it in Suno with this description instead.
+
+
+## Batch 4: Look and feel (match the concept art)
+
+Marek's verdict after playing: the game doesn't yet look like the concept art. The objects look pasted onto the background, the tray and buttons are plain boxes with text, and the scenes feel flat. **Target images are in `docs/reference/`:** `concept-gameplay-ui.png` (the UI and machine look), `concept-forest-scene.png`, `concept-root-beast.png` and `concept-wick-and-jar.png`. `current-game-root-beast-level.jpg` shows how it looks now. Match the concepts as closely as the engine allows.
+
+### Multi-layered, living scenes
+- [ ] **Layers:** every level is drawn in depth layers: far background, mid background, the playfield (terrain, parts, creatures), and a dark foreground frame (ferns, roots, leaves at the edges, as in the concepts). Subtle parallax: the layers shift slightly with Wick's movement and the device tilt, if available.
+- [ ] **Ambient life:** each layer has its own gentle animation: drifting fireflies and glowing spores, mushroom caps pulsing softly, ferns and hanging moss swaying, mist rolling slowly, light shafts, distant critters (a tiny moth crossing far away, a blinking owl in the dark). Deterministic or purely visual, never affecting the simulation.
+- [ ] **Level data:** add an optional `scenery` block to the level schema so Claude can choose per level: foreground set, ambient effects (fireflies, spores, mist, light shafts, rain), their density and the colour grade. Sensible defaults from the world when missing.
+- [ ] **Objects sit in the scene:** soft contact shadows under every part and creature; glow sources (Wick, the moth, lanterns, mushrooms) light nearby surfaces with additive light; one colour grade and a light fog layer over the whole scene, so everything shares the same lighting.
+- [ ] **Painted parts:** replace every remaining placeholder drawing (hook, pulley, fan icon on the hook) with painted art in the concept style.
+
+### Animated, beautiful UI
+- [ ] **Tray:** an ornate brass-and-moss frame as in `concept-gameplay-ui.png`, with **icons only** (no text labels like "weight ×1"; show the count as a small brass badge). Parts gently bob in their slots; picking one up lifts it with a soft glow, and dropping it back settles it with a little bounce.
+- [ ] **Play button:** the round teal button with a gold rim from the concept, softly pulsing with light. Press: it sinks, flashes and ripples. It turns into a reset icon during the run.
+- [ ] **All buttons:** press and hover animations, soft chime sounds, and smooth transitions between screens (fade through a glow).
+- [ ] **During RUN:** the tray slides down out of view and the buttons fade to a small pause and reset in the corner (see Batch 3), sliding back on reset.
+- [ ] **Small HUD:** creature counter dots top-left that light up and pop as each creature gets home; the title as a gold serif plaque that fades away after a few seconds.
+
+When done, export screenshots of three levels next to the concept images (`npm run shot`) and show them to Marek.

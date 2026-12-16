@@ -6,6 +6,8 @@
 
 ## 1. Visual style (from the prototype)
 
+**Target images:** `docs/reference/` holds the concept art Marek wants the game to match (scenes, machines, UI and the Root-Beast). When in doubt, match those.
+
 **Rule:** reuse the prototype's art, don't redraw it. `prototype/WICK.html` embeds 16 images (3 PNG, 13 WebP as base64 data URLs). Extract every one into `assets/sprites/` (or `assets/backgrounds/prototype/`) with clear names, and use them as the official art for Wick, the creatures, the moth, the burrow, the Root-Beast, parts and backgrounds. New art (new creatures, parts, worlds) must match their style.
 
 **Look and feel:**
