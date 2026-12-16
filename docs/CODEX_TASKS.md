@@ -7,10 +7,10 @@ Work through the open tasks in order. Before starting, pull the latest `main`. I
 ## Batch 2 (December 2026)
 
 ### Task 1: Engine fixes found by the level testers
-- [ ] **Creatures fall through the ground at the left screen edge.** When a creature walks left to x ≈ 0 and turns around, the floor lookup misses and it drops to y = 1080 (inside the ground). It then walks under the terrain, which allows fake wins (for example a spring placed at the very bottom of the screen in level 01-08). Keep creatures on the floor at both screen edges: clamp x inside the terrain and turn around there.
-- [ ] **Fans push creatures through closed gates.** A closed gate must always block, even while a creature is in wind.
-- [ ] **Fixture ids clash with real levels.** `content/_fixtures` uses ids 01-01 to 01-03, the same as the real World 1 levels. Rename the fixtures (for example `fx-01`) so the testers and the game never mix them up, and make the game load the real World 1 levels from `content/worlds/01-dark-forest/levels`.
-- [ ] Re-run `npm run test:levels` and confirm all 15 World 1 levels still pass. List any newly flagged unexpected wins in `reports/levels.md`.
+- [x] **Creatures fall through the ground at the left screen edge.** When a creature walks left to x ≈ 0 and turns around, the floor lookup misses and it drops to y = 1080 (inside the ground). It then walks under the terrain, which allows fake wins (for example a spring placed at the very bottom of the screen in level 01-08). Keep creatures on the floor at both screen edges: clamp x inside the terrain and turn around there.
+- [x] **Fans push creatures through closed gates.** A closed gate must always block, even while a creature is in wind.
+- [x] **Fixture ids clash with real levels.** `content/_fixtures` uses ids 01-01 to 01-03, the same as the real World 1 levels. Rename the fixtures (for example `fx-01`) so the testers and the game never mix them up, and make the game load the real World 1 levels from `content/worlds/01-dark-forest/levels`.
+- [x] Re-run `npm run test:levels` and confirm all 15 World 1 levels still pass. List any newly flagged unexpected wins in `reports/levels.md`.
 
 ### Task 2: Make the creatures feel alive (motion polish)
 Marek's main feedback: the creatures' movement feels rough. The new sprite frames are in; now polish the motion.

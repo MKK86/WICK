@@ -1,3 +1,5 @@
+import { fork } from "node:child_process";
+import { availableParallelism } from "node:os";
 import { globSync, mkdirSync, writeFileSync } from "node:fs";
 import { read } from "./validate_content";
 import { check } from "../src/engine/schema";
@@ -16,6 +18,8 @@ function replay(l: Level, s: Solution) {
     sim.events = [];
     if (
       sim.people.every((a) => a.waiting || a.home) &&
+      (!sim.pip || sim.pip.home) &&
+      !sim.approaching &&
       !sim.lift &&
       !sim.move &&
       i > 120 * Math.max(0, ...s.taps.map((t) => t.at_s ?? 0))
@@ -91,92 +95,147 @@ function near(a: Solution, b: Solution) {
     )
   );
 }
-const out = [
-  "# WICK · Replay and search",
-  "Seed 9128. Free placement search is bounded. Repeated setups share cached results.",
-];
-let groups = Map.groupBy(
-  globSync("content/**/levels/*.json")
-    .concat(globSync("content/_fixtures/**/*.json"))
-    .sort()
-    .map((f) => check(read(f))),
-  (l) => l.world,
-);
-for (let [world, levels] of groups) {
-  out.push(
-    "",
-    "## " + world,
-    "",
-    "| Level | Replay | Attempts / unique | Best / par |",
-    "|---|---|---|---|",
-  );
-  let notes: string[] = [];
-  for (let l of levels) {
-    const cache = new Map<string, boolean>();
-    let best = Infinity,
-      tried = 0,
-      passed = true;
-    const attempt = (s: Solution, expected?: boolean) => {
-      tried++;
-      const fail = (why: string) => {
-        passed = false;
-        notes.push(why + " " + l.id + " " + JSON.stringify(s));
-        process.exitCode = 1;
-      };
-      if (!s.parts.every((p, i) => position(l, s.parts.slice(0, i), p))) {
-        if (expected === true) fail("Invalid placement");
-        return;
-      }
-      let key = JSON.stringify([s.parts, s.taps]);
-      if (expected === undefined && cache.has(key)) return;
-      try {
-        let r = replay(l, s);
-        if ((expected !== undefined || r.win) && r.state !== replay(l, s).state)
-          fail("Divergence");
-        if (expected !== undefined && expected !== r.win)
-          fail("Unexpected outcome");
-        cache.set(key, r.win);
-        if (r.win) {
-          best = Math.min(best, s.parts.length);
-          if (
-            s.parts.length < l.par_parts ||
-            !l.solutions.some((a) => near(a, s))
-          )
-            notes.push("Review " + l.id + " " + JSON.stringify(s));
-        }
-      } catch (e) {
-        fail(String(e));
-      }
-    };
-    l.solutions.forEach((s) => attempt(s, true));
-    l.must_fail.forEach((s) => attempt(s, false));
-    for (let s of search(l)) attempt(s);
-    if (!l.solutions.length || best > l.par_parts) {
+
+function testLevel(l: Level) {
+  let notes: string[] = [],
+    failed = false;
+  const cache = new Map<string, boolean>();
+  let best = Infinity,
+    tried = 0,
+    passed = true;
+  const attempt = (s: Solution, expected?: boolean) => {
+    tried++;
+    const fail = (why: string) => {
       passed = false;
-      process.exitCode = 1;
+      notes.push(why + " " + l.id + " " + JSON.stringify(s));
+      failed = true;
+    };
+    if (!s.parts.every((p, i) => position(l, s.parts.slice(0, i), p))) {
+      if (expected === true) fail("Invalid placement");
+      return;
     }
-    if (best < l.par_parts) {
-      notes.push("Below par on " + l.id + " — check optional rescue cost.");
-      if (!l.tutorial) process.exitCode = 1;
+    let key = JSON.stringify([s.parts, s.taps]);
+    if (expected === undefined && cache.has(key)) return;
+    try {
+      let r = replay(l, s);
+      if ((expected !== undefined || r.win) && r.state !== replay(l, s).state)
+        fail("Divergence");
+      if (expected !== undefined && expected !== r.win)
+        fail("Unexpected outcome");
+      cache.set(key, r.win);
+      if (r.win) {
+        best = Math.min(best, s.parts.length);
+        if (
+          s.parts.length < l.par_parts ||
+          !l.solutions.some((a) => near(a, s))
+        )
+          notes.push("Review " + l.id + " " + JSON.stringify(s));
+      }
+    } catch (e) {
+      fail(String(e));
     }
-    out.push(
-      "| " +
-        l.id +
-        " | " +
-        (passed ? "pass" : "fail") +
-        " | " +
-        tried +
-        " / " +
-        cache.size +
-        " | " +
-        best +
-        " / " +
-        l.par_parts +
-        " |",
-    );
+  };
+  l.solutions.forEach((s) => attempt(s, true));
+  l.must_fail.forEach((s) => attempt(s, false));
+  for (let s of search(l)) attempt(s);
+  if (!l.solutions.length || best > l.par_parts) {
+    passed = false;
+    failed = true;
   }
-  out.push("", "~~~", ...notes, "~~~");
+  if (best < l.par_parts) {
+    notes.push("Below par on " + l.id + " — check optional rescue cost.");
+    if (!l.tutorial) failed = true;
+  }
+
+  return {
+    notes,
+    failed,
+    row:
+      "| " +
+      l.id +
+      " | " +
+      (passed ? "pass" : "fail") +
+      " | " +
+      tried +
+      " / " +
+      cache.size +
+      " | " +
+      best +
+      " / " +
+      l.par_parts +
+      " |",
+  };
 }
-mkdirSync("reports", { recursive: true });
-writeFileSync("reports/levels.md", out.join("\n") + "\n");
-console.log(out.filter((s) => s.startsWith("|")).join("\n"));
+type Report = ReturnType<typeof testLevel>;
+// Run independent levels concurrently. Each keeps its own seed and replay cache.
+function runWorker(level: Level) {
+  return new Promise<Report>((resolve, reject) => {
+    const child = fork(process.argv[1], ["--replay"], {
+      stdio: ["ignore", "ignore", "inherit", "ipc"],
+    });
+    let result: Report | undefined;
+    child.once("error", reject);
+    child.once("message", (report: Report) => {
+      result = report;
+    });
+    child.once("exit", (code) => {
+      if (code !== 0 || !result) reject(Error("Replay failed for " + level.id));
+      else resolve(result);
+    });
+    child.send(level);
+  });
+}
+async function run() {
+  const out = [
+    "# WICK · Replay and search",
+    "Seed 9128. Free placement search is bounded. Repeated setups share cached results.",
+  ];
+  let groups = Map.groupBy(
+    globSync("content/**/levels/*.json")
+      .concat(globSync("content/_fixtures/**/*.json"))
+      .sort()
+      .map((f) => check(read(f))),
+    (l) => (l.id.startsWith("fx-") ? "Test fixtures" : l.world),
+  );
+
+  const pending = Array.from(groups.values()).flat().reverse();
+  const results = new Map<Level, Report>();
+  await Promise.all(
+    Array.from({ length: Math.min(6, availableParallelism()) }, async () => {
+      let level;
+      while ((level = pending.pop())) {
+        const report = await runWorker(level);
+        results.set(level, report);
+        console.log(report.row);
+      }
+    }),
+  );
+  for (let [world, levels] of groups) {
+    out.push(
+      "",
+      "## " + world,
+      "",
+      "| Level | Replay | Attempts / unique | Best / par |",
+      "|---|---|---|---|",
+    );
+    let notes: string[] = [];
+    for (let l of levels) {
+      const report = results.get(l)!;
+      out.push(report.row);
+      notes.push(...report.notes);
+      if (report.failed) process.exitCode = 1;
+    }
+    out.push("", "~~~", ...notes, "~~~");
+  }
+  mkdirSync("reports", { recursive: true });
+  writeFileSync("reports/levels.md", out.join("\n") + "\n");
+}
+if (process.argv[2] === "--replay" && process.send) {
+  process.once("message", (level: Level) =>
+    process.send!(testLevel(level), () => process.disconnect()),
+  );
+} else
+  run().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });

@@ -63,8 +63,9 @@ export function position(level: Level, parts: Piece[], p: Piece) {
     return level.terrain.some((t) =>
       t.points.some(
         (a, i) =>
+          t.points[(i + 1) % t.points.length][0] > a[0] &&
           Math.abs(p.y - surface(a, t.points[(i + 1) % t.points.length], p.x)) <
-          28,
+            28,
       ),
     );
   return true;
@@ -561,6 +562,30 @@ export class Sim {
     let y = p.y + p.vy / HZ,
       floor = Infinity,
       wall = false;
+    // Resolve the actual motion after all impulses, before sampling the floor.
+    if (x < 0 || x > 1920) {
+      p.dir = x < 0 ? 1 : -1;
+      p.vx = p.dir * 120;
+      x = clamp(x, 0, 1920);
+      emit("turn");
+    }
+    for (const o of this.objects) {
+      if (o.type !== "gate" || this.active.has(o.id)) continue;
+      const sign = Math.sign(x - p.x);
+      if (!sign || (o.x - p.x) * sign < 0 || (o.x - x) * sign > 25) continue;
+      if (
+        Math.min(p.y, y) > o.y + 10 ||
+        Math.max(p.y, y) <= o.y - (o.height ?? 300)
+      )
+        continue;
+      x = p.x;
+      p.vx = 0;
+      if (p.dir === sign) {
+        p.dir = -sign;
+        emit("turn");
+      }
+      if (windY !== undefined && !p.air) p.waiting = true;
+    }
     const edge = (a: Point, b: Point) => {
       if (Math.abs(b[1] - a[1]) > Math.abs(b[0] - a[0])) {
         let cross = surface([a[1], a[0]], [b[1], b[0]], p.y - 16);
@@ -608,7 +633,7 @@ export class Sim {
       }
       edge([cx - dx, cy - dy - 10], [cx + dx, cy + dy - 10]);
     }
-    if (wall || x < 0 || x > 1920) {
+    if (wall) {
       p.dir *= -1;
       p.vx = p.dir * 120;
       x = p.x;

@@ -119,7 +119,7 @@ test("walkers idle before spawn, turn, fall, land, wait, then cheer", () => {
   s.objects.push({ id: "closed", type: "gate", x: p.x + 10, y: p.y });
   s.step();
   expect(pose()).toBe("bump");
-  p.x = 250;
+  p.x = 360;
   p.y = s.level.spawn.y - 8;
   p.air = true;
   s.step();

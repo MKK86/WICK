@@ -2,6 +2,7 @@ import { globSync, readFileSync } from "node:fs";
 import { ajv, check } from "../src/engine/schema";
 export const read = (p: string) => JSON.parse(readFileSync(p, "utf8"));
 const files = globSync("content/**/*.json");
+const levelIds = new Set<string>();
 const worlds = new Set(
   files.filter((f) => f.endsWith("/world.json")).map((f) => read(f).id),
 );
@@ -20,7 +21,10 @@ for (const path of files)
               ? "text"
               : "level";
     if (kind === "level") {
-      if (!worlds.has(check(v).world)) throw Error("unknown world");
+      const level = check(v);
+      if (!worlds.has(level.world)) throw Error("unknown world");
+      if (levelIds.has(level.id)) throw Error("duplicate level id " + level.id);
+      levelIds.add(level.id);
     } else if (!ajv.validate(read("schemas/" + kind + ".json"), v))
       throw Error(ajv.errorsText());
   } catch (e) {

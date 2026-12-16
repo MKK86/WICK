@@ -12,16 +12,7 @@ const campaign = Object.values(
     import: "default",
   }),
 );
-export const levels = (
-  campaign.length
-    ? campaign
-    : Object.values(
-        import.meta.glob<Level>("../../content/_fixtures/**/*.json", {
-          eager: true,
-          import: "default",
-        }),
-      )
-).sort((a, b) => a.id.localeCompare(b.id));
+export const levels = campaign.sort((a, b) => a.id.localeCompare(b.id));
 export const scenes = import.meta.glob("../../content/cutscenes/*.json", {
   eager: true,
   import: "default",

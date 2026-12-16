@@ -2,7 +2,7 @@
 
 ## Start
 
-Use Node 24, Python 3 with NumPy and FFmpeg with libvorbis. Run `npm ci`, then `npm run dev`. For a static build run `npm run build` and serve dist with a fallback to index.html. Vite loads campaign JSON at build time. Until the first authored level exists the three files under content/_fixtures are playable instead.
+Use Node 24, Python 3 with NumPy and FFmpeg with libvorbis. Run `npm ci`, then `npm run dev`. For a static build run `npm run build` and serve dist with a fallback to index.html. Vite loads campaign JSON at build time. Only authored levels are playable. Test fixtures use the fx- prefix and appear in a separate report section.
 
 Run `npm run validate`, `npm test`, `npm run test:levels` and `npm run lint`. The replay report is reports/levels.md. The CI job builds a downloadable preview and report. It has read access only. Live deployment, PR comments and automatic artwork commits are disabled.
 
@@ -16,7 +16,7 @@ Open /editor or /editor?level=1 (zero-based). The editor works on a copy. Select
 - See schemas and fixtures for the supported snake_case names. Each tutorial slot is a placed part with x and y and optional fixed knobs. Free levels use tray ranges. Tap a placed part for knobs, flipping or removal. Drag to the tray to discard. Two fingers undo. Springs and fans face right by default.
 - Hooks and plates target gate IDs. The weight snaps within 66 units of a hook. Ropes have from, to and optional via IDs. Drop near the nearest pair of anchors, with a pulley to route. A cuttable rope responds to a tap at its placement point in RUN. Knob length is in cells. A fragile plank breaks under Bumble.
 - A moth_jar can require a part via requires. Set auto to a tube ID for automatic release. Pip visits unvisited lights in order of distance. A root_beast requires a gate ID and targets a log. The beast range bounds horizontal travel. The log landing is the centre of its top surface. Set wait to hold the group until the lift completes. Record possess, right or left, stop, action and exit as timestamped taps on the beast. Build taps use at=build. Other taps use at_s, rounded to the closest 120 Hz tick.
-- Scores are local. Rewind replays from tick zero and new input replaces the future. A solve clock keeps counting retries. A level timer never forces a loss. The offline tester has a bounded time horizon. It compares exact final states for all authored replays and winning candidates. It samples 2,400 additional candidates per level, enumerates subsets up to 12 slots and caches equivalent attempts. It reuses recorded tap sequences. A sampled minimum is an upper bound outside finite enumerations. Review unexpected wins before release. Tutorial 03 intentionally costs one part without the moth and two with it. Its par remains two.
+- Scores are local. Rewind replays from tick zero and new input replaces the future. A solve clock keeps counting retries. A level timer never forces a loss. The offline tester has a bounded time horizon. It compares exact final states for all authored replays and winning candidates. It samples 2,400 additional candidates per level, enumerates subsets up to 12 slots and caches equivalent attempts. It reuses recorded tap sequences. A sampled minimum is an upper bound outside finite enumerations. Review unexpected wins before release. Fixture fx-03 intentionally costs one part without the moth and two with it. Its par remains two.
 - The spec gives no cutscene example. The provisional schema accepts id, optional music and shots with duration_s plus optional image, text and sound. Playback belongs to the later narrative phase.
 
 ## Media
@@ -42,3 +42,18 @@ One ACTION input now walks the possessed guardian into reach and lifts the linke
 - Manual generation only. Install ImageMagick 7 (`magick` on PATH), set `OPENAI_API_KEY` in the shell and run `npm run sprites` from the repo root. Limit to a single set with e.g. `npm run sprites -- sleepwalker-pink`. The command makes one paid edit request per missing frame, with the original sprites and, when available, the character's first PNG as references. It never replaces existing files. With no key, missing frames are reported and skipped. Normal builds and play do not use the API.
 - Walk cycles, landings, turns, plate presses and arrival celebrations follow the simulation clock. The last cheer finishes before the results appear, without extending machine time. No changes are needed to existing levels.
 - For future-world art previews, a fixed object with `type` set to `moth_baron_guard` uses `x` and ground `y`, optionally patrolling between two horizontal coordinates in `range`. It shows the spot pose when a walker is ahead. This is visual only. Guard capture, lures and possession are separate gameplay work.
+
+### Batch 2 · World 1 replay review
+
+Screen edges resolve before floor lookup. Gates check final motion after wind and launches. Surface-mounted parts require an upper terrain edge. Validation rejects duplicate level IDs. The replay runner keeps per-level seeds and runs up to six levels concurrently.
+
+All 15 authored levels passed and matched par. The seeded search flagged 81 World 1 setups for review, down from 148 on main at 79911be. Rejecting invalid placements changes sampled combinations. Of these, 24 setups were absent from the previous report. Their exact parts and taps are listed in the committed `reports/levels.md` at these lines.
+
+| Level | New review lines |
+|---|---|
+| 01-06 | 55, 57, 61, 63, 64, 67, 76, 80, 82 |
+| 01-07 | 84, 86, 88, 91, 92, 93, 106, 108 |
+| 01-08 | 112, 113, 115 |
+| 01-11 | 119, 120, 122, 123 |
+
+None beat par. Keep these candidates for design review.
