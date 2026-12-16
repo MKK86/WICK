@@ -1,3 +1,182 @@
-import { globSync } from "node:fs";
-if (globSync("content/**/levels/*.json").length)
-  throw Error("Replay support required");
+import { globSync, mkdirSync, writeFileSync } from "node:fs";
+import { read } from "./validate_content";
+import { check } from "../src/engine/schema";
+import type { Piece, Solution, Level } from "../src/engine/types";
+import { Sim, position, distance } from "../src/engine/sim";
+import { seeded } from "../src/engine/physics";
+function replay(l: Level, s: Solution) {
+  let sim = new Sim(l, s);
+  const limit = Math.max(
+    40,
+    2 * l.target_times.machine_s,
+    ...s.taps.map((t) => (t.at_s ?? 0) + 25),
+  );
+  for (let i = 0; i < 120 * limit && sim.status === "run"; i++) {
+    sim.step();
+    sim.events = [];
+    if (
+      sim.people.every((a) => a.waiting || a.home) &&
+      !sim.lift &&
+      !sim.move &&
+      i > 120 * Math.max(0, ...s.taps.map((t) => t.at_s ?? 0))
+    )
+      break;
+  }
+  return {
+    win: sim.status === "win",
+    state: sim.snapshot(),
+    moth: !!sim.pip?.home,
+  };
+}
+function* search(l: Level) {
+  const rand = seeded(9128),
+    items = l.tray.flatMap((t) => Array.from({ length: t.count }, () => t)),
+    taps = [[], ...l.solutions.map((s) => s.taps)];
+  const choice = <T>(a: T[]) => a[Math.floor(rand() * a.length)];
+  for (let s of l.solutions)
+    for (let i = 0; i < s.parts.length; i++)
+      yield { ...s, parts: s.parts.filter((_, k) => k !== i) };
+  if (l.placement === "slots" && l.slots!.length <= 12) {
+    for (let mask = 0; mask < 2 ** l.slots!.length; mask++)
+      for (let t of taps) {
+        let parts = l.slots!.filter((_, j) => mask & (1 << j));
+        yield { parts, taps: t, name: "subset" };
+      }
+  }
+  for (let j = 0; j < 2400; j++) {
+    const parts: Piece[] = [];
+    let count = j % (items.length + 1),
+      pool = [...items];
+    while (count-- > 0) {
+      let item = choice(pool);
+      pool.splice(pool.indexOf(item), 1);
+      let p: Piece = {
+        part: item.part,
+        x: j % 2 ? Math.floor(rand() * 1920) : 60 * (j % 32),
+        y: j % 2 ? Math.floor(rand() * 1080) : 60 * (Math.floor(j / 32) % 18),
+      };
+      if (l.placement === "slots") {
+        let spots = l.slots!.filter((t) => t.part === p.part);
+        if (!spots.length) continue;
+        p = { ...choice(spots) };
+      } else if (j % 3) {
+        let [x, y] = choice(choice(l.terrain).points);
+        p.x = Math.min(1920, Math.max(0, x + Math.round(rand() * 240) - 120));
+        p.y = y;
+      }
+      if (["spring", "fan"].includes(p.part))
+        p.facing = rand() < 0.5 ? "left" : "right";
+      for (let [key, [a, b]] of Object.entries(item.knobs ?? {})) {
+        p.knobs ??= {};
+        p.knobs[key] = +(a + (b - a) * rand()).toFixed(2);
+      }
+      if (position(l, parts, p)) parts.push(p);
+    }
+    yield { parts, taps: choice(taps), name: "search" };
+  }
+}
+function near(a: Solution, b: Solution) {
+  return (
+    a.parts.length === b.parts.length &&
+    a.parts.every((p) =>
+      b.parts.some(
+        (q) =>
+          q.part === p.part &&
+          distance(p, q) < 70 &&
+          (q.facing ?? "right") === (p.facing ?? "right") &&
+          Object.entries(p.knobs ?? {}).every(
+            ([k, v]) => Math.abs(v - (q.knobs?.[k] ?? 1)) < 0.2,
+          ),
+      ),
+    )
+  );
+}
+const out = [
+  "# WICK · Replay and search",
+  "Seed 9128. Free placement search is bounded. Repeated setups share cached results.",
+];
+let groups = Map.groupBy(
+  globSync("content/**/levels/*.json")
+    .concat(globSync("content/_fixtures/**/*.json"))
+    .sort()
+    .map((f) => check(read(f))),
+  (l) => l.world,
+);
+for (let [world, levels] of groups) {
+  out.push(
+    "",
+    "## " + world,
+    "",
+    "| Level | Replay | Attempts / unique | Best / par |",
+    "|---|---|---|---|",
+  );
+  let notes: string[] = [];
+  for (let l of levels) {
+    const cache = new Map<string, boolean>();
+    let best = Infinity,
+      tried = 0,
+      passed = true;
+    const attempt = (s: Solution, expected?: boolean) => {
+      tried++;
+      const fail = (why: string) => {
+        passed = false;
+        notes.push(why + " " + l.id + " " + JSON.stringify(s));
+        process.exitCode = 1;
+      };
+      if (!s.parts.every((p, i) => position(l, s.parts.slice(0, i), p))) {
+        if (expected === true) fail("Invalid placement");
+        return;
+      }
+      let key = JSON.stringify([s.parts, s.taps]);
+      if (expected === undefined && cache.has(key)) return;
+      try {
+        let r = replay(l, s);
+        if ((expected !== undefined || r.win) && r.state !== replay(l, s).state)
+          fail("Divergence");
+        if (expected !== undefined && expected !== r.win)
+          fail("Unexpected outcome");
+        cache.set(key, r.win);
+        if (r.win) {
+          best = Math.min(best, s.parts.length);
+          if (
+            s.parts.length < l.par_parts ||
+            !l.solutions.some((a) => near(a, s))
+          )
+            notes.push("Review " + l.id + " " + JSON.stringify(s));
+        }
+      } catch (e) {
+        fail(String(e));
+      }
+    };
+    l.solutions.forEach((s) => attempt(s, true));
+    l.must_fail.forEach((s) => attempt(s, false));
+    for (let s of search(l)) attempt(s);
+    if (!l.solutions.length || best > l.par_parts) {
+      passed = false;
+      process.exitCode = 1;
+    }
+    if (best < l.par_parts) {
+      notes.push("Below par on " + l.id + " — check optional rescue cost.");
+      if (!l.tutorial) process.exitCode = 1;
+    }
+    out.push(
+      "| " +
+        l.id +
+        " | " +
+        (passed ? "pass" : "fail") +
+        " | " +
+        tried +
+        " / " +
+        cache.size +
+        " | " +
+        best +
+        " / " +
+        l.par_parts +
+        " |",
+    );
+  }
+  out.push("", "~~~", ...notes, "~~~");
+}
+mkdirSync("reports", { recursive: true });
+writeFileSync("reports/levels.md", out.join("\n") + "\n");
+console.log(out.filter((s) => s.startsWith("|")).join("\n"));
