@@ -4,6 +4,18 @@ import { Mixer } from "./audio/mixer";
 const sound = new Mixer();
 window.addEventListener("pointerdown", () => sound.resume(), { once: true });
 window.addEventListener("keydown", () => sound.resume(), { once: true });
+import {
+  Wallet,
+  nudge,
+  prices,
+  settings,
+  preview,
+  type Tier,
+} from "./game/hints";
+const wallet = new Wallet();
+let demo: Sim | undefined,
+  example: Piece | undefined,
+  demoTime = 0;
 import { result, save } from "./game/results";
 let solve = 0,
   locked = 0,
@@ -92,6 +104,9 @@ function choose() {
 }
 el("menu").onclick = choose;
 function openLevel(l: Level, index = 0) {
+  build = true;
+  example = undefined;
+  demo = undefined;
   level = l;
   sound.enter(l);
   idx = index;
@@ -115,7 +130,14 @@ function undo() {
   }
 }
 function reset() {
-  if (!build) sound.play("reset");
+  if (!build) {
+    sound.play("reset");
+    // A gate or dark zone can stall forever, so abandoning a live attempt counts too.
+    if (!editor && !ended && scene.tick > 0 && scene.status === "run") {
+      fails++;
+      wallet.award(scene);
+    }
+  }
   dialog.close();
   build = true;
   paused = ended = false;
@@ -135,6 +157,7 @@ function play() {
   if (!build) return reset();
   sound.play("play");
   if (plan.parts.some((q) => q.part === "fan")) sound.play("fan");
+  example = undefined;
   locked = solve;
   build = false;
   paths = level.creatures.map(() => []);
@@ -187,13 +210,106 @@ function seek(t: number) {
   controls();
 }
 let timeline: HTMLInputElement;
+function offerHints(parent: HTMLElement) {
+  if (editor || fails < 3 || !level.solutions.length) return;
+  button(parent, "Hints ✦ " + wallet.balance, () => {
+    if (!build) reset();
+    menu("Hints · " + wallet.balance + " glimmers");
+    const detail = document.createElement("p");
+    detail.textContent =
+      "Earn one per creature, star and rescued moth. Hinted wins keep stars and skip rankings.";
+    dialog.append(detail);
+    function tier(id: Tier, label: string) {
+      const cost = prices[id];
+      button(dialog, label + "  ✦ " + cost, () => {
+        if (!wallet.spend(id)) return;
+        hinted = true;
+        dialog.close();
+        example = undefined;
+        if (id === "nudge") say(nudge(level));
+        if (id === "part") {
+          example = level.solutions[0].parts[0];
+          target = { x: example.x, y: example.y };
+          say(settings(example));
+        }
+        if (id === "ghost") {
+          demo = preview(level);
+          demoTime = -1250;
+          say(level.solutions[0].parts.map(settings).join(" • "));
+        }
+        controls();
+      }).disabled = wallet.balance < cost;
+    }
+    tier("nudge", "Nudge");
+    if (level.solutions[0].parts.length) tier("part", "Show a part");
+    tier("ghost", "Full solution");
+    button(dialog, "Back", () => dialog.close());
+  }).className = "hints";
+}
+function stopDemo() {
+  demo = undefined;
+  say("");
+  controls();
+}
+function drawDemo(t: number, delta: number) {
+  const s = demo!;
+  demoTime += Math.min(delta, 100);
+  const last = s.tick;
+  const until = Math.max(0, Math.floor(demoTime * 0.12));
+  while (s.tick < until && s.status === "run") {
+    paint.motion.capture(s);
+    s.step();
+  }
+  s.events = [];
+  const tap = level.solutions[0].taps
+    .filter((a) =>
+      a.at === "build" ? demoTime < 0 : (a.at_s ?? 0) * 120 <= s.tick,
+    )
+    .at(-1);
+  const obj = s.objects.find((o) => o.id === tap?.target);
+  if (obj && (last === 0 || (tap?.at_s ?? 0) * 120 >= last)) paint.tap();
+  const aim = obj
+    ? { x: obj.x, y: obj.y - (obj.type === "root_beast" ? 210 : 0) }
+    : (s.parts[0] ?? target);
+  paint.draw(
+    s,
+    t,
+    false,
+    aim,
+    [],
+    undefined,
+    true,
+    Math.max(0, until - s.tick),
+  );
+  const g = paint.g;
+  g.fillStyle = "#77faf922";
+  g.fillRect(0, 0, 1920, 1080);
+  paint.text(
+    "Solution ghost  ·  " + (s.tick / 120).toFixed(1) + "s",
+    960,
+    85,
+    48,
+    "#abfff1",
+  );
+  if (obj && tap && (tap.at === "build" || s.tick - (tap.at_s ?? 0) * 120 < 90))
+    paint.text(tap.action ?? "Tap", aim.x, aim.y - 100, 48, "#abfff1");
+  if ((s.status !== "run" && until - s.tick > 145) || demoTime > 180000)
+    stopDemo();
+}
 function controls() {
   let tools = el("tools"),
     tray = el("tray"),
     move = el("move");
   for (let h of [tools, tray, move, el("knobs")]) h.replaceChildren();
+  el("menu").hidden = !!demo;
+  if (demo) {
+    button(tools, "End preview", stopDemo, true);
+    el("clock").textContent = "";
+    return;
+  }
   if (build) {
     button(move, "↶", undo);
+    offerHints(move);
     for (let row of level.tray) {
       let count =
         row.count - plan.parts.filter((p) => p.part === row.part).length;
@@ -356,7 +472,7 @@ function world(e: PointerEvent) {
 }
 const fingers = new Set<number>();
 window.addEventListener("pointerdown", (e) => {
-  if (!level || dialog.open) return;
+  if (!level || dialog.open || demo) return;
   fingers.add(e.pointerId);
   if (fingers.size === 2 && build) {
     drag = undefined;
@@ -455,7 +571,7 @@ function updateDrag(e: PointerEvent) {
   );
 }
 window.addEventListener("pointermove", (e) => {
-  if (!level || dialog.open) return;
+  if (!level || dialog.open || demo) return;
   if (!drag) target = world(e);
   else updateDrag(e);
 });
@@ -502,6 +618,10 @@ window.addEventListener("pointerup", (e) => {
   refresh();
 });
 window.onkeydown = (e) => {
+  if (demo) {
+    if (e.code === "Escape") stopDemo();
+    return;
+  }
   if (editor?.editing) return;
   if (!level || e.repeat || dialog.open || e.target instanceof HTMLInputElement)
     return;
@@ -532,6 +652,7 @@ function finish() {
       ? "All lights home"
       : scene.home + " of " + scene.people.length + " home!",
   );
+  let starsWon = 0;
   if (win) {
     let r = result(
       locked,
@@ -540,6 +661,7 @@ function finish() {
       level.par_parts,
       !!scene.pip?.home,
     );
+    starsWon = r.stars;
     save(level.id, r, plan, !relaxed && !hinted);
     let stars = document.createElement("div");
     stars.id = "stars";
@@ -561,19 +683,22 @@ function finish() {
           "s");
     dialog.append(score);
   }
+  if (!editor) {
+    const earned = wallet.award(scene, starsWon);
+    const line = document.createElement("p");
+    line.textContent =
+      "✦ +" +
+      earned +
+      "  ·  " +
+      wallet.balance +
+      " glimmers" +
+      (win && hinted ? "  ·  Hinted win" : "");
+    dialog.append(line);
+  }
   if (!win) {
     ghost = paths;
     fails++;
-    if (fails >= 3)
-      button(dialog, "One hint", () => {
-        reset();
-        hinted = true;
-        let a = level.solutions[0]?.parts[0];
-        if (a) {
-          target = a;
-          say("Try a " + a.part.replace("_", " ") + " near Wick.");
-        }
-      });
+    offerHints(dialog);
   }
   if (editor)
     button(dialog, "Record " + (win ? "solution" : "failure"), () =>
@@ -594,6 +719,7 @@ dialog.oncancel = (e) => {
 };
 function draw(t: number, delta: number) {
   if (!level || dialog.open || document.hidden) return;
+  if (demo) return drawDemo(t, delta);
   if (build && Math.floor(t / 11000) !== lastIdle) {
     if (lastIdle >= 0) sound.play("idle");
     lastIdle = Math.floor(t / 11000);
@@ -665,6 +791,13 @@ function draw(t: number, delta: number) {
     victoryTicks,
     build || paused || scene.status !== "run" ? 1 : acc,
   );
+  if (build && example) {
+    paint.g.save();
+    paint.g.globalAlpha = 0.54 + 0.21 * Math.sin(t * 0.004);
+    paint.glow(example.x, example.y, 120, "#84fff5");
+    paint.part(example, t);
+    paint.g.restore();
+  }
   if (editor?.editing) {
     paint.stroke(editor.points, "#76ffce", 6);
     for (let [x, y] of editor.points) paint.text("●", x, y, 34);

@@ -38,6 +38,7 @@ export type Level = {
   id: string;
   title: string;
   intro_text: string;
+  hints?: string;
   difficulty: number;
   tutorial: boolean;
   teaches: string[];

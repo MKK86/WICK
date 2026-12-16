@@ -25,7 +25,7 @@ Marek's main feedback: the creatures' movement feels rough. The new sprite frame
 - [ ] Test on a phone in landscape at 60 fps. If it drops below that on a mid-range phone, reduce particles first, never the simulation rate.
 
 ### Task 3: Hint system
-- [ ] Implement glimmers and the three hint tiers from `docs/GAME_RULES.md` section 8 (nudge, show a part, full-solution ghost). Hints use each level's documented `solutions`. Add a `hints` field to the level schema (one short nudge text per level), with a sensible default if it's missing. Claude will write the nudge texts.
+- [x] Implement glimmers and the three hint tiers from `docs/GAME_RULES.md` section 8 (nudge, show a part, full-solution ghost). Hints use each level's documented `solutions`. Add a `hints` field to the level schema (one short nudge text per level), with a sensible default if it's missing. Claude will write the nudge texts.
 
 ### Task 4: Fresh backgrounds and object art for every level
 Right now every level falls back to the two old prototype backgrounds, which don't match the new level layouts. Things look out of place, especially in levels 2 and 3.

@@ -13,6 +13,7 @@
       "type": "string",
       "minLength": 1
     },
+    "hints": { "type": "string", "minLength": 1, "maxLength": 140, "pattern": "^[^\r\n]*\\S[^\r\n]*$" },
     "intro_text": {
       "type": "string"
     },

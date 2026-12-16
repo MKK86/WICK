@@ -5,3 +5,5 @@
 #tools button.primary{font-size:19px;min-height:64px;min-width:76px}
 #move button{font-size:20px}
 @media(max-height:400px){#tray button{padding:1px 5px}#tray{bottom:3px}}
+#move .hints{font-size:14px;position:absolute;bottom:62px;white-space:nowrap;color:#97f4e3}
+dialog button:disabled{opacity:.5;cursor:default}

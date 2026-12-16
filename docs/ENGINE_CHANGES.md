@@ -63,3 +63,9 @@ None beat par. Keep these candidates for design review.
 Rendering interpolates adjacent 120 Hz samples. Steps follow distance, with separate Bumble timing. Turns hold for 18 ticks visually. Reactions, cheering, Pip’s flutter and Wick’s follow stay independent of physics. Touch rendering uses a 1280 × 720 buffer with 1920 × 1080 world coordinates. Slow frames reduce particles.
 
 A four-second Chromium touch emulation sample (844 × 390, DPR 2, First Light during play) averaged 60 RAF callbacks/s. A physical mid-range phone test remains open.
+
+## Batch 2 · Hints
+
+Levels accept an optional `"hints": "One short nudge."` (up to 140 characters). The first documented solution supplies the fallback clue, part settings and ghost replay. A reset during a live run counts toward the three failed attempts so a stalled puzzle can unlock help. Ghosts never save a score or change the build.
+
+Initial balance is six glimmers. Nudge, part and full replay cost one, three and six. Each home arrival, rescued moth and earned star pays one when the attempt ends. Balances persist locally. Hinted wins still earn stars but are ineligible for rankings.
