@@ -1,3 +1,4 @@
+import type { viewport } from "./viewport";
 import type { Level } from "../engine/types";
 
 // Bake only the static silhouettes. The top edges use the same increasing-x
@@ -6,11 +7,17 @@ export class Terrain {
   private cache?: HTMLCanvasElement;
   private tile?: HTMLImageElement;
   private geometry = "";
-  draw(g: CanvasRenderingContext2D, level: Level, root: HTMLImageElement) {
+  draw(
+    g: CanvasRenderingContext2D,
+    level: Level,
+    root: HTMLImageElement,
+    view: ReturnType<typeof viewport>,
+  ) {
     // A PNG can have dimensions before its pixels are ready. Never cache that
     // incomplete draw, especially when arriving from another level on mobile.
     const tile = root?.complete && root.naturalWidth ? root : undefined;
-    const geometry = JSON.stringify(level.terrain);
+    const geometry =
+      JSON.stringify(level.terrain) + ":" + view.w + ":" + view.h;
     if (!this.cache || geometry !== this.geometry || this.tile !== tile) {
       this.geometry = geometry;
       this.tile = tile;
@@ -18,8 +25,15 @@ export class Terrain {
       canvas.width = g.canvas.width;
       canvas.height = g.canvas.height;
       const ctx = canvas.getContext("2d")!;
-      ctx.scale(canvas.width / 1920, canvas.height / 1080);
-      for (const { points } of level.terrain) {
+      const { w, h, padX, padY } = view;
+      ctx.scale(canvas.width / w, canvas.height / h);
+      ctx.translate(padX, padY);
+      for (const polygon of level.terrain) {
+        // Extend the outermost roots into the shaded frame, leaving actual pits intact.
+        const points = polygon.points.map(([x, y]) => [
+          x === 0 ? -padX : x === 1920 ? 1920 + padX : x,
+          y === 1080 ? 1080 + padY : y,
+        ]);
         const body = new Path2D();
         for (const [x, y] of points) body.lineTo(x, y);
         body.closePath();
@@ -110,6 +124,19 @@ export class Terrain {
         });
       }
     }
-    g.drawImage(this.cache, 0, 0, 1920, 1080);
+    const { w, h, padX, padY } = view;
+    g.drawImage(this.cache, -padX, -padY, w, h);
+    if (padX > 0)
+      for (const side of [-1, 1]) {
+        g.save();
+        g.translate(side === 1 ? 1920 : 0, 0);
+        g.scale(side, 1);
+        const shade = g.createLinearGradient(-24, 0, padX, 0);
+        shade.addColorStop(0, "#03071d00");
+        shade.addColorStop(1, "#03071dd6");
+        g.fillStyle = shade;
+        g.fillRect(-24, -padY, padX + 24, h);
+        g.restore();
+      }
   }
 }

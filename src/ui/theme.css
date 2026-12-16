@@ -7,3 +7,12 @@
 @media(max-height:400px){#tray button{padding:1px 5px}#tray{bottom:3px}}
 #move .hints{font-size:14px;position:absolute;bottom:62px;white-space:nowrap;color:#97f4e3}
 dialog button:disabled{opacity:.5;cursor:default}
+
+/* Use the whole visual viewport. The renderer handles the camera aspect. */
+html,body{overscroll-behavior:none}
+#main canvas{width:100%!important;height:100%!important}
+#fullscreen{position:fixed;z-index:3;top:6px;right:calc(max(9px,env(safe-area-inset-right)) + 63px);color:#affff6;border-color:#82bcb8;background:#06242cef;padding:0 12px}
+#clock{left:max(8px,env(safe-area-inset-left))}
+@media(orientation:portrait){#fullscreen{z-index:21;top:60%;left:50%;right:auto;transform:translateX(-50%);white-space:nowrap}}
+@media(max-width:720px) and (orientation:landscape){#fullscreen{font-size:14px;padding:0 6px}}
+@media(max-height:360px) and (orientation:landscape){#tray button{padding:0 4px}#tray{padding:2px}}

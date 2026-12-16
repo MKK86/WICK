@@ -1,3 +1,4 @@
+import { viewport } from "./viewport";
 import { accepts } from "../engine/burrow";
 import { Terrain } from "./terrain";
 import { Motion, lag } from "./motion";
@@ -43,6 +44,7 @@ function backdrop(key: string) {
   return !image || (image.complete && !image.naturalWidth) ? "forest" : key;
 }
 export class Paint {
+  view = viewport(1920, 1080, false);
   private terrain = new Terrain();
   motion = new Motion();
   private lastFrame = 0;
@@ -268,22 +270,30 @@ export class Paint {
     if (impact < 180)
       g.translate(0, 2.4 * Math.sin(impact * 0.12) * (1 - impact / 180));
     g.lineCap = "round";
+    const { w: width, h: height, padX, padY } = this.view;
     g.fillStyle = "#05112b";
-    g.fillRect(0, 0, 1920, 1080);
-    this.image(backdrop(k), 960 + (960 - w.x) * 0.028, 530, 2010, 1100);
+    g.fillRect(-padX, -padY - 4, width, height + 8);
+    const bgWidth = Math.max(width + 128, ((height + 48) * 16) / 9);
+    this.image(
+      backdrop(k),
+      960 + clamp((960 - w.x) * 0.028, -60, 60),
+      (bgWidth * 9) / 32 - padY - 16,
+      bgWidth,
+      (bgWidth * 9) / 16,
+    );
     g.fillStyle = "rgba(2,10,35," + (0.35 - 0.045 * s.home) + ")";
-    g.fillRect(0, 0, 1920, 1080);
+    g.fillRect(-padX, -padY - 4, width, height + 8);
     let mist = g.createLinearGradient(0, 760, 0, 1080);
     mist.addColorStop(0, "#01051b00");
     mist.addColorStop(0.45, "#03071dec");
     mist.addColorStop(1, "#000310");
     g.fillStyle = mist;
-    g.fillRect(0, 760, 1920, 320);
+    g.fillRect(-padX, 760, width, 324 + padY);
     this.glow(1090, 1120, 244, "#2678bc");
     for (let i = 0; i < (this.reduced ? 16 : 52); i++) {
       g.fillStyle = "#f8e79699";
       g.fillRect(
-        (t * 0.007 + i * 357) % 1920,
+        ((t * 0.007 + i * 357) % width) - padX,
         190 + ((i * 87) % 722) + 14 * Math.sin(i + t * 0.001),
         4,
         4,
@@ -293,6 +303,7 @@ export class Paint {
       g,
       l,
       textures.root?.naturalWidth ? textures.root : textures["moss-root"],
+      this.view,
     );
     for (let path of ghost) this.stroke(path, "#c7ffff42", 4);
     for (let o of s.objects) {
@@ -595,7 +606,7 @@ export class Paint {
     });
     for (let i of [-1, 1]) {
       g.save();
-      g.translate(960 + i * 817 + (960 - w.x) * 0.05, 1020);
+      g.translate(960 + i * (817 + padX) + (960 - w.x) * 0.05, 1020 + padY);
       g.scale(-i, 1);
       this.image("fern", 0, 0, 562, 241);
       g.restore();
