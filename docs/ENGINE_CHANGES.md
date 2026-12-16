@@ -34,3 +34,11 @@ Generated Oggs are ignored. To track a hand-produced replacement use `git add -f
 ### Root-Beast touch controls
 
 One ACTION input now walks the possessed guardian into reach and lifts the linked log. Tapping the log issues the same input. A direction or Exit cancels the approach. Existing manual walking replays still work. The gate must be open and the authored movement range must reach the log. The ACTION button shows “Lift log” and the game confirms the approach and pickup on screen. Open `/play/<level-id>/` to start at a specific puzzle on hosts with the game’s fallback route.
+
+### Character animation
+
+- `assets/sprites/manifest.json` lists the eight sets, their canvas sizes, references and ordered frame paths relative to `assets/sprites/`. Each PNG faces right. Grounded actors share a baseline. The new Sleepwalker frames include both feet and the halo.
+- Replace a PNG at its existing path and rebuild. Missing or undecoded frames fall back individually to the prototype WebPs. Bumble and the guard use their new idle frame first, then the original purple creature or moth.
+- Manual generation only. Install ImageMagick 7 (`magick` on PATH), set `OPENAI_API_KEY` in the shell and run `npm run sprites` from the repo root. Limit to a single set with e.g. `npm run sprites -- sleepwalker-pink`. The command makes one paid edit request per missing frame, with the original sprites and, when available, the character's first PNG as references. It never replaces existing files. With no key, missing frames are reported and skipped. Normal builds and play do not use the API.
+- Walk cycles, landings, turns, plate presses and arrival celebrations follow the simulation clock. The last cheer finishes before the results appear, without extending machine time. No changes are needed to existing levels.
+- For future-world art previews, a fixed object with `type` set to `moth_baron_guard` uses `x` and ground `y`, optionally patrolling between two horizontal coordinates in `range`. It shows the spot pose when a walker is ahead. This is visual only. Guard capture, lures and possession are separate gameplay work.

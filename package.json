@@ -12,7 +12,8 @@
     "audio": "python3 tools/generate_sfx.py && python3 tools/generate_music.py",
     "predev": "npm run audio",
     "prebuild": "npm run audio",
-    "backgrounds": "node --import tsx tools/generate_backgrounds.ts"
+    "backgrounds": "node --import tsx tools/generate_backgrounds.ts",
+    "sprites": "node --import tsx tools/generate_sprites.ts"
   },
   "keywords": [],
   "author": "",

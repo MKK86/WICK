@@ -12,6 +12,7 @@ let solve = 0,
 import Phaser from "phaser";
 import "./ui/theme.css";
 import { Sim, empty, distance, position, clamp } from "./engine/sim";
+import { cheerTicks } from "./game/animation";
 import { Paint } from "./game/paint";
 import { levels } from "./game/content";
 import type { Piece, Point, XY, Solution, Level, Tap } from "./engine/types";
@@ -30,6 +31,7 @@ let level: Level,
   speed = 1,
   acc = 0,
   ended = false,
+  victoryTicks = 0,
   furthest = 0,
   history: Solution[] = [],
   ghost: Point[][] = [],
@@ -116,6 +118,7 @@ function reset() {
   dialog.close();
   build = true;
   paused = ended = false;
+  victoryTicks = 0;
   drag = undefined;
   speed = 1;
   furthest = 0;
@@ -137,6 +140,8 @@ function play() {
   refresh();
 }
 function input(t: Tap) {
+  if (scene.status !== "run") return;
+  paint.tap();
   sound.play("tap");
   if (build) {
     remember();
@@ -491,6 +496,7 @@ window.addEventListener("pointerup", (e) => {
   paint.burst(p.x, p.y);
   sound.play(p.part);
   sound.play("drop");
+  paint.tap();
   refresh();
 });
 window.onkeydown = (e) => {
@@ -637,7 +643,9 @@ function draw(t: number, delta: number) {
     if (key === "possess" || key === "jar") paint.burst(target.x, target.y);
   }
   scene.events = [];
-  paint.draw(scene, t, build, target, ghost, drag, ok);
+  if (scene.status !== "win") victoryTicks = 0;
+  else if (!paused) victoryTicks += Math.min(delta, 100) * 0.12;
+  paint.draw(scene, t, build, target, ghost, drag, ok, victoryTicks);
   if (editor?.editing) {
     paint.stroke(editor.points, "#76ffce", 6);
     for (let [x, y] of editor.points) paint.text("●", x, y, 34);
@@ -650,7 +658,8 @@ function draw(t: number, delta: number) {
     116,
     43,
   );
-  if (!ended && scene.status !== "run") finish();
+  if (!ended && (scene.status === "fail" || victoryTicks >= cheerTicks))
+    finish();
 }
 new Phaser.Game({
   type: Phaser.CANVAS,
@@ -679,7 +688,10 @@ new Phaser.Game({
         );
       } else if (levels.length) {
         const id = location.pathname.match(/^\/play\/([^/]+)\/?$/)?.[1];
-        const start = Math.max(0, levels.findIndex((l) => l.id === id));
+        const start = Math.max(
+          0,
+          levels.findIndex((l) => l.id === id),
+        );
         openLevel(levels[start], start);
       } else say("Add a level to begin.");
     },

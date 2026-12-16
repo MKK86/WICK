@@ -1,3 +1,13 @@
+import { guardPose } from "../creatures/moth_baron_guard";
+import {
+  spriteKey,
+  walkerActor,
+  walkerPose,
+  beastPose,
+  wickPose,
+  cheerTicks,
+  type Actor,
+} from "./animation";
 import { Sim, clamp } from "../engine/sim";
 import { span } from "../parts/plank";
 import type { Piece, Point, XY } from "../engine/types";
@@ -14,6 +24,54 @@ for (const [key, url] of Object.entries(files)) {
   if (key.endsWith(".webp")) textures[key.split("/").pop()!.split(".")[0]] = im;
 }
 export class Paint {
+  private lastTap = -Infinity;
+  private lastMotion = 0;
+  tap() {
+    this.lastTap = performance.now();
+  }
+  // Draw on a fixed anchor. Only prototype sleepwalkers need procedural limbs.
+  private actor(
+    actor: Actor,
+    pose: string,
+    step: number,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    dir = 1,
+  ) {
+    const key = spriteKey(
+      actor,
+      pose,
+      step,
+      (k) => !!textures[k]?.naturalWidth,
+    );
+    const g = this.g;
+    g.save();
+    g.translate(x, y);
+    if (dir < 0 !== (key === "moth")) g.scale(-1, 1);
+    if (["pink", "teal", "purple"].includes(key)) {
+      const z = actor === "bumble" ? 1.38 : 1;
+      g.translate(0, height / 2 - 36 * z);
+      g.scale(z, z);
+      for (const i of [-1, 1])
+        this.stroke(
+          [
+            [10 * i, 13],
+            [14 * i + (pose === "walk" ? 8 * Math.sin(step * 1.57) : 0), 35],
+          ],
+          "#ffdebd",
+          6,
+        );
+      this.image(key, 0, 0, 70, 65);
+      g.beginPath();
+      g.ellipse(0, -44, 19, 6, -0.17, 0, Math.PI * 2);
+      g.strokeStyle = "#ffe4a0";
+      g.lineWidth = 3;
+      g.stroke();
+    } else this.image(key, 0, 0, width, height);
+    g.restore();
+  }
   sparks: number[][] = [];
   wick = { x: 492, y: 490 };
   constructor(public g: CanvasRenderingContext2D) {}
@@ -159,6 +217,7 @@ export class Paint {
     ghost: Point[][],
     preview?: Piece,
     ok = true,
+    victoryTicks = 0,
   ) {
     let g = this.g,
       l = s.level,
@@ -299,10 +358,36 @@ export class Paint {
           );
       }
       if (type === "root_beast") {
-        this.image("root-beast", x, y - 245, 672, 500);
+        const dir = s.approaching
+          ? Math.sign((s.objects.find((q) => q.id === o.target)?.x ?? x) - x)
+          : s.move;
+        this.actor(
+          "root-beast",
+          beastPose(s, o),
+          s.tick / 26,
+          x,
+          y - 268,
+          748,
+          544,
+          dir,
+        );
+
         if (s.owner === id) this.glow(x + 36, y - 200, 170);
         else if (!build && !s.lift && s.people.some((a) => a.waiting))
           this.text("↓", x, y - 422 + 15 * Math.sin(t * 0.006), 112);
+      }
+      if (type === "moth_baron_guard") {
+        const guard = guardPose(o, s, build);
+        this.actor(
+          "moth-baron-guard",
+          guard.pose,
+          s.tick / 20,
+          guard.x,
+          y - 94,
+          160,
+          192,
+          guard.dir,
+        );
       }
       if (type === "log") {
         let q = s.progress;
@@ -360,63 +445,75 @@ export class Paint {
       } else if (p.part === "plank") this.board(q.x, q.y, span(p), q.angle);
       else this.part({ ...p, ...q }, build ? 0 : t);
     }
-    for (let p of s.people) {
-      if (p.home) continue;
-      let x = p.x,
-        y = p.y - 34;
-      if (s.tick < p.start) {
-        x -= p.index * 66 + 26;
-        g.globalAlpha = 0.67;
-      }
-      let z = p.mass === 3 ? 1.38 : 1;
+
+    for (const p of s.people) {
+      const cheer = p.home
+        ? (s.tick + victoryTicks - p.homeTick) / cheerTicks
+        : 0;
+      if (cheer >= 1) continue;
+      const big = p.type === "bumble";
+      const height = big ? 126 : 91,
+        width = big ? 138 : 102;
+      let x = p.x + p.dir * cheer * 32;
+      const y = p.y + 3 - height / 2 - 46 * Math.sin(cheer * Math.PI);
+      if (s.tick < p.start) x -= p.dir * (p.index * 66 + 26);
+      g.save();
+      g.globalAlpha = s.tick < p.start ? 0.67 : Math.min(1, (1 - cheer) * 3);
       this.glow(
         x,
         y,
-        85,
-        p.color === "pink"
-          ? "#ff8fd1"
-          : p.color === "teal"
-            ? "#70fff4"
-            : "#c492ff",
+        big ? 118 : 85,
+        big
+          ? "#c1ff7c"
+          : p.color === "pink"
+            ? "#ff8fd1"
+            : p.color === "teal"
+              ? "#70fff4"
+              : "#c492ff",
       );
-      for (let i of [-1, 1])
-        this.stroke(
-          [
-            [x + 10 * i, y + 13],
-            [
-              x + 14 * i + (!p.waiting && !build ? 8 * Math.sin(t * 0.014) : 0),
-              y + 33,
-            ],
-          ],
-          "#ffdebd",
-          6,
-        );
-      this.image(
-        p.mass === 3 ? "purple" : (p.color ?? "pink"),
+      const pose = walkerPose(p, s.tick, build);
+      this.actor(
+        walkerActor(p),
+        pose,
+        Math.max(0, s.tick - p.start) / (big ? 21 : 15),
         x,
         y,
-        70 * z,
-        65 * z,
+        width,
+        height,
+        pose === "bump" ? -p.dir : p.dir,
       );
-      g.globalAlpha = 1;
-      g.beginPath();
-      g.ellipse(x, y - 44 * z, 19, 6, -0.17, 0, Math.PI * 2);
-      g.strokeStyle = "#ffe4a0";
-      g.lineWidth = 3;
-      g.stroke();
-      if (p.waiting) this.text("?", x, y - 72, 46);
+      g.restore();
+      if (p.waiting) this.text("?", x, p.y - height - 8, 43);
     }
-    if (s.pip && !s.pip.home) {
-      let { x, y } = s.pip;
+    if (s.pip && (!s.pip.home || s.tick + victoryTicks - s.pip.homeTick < 45)) {
+      const { x, y, rest } = s.pip;
+      // Keep Pip’s eyes steady as the wings sweep from high to low.
+      const phase = [0, 1, 2, 1][Math.floor(s.tick / 9) % 4];
       this.glow(x, y, 94, "#ff83af");
-      this.image("moth", x, y, 74 + 11 * Math.sin(t * 0.023), 65);
+      this.actor(
+        "moth",
+        rest > 0 ? "land" : "fly",
+        phase,
+        x - (rest > 0 ? 0 : [0, 8, 10][phase]),
+        y + (rest <= 0 && phase === 2 ? 18 : 0),
+        84,
+        80,
+      );
     }
     let beast = s.objects.find((o) => o.id === s.owner),
       dest = beast ? { x: beast.x + 43, y: beast.y - 207 } : target;
     w.x += (dest.x - w.x) * 0.16;
     w.y += (dest.y - w.y) * 0.16;
     this.glow(w.x, w.y, 116);
-    this.image("wick", w.x, w.y + 6 * Math.sin(t * 0.005), 74, 115);
+    const now = performance.now();
+    if (Math.hypot(w.x - dest.x, w.y - dest.y) > 6) this.lastMotion = now;
+    const quiet = now - Math.max(this.lastMotion, this.lastTap);
+    const pose = wickPose(
+      !!beast,
+      now - this.lastTap < 360,
+      build && quiet % 8500 > 5100 && quiet % 8500 < 7400,
+    );
+    this.actor("wick", pose, 0, w.x, w.y + 6 * Math.sin(t * 0.005), 80, 124);
     this.sparks.push([w.x, w.y + 30, Math.sin(t), 0.7, 18]);
     this.sparks = this.sparks.filter((a) => {
       g.fillStyle = "#ffcb68";

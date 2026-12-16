@@ -83,6 +83,9 @@ function walker(l: Level, index: number) {
     top: l.spawn.y,
     air: false,
     home: false,
+    homeTick: -1,
+    reactionTick: -100,
+    reaction: "idle",
     waiting: false,
     used: "",
     tube: null as Fixture | null,
@@ -102,7 +105,14 @@ export class Sim {
   active = new Set<string>();
   broken = new Set<string>();
   events: string[] = [];
-  pip: (XY & { visited: string[]; rest: number; home: boolean }) | null = null;
+  pip:
+    | (XY & {
+        visited: string[];
+        rest: number;
+        home: boolean;
+        homeTick: number;
+      })
+    | null = null;
   owner = "";
   move = 0;
   lift = 0;
@@ -224,7 +234,14 @@ export class Sim {
     )
       return;
     this.active.add(o.id);
-    this.pip = { x: o.x, y: o.y, visited: [], rest: 0, home: false };
+    this.pip = {
+      x: o.x,
+      y: o.y,
+      visited: [],
+      rest: 0,
+      home: false,
+      homeTick: -1,
+    };
     this.events.push("jar", "moth_free");
   }
   input(t: Tap) {
@@ -317,6 +334,7 @@ export class Sim {
       p.visited.push(q.id!);
       p.rest = 120;
       p.home = "type" in q && q.type === "burrow";
+      if (p.home) p.homeTick = this.tick;
       if ("type" in q && q.type === "bloom_switch") this.trigger(q);
       this.events.push("moth_land");
     } else {
@@ -389,7 +407,21 @@ export class Sim {
     if (this.home === this.people.length) this.status = "win";
   }
   walk(p: Walker) {
-    const emit = (key: string) => this.events.push(key + ":" + p.index);
+    const emit = (key: string) => {
+      // Retain short reactions across render frames and reconstruct them on rewind.
+      if (key === "turn" || key === "land" || key === "bumble_press") {
+        p.reactionTick = this.tick;
+        p.reaction =
+          p.type === "bumble"
+            ? key === "bumble_press"
+              ? "press"
+              : "idle"
+            : key === "turn"
+              ? "bump"
+              : "land";
+      }
+      this.events.push(key + ":" + p.index);
+    };
     if (this.tick === p.start) emit("spawn");
     if (p.tube) {
       let t = (this.tick - p.entry) / HZ,
@@ -419,6 +451,7 @@ export class Sim {
     for (const o of this.objects) {
       if (o.type === "burrow" && accepts(p, o, p.color)) {
         p.home = true;
+        p.homeTick = this.tick;
         emit(p.mass === 3 ? "bumble_home" : "home");
         return;
       }
