@@ -11,8 +11,8 @@
     "track": "assets/music/01-dark-forest/world.ogg",
     "volume": 0.6,
     "crossfade_ms": 2500,
-    "mood_prompt": "soft music box, gentle strings, lonely and magical",
-    "per_level_tracks": "assets/music/01-dark-forest/<NN>.ogg",
+    "mood_prompt": "soft music box, gentle strings, lonely and magical (Current track: taken from the WICK concept gameplay video; used for every World 1 level for now.)",
+    "per_level_tracks": "assets/music/01-dark-forest/world.ogg",
     "level_crossfade_ms": 1500
   },
   "ambient": {

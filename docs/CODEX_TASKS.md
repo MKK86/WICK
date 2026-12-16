@@ -59,3 +59,10 @@ Marek's playtest: the v1 levels are too easy and nothing like The Incredible Mac
 - [ ] **Screenshot export:** `npm run shot -- <level> [solution name] [time]` saves a PNG of the level (BUILD view, or the run at a given time) for the critic pass.
 - [ ] **Testers:** the shortcut hunter must also try nudges and rope connections. Keep everything deterministic (replay the same solution twice and compare).
 - [ ] When done, write the exact numbers (speeds, weights, launch strengths, fuse speed) into `docs/GAME_RULES.md` so Claude can design levels precisely, then tell Marek it's ready for Claude to write World 1 v2.
+
+
+## Small task: World 1 music (do it first, it's quick)
+- [ ] Claude added the real World 1 track: `assets/music/01-dark-forest/world.ogg` (from the concept gameplay video Marek loves, made into a seamless 28.5 s loop). World 1's `world.json` now points every level to this one file.
+- [ ] Make the mixer keep playing the same track without restarting when the next level uses the same file (no fade-out and fade-in between World 1 levels).
+- [ ] Make `tools/generate_music` skip any world whose `per_level_tracks` has no `<NN>` (a fixed track), and never overwrite or shadow this file. Delete any locally generated World 1 per-level placeholders so they can't override it.
+- [ ] Other worlds keep their generated placeholders until real tracks arrive.
