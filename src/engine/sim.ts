@@ -1,0 +1,578 @@
+import { span } from "../parts/plank";
+import { launch } from "../parts/spring";
+import { wind } from "../parts/fan";
+import { attached } from "../parts/lantern_weight";
+import { lit } from "../parts/glow_mushroom";
+import { slack } from "../parts/rope";
+import { ratio } from "../parts/pulley";
+import { walking } from "../creatures/sleepwalker";
+import { weight } from "../creatures/bumble";
+import { nearest } from "../creatures/moth";
+import { frame } from "../creatures/wick";
+import { accepts } from "../engine/burrow";
+import { flight } from "../engine/bellows";
+import { sample } from "../engine/tube";
+import { opens } from "../engine/moth_jar";
+import { loaded } from "../engine/hook";
+import { blocks } from "../engine/gate";
+import { pressed } from "../engine/pressure_plate";
+import { torque } from "../engine/seesaw";
+import { inside } from "../engine/dark_zone";
+import { danger } from "../engine/thorns";
+import { canLift } from "../engine/root_beast";
+import { surface } from "../engine/terrain";
+import { Physics, HZ, gravity, vector } from "./physics";
+import { RevoluteJoint, RopeJoint, PulleyJoint } from "planck";
+import type { Piece, Level, Point, XY, Solution, Fixture, Tap } from "./types";
+export const empty = (): Solution => ({
+  name: "My machine",
+  parts: [],
+  taps: [],
+});
+export const clamp = (n: number, a: number, b: number) =>
+  Math.max(a, Math.min(n, b));
+export const distance = (a: XY, b: XY) => Math.hypot(a.x - b.x, a.y - b.y);
+export function position(level: Level, parts: Piece[], p: Piece) {
+  let item = level.tray.find((t) => t.part === p.part);
+  if (!item || parts.filter((a) => a.part === p.part).length >= item.count)
+    return false;
+  if (
+    p.x < 0 ||
+    p.x > 1920 ||
+    p.y < 0 ||
+    p.y > 1080 ||
+    parts.some((q) => distance(q, p) < 44 && p.part !== "rope")
+  )
+    return false;
+  for (let [key, val] of Object.entries(p.knobs ?? {})) {
+    let r = item.knobs?.[key];
+    if (!r || val < r[0] || val > r[1]) return false;
+  }
+  if (level.placement === "slots")
+    return !!level.slots?.some((s) => s.part === p.part && distance(p, s) < 1);
+  if (["fan", "spring", "glow_mushroom"].includes(p.part))
+    return level.terrain.some((t) =>
+      t.points.some(
+        (a, i) =>
+          Math.abs(p.y - surface(a, t.points[(i + 1) % t.points.length], p.x)) <
+          28,
+      ),
+    );
+  return true;
+}
+function walker(l: Level, index: number) {
+  let c = l.creatures[index];
+  return {
+    ...c,
+    index,
+    x: l.spawn.x,
+    y: l.spawn.y,
+    dir: l.spawn.direction === "right" ? 1 : -1,
+    start: Math.round(index * (l.spawn.interval_s ?? 1.5) * HZ),
+    vx: 0,
+    vy: 0,
+    top: l.spawn.y,
+    air: false,
+    home: false,
+    waiting: false,
+    used: "",
+    tube: null as Fixture | null,
+    entry: 0,
+    origin: [0, 0],
+    mass: weight(c.type),
+  };
+}
+type Walker = ReturnType<typeof walker>;
+export class Sim {
+  phy = new Physics();
+  tick = 0;
+  status: "run" | "win" | "fail" = "run";
+  people: Walker[];
+  objects: Fixture[];
+  parts: Piece[];
+  active = new Set<string>();
+  broken = new Set<string>();
+  events: string[] = [];
+  pip: (XY & { visited: string[]; rest: number; home: boolean }) | null = null;
+  owner = "";
+  move = 0;
+  lift = 0;
+  log?: Fixture;
+  scheduled = new Map<number, Tap[]>();
+  constructor(
+    public level: Level,
+    public solution: Solution = empty(),
+  ) {
+    this.objects = structuredClone(level.fixed);
+    this.people = level.creatures.map((_, i) => walker(level, i));
+    this.parts = solution.parts.map((a, i) => ({
+      ...a,
+      id: a.id ?? "piece" + i,
+    }));
+    const ph = this.phy;
+    for (const t of level.terrain) ph.terrain(t.points);
+    for (let o of this.objects) {
+      if (["hook", "gate"].includes(o.type)) ph.box(o.id, o.x, o.y, 4, 4);
+      if (o.type === "seesaw") {
+        const pivot = ph.world.createBody({ position: vector(o.x, o.y) }),
+          board = ph.box(o.id, o.x, o.y + 10, o.width ?? 360, 20, 2);
+        ph.world.createJoint(
+          new RevoluteJoint(
+            { enableLimit: true, lowerAngle: -0.44, upperAngle: 0.44 },
+            pivot,
+            board,
+            pivot.getPosition(),
+          ),
+        );
+      }
+    }
+    for (const p of this.parts) {
+      const id = p.id!;
+      if (p.part === "plank")
+        ph.box(
+          id,
+          p.x,
+          p.y + 9,
+          span(p),
+          18,
+          1,
+          p.knobs?.rotation ?? p.rotation,
+        );
+      if (p.part === "pulley") ph.box(id, p.x, p.y, 25, 25);
+      if (p.part === "lantern_weight") {
+        const hook = this.objects.find(
+          (o) => o.type === "hook" && attached(p, o),
+        );
+        const body = ph.box(id, p.x, p.y, 49, 60, 3);
+        if (hook && loaded(body.getMass())) {
+          this.trigger(hook);
+          const anchor = ph.bodies.get(hook.id)!;
+          ph.world.createJoint(
+            new RopeJoint({
+              bodyA: anchor,
+              bodyB: body,
+              maxLength: 0.65,
+              localAnchorA: vector(0, 0),
+              localAnchorB: vector(0, 0),
+            }),
+          );
+        }
+      }
+    }
+    for (const p of this.parts.filter((p) => p.part === "rope")) {
+      let a = ph.bodies.get(p.from!),
+        b = ph.bodies.get(p.to!),
+        wheel = ph.bodies.get(p.via!);
+      if (!a || !b || a === b) continue;
+      let x = a.getPosition(),
+        y = b.getPosition(),
+        v = wheel?.getPosition();
+      const joint = v
+        ? new PulleyJoint({
+            bodyA: a,
+            bodyB: b,
+            groundAnchorA: v,
+            groundAnchorB: v,
+            localAnchorA: vector(0, 0),
+            localAnchorB: vector(0, 0),
+            lengthA: ratio(0, slack(x, v) * 120),
+            lengthB: slack(y, v) * 120,
+            ratio: 1,
+          })
+        : new RopeJoint({
+            bodyA: a,
+            bodyB: b,
+            maxLength: p.knobs?.length ?? slack(x, y) * 120,
+            localAnchorA: vector(0, 0),
+            localAnchorB: vector(0, 0),
+          });
+      ph.world.createJoint(joint);
+      this.ropes.set(p.id!, joint);
+    }
+    for (const tap of solution.taps) {
+      let t = frame(tap);
+      if (t < 0) this.input(tap);
+      else this.scheduled.set(t, [...(this.scheduled.get(t) ?? []), tap]);
+    }
+  }
+  ropes = new Map<string, RopeJoint | PulleyJoint>();
+  trigger(o: Fixture) {
+    if (this.active.has(o.id)) return;
+    this.active.add(o.id);
+    if (o.target) {
+      this.active.add(o.target);
+      this.events.push("gate");
+    }
+  }
+  release(o: Fixture) {
+    if (
+      this.pip ||
+      !opens(
+        o.requires,
+        this.parts.map((p) => p.part),
+      )
+    )
+      return;
+    this.active.add(o.id);
+    this.pip = { x: o.x, y: o.y, visited: [], rest: 0, home: false };
+    this.events.push("jar", "moth_free");
+  }
+  input(t: Tap) {
+    const o = this.objects.find((f) => f.id === t.target);
+    if (o?.type === "moth_jar" && !o.auto) this.release(o);
+    if (t.at === "build") return;
+    if (
+      t.action === "cut" &&
+      this.parts.find((p) => p.id === t.target)?.cuttable
+    ) {
+      const j = this.ropes.get(t.target);
+      if (j) {
+        this.phy.world.destroyJoint(j);
+        this.ropes.delete(t.target);
+      }
+    }
+    if (o?.type !== "root_beast" || this.lift) return;
+    if (
+      t.action === "possess" &&
+      (!o.requires || this.active.has(o.requires))
+    ) {
+      this.owner = o.id;
+      this.events.push("possess", "wake");
+    }
+    if (this.owner !== o.id) return;
+    if (t.action === "exit") {
+      this.owner = "";
+      this.move = 0;
+    }
+    if (t.action === "action") {
+      let log = this.objects.find((q) => q.id === o.target && q.type === "log");
+      if (log?.landing && canLift(o, log)) {
+        this.lift = this.tick + 1;
+        this.log = log;
+        this.owner = "";
+        this.move = 0;
+        this.events.push("creak");
+      }
+    }
+    if (["left", "right", "stop"].includes(t.action!))
+      this.move = t.action === "left" ? -1 : t.action === "right" ? 1 : 0;
+  }
+  get progress() {
+    return this.lift ? clamp((this.tick + 1 - this.lift) / 192, 0, 1) : 0;
+  }
+  get home() {
+    return this.people.filter((p) => p.home).length;
+  }
+  coord(o: Piece | Fixture) {
+    const b = this.phy.bodies.get(o.id!);
+    return b
+      ? {
+          x: b.getPosition().x * 120,
+          y: b.getPosition().y * 120,
+          angle: b.getAngle(),
+        }
+      : { x: o.x, y: o.y, angle: 0 };
+  }
+  fly() {
+    const p = this.pip;
+    if (!p || p.home || p.rest-- > 0) return;
+    let lights = [
+      ...this.objects.filter((o) =>
+        ["burrow", "bloom_switch", "light"].includes(o.type),
+      ),
+      ...this.parts.filter((o) =>
+        ["glow_mushroom", "lantern_weight"].includes(o.part),
+      ),
+    ].filter((o) => !p.visited.includes(o.id!));
+    let q = lights[nearest(p, lights)!];
+    if (!q) return;
+    let r = distance(p, q);
+    if (r <= 3) {
+      p.visited.push(q.id!);
+      p.rest = 120;
+      p.home = "type" in q && q.type === "burrow";
+      if ("type" in q && q.type === "bloom_switch") this.trigger(q);
+      this.events.push("moth_land");
+    } else {
+      p.x += (3 * (q.x - p.x)) / r;
+      p.y += (3 * (q.y - p.y)) / r;
+      if (this.tick % 60 === 0) this.events.push("flutter");
+    }
+  }
+  step() {
+    if (this.status !== "run") return;
+    for (const t of this.scheduled.get(this.tick) ?? []) this.input(t);
+    for (let o of this.objects)
+      if (o.id === this.owner) {
+        o.x = clamp(o.x + this.move * 2, ...(o.range ?? ([0, 1920] as Point)));
+        if (this.move && this.tick % 80 === 0) this.events.push("stomp");
+      }
+    if (this.log && this.tick === this.lift + 191) {
+      this.events.push("plank");
+      this.trigger(this.log);
+    }
+    for (const p of this.parts)
+      if (p.part === "fan" || p.part === "spring")
+        for (const [id, b] of this.phy.bodies) {
+          if (!b.isDynamic() || this.objects.some((o) => o.id === id)) continue;
+          const q = { x: b.getPosition().x * 120, y: b.getPosition().y * 120 },
+            s = p.facing === "left" ? -1 : 1;
+          if (p.part === "fan") {
+            let v = wind(
+              (q.x - p.x) * s,
+              q.y - p.y,
+              p.knobs?.strength ?? 1,
+              p.knobs?.tilt ?? 0,
+              b.getMass(),
+            );
+            if (v) b.applyForceToCenter(vector(v * s * 2, -gravity), true);
+          } else if (distance(p, q) < 75 && b.getLinearVelocity().y >= 0) {
+            let a = launch(
+              p.knobs?.tension ?? 1,
+              p.knobs?.angle ?? 0,
+              b.getMass(),
+              s,
+            );
+            b.setLinearVelocity(vector(a.vx, a.vy));
+          }
+        }
+    this.phy.step();
+    this.fly();
+    for (let p of this.people)
+      if (!p.home && this.tick >= p.start) this.walk(p);
+    this.tick++;
+    if (this.home === this.people.length) this.status = "win";
+  }
+  walk(p: Walker) {
+    const emit = (key: string) => this.events.push(key + ":" + p.index);
+    if (this.tick === p.start) emit("spawn");
+    if (p.tube) {
+      let t = (this.tick - p.entry) / HZ,
+        path = p.tube.path!;
+      if (t < 0.75) {
+        let a = t / 0.75;
+        p.x = p.origin[0] * (1 - a) + path[0][0] * a;
+        p.y = p.origin[1] * (1 - a) + path[0][1] * a - flight(a);
+      } else {
+        [p.x, p.y] = sample(path, Math.min(1, t - 0.75));
+        if (t === 0.75) emit("tube");
+        if (t === 1.25)
+          for (let o of this.objects)
+            if (o.type === "moth_jar" && o.auto === p.tube.id) this.release(o);
+        if (t >= 1.75) {
+          p.tube = null;
+          p.air = true;
+          p.top = p.y;
+          p.vx = 0;
+          p.vy = 0;
+        }
+      }
+      return;
+    }
+    let blocked = false,
+      stop = false;
+    for (const o of this.objects) {
+      if (o.type === "burrow" && accepts(p, o, p.color)) {
+        p.home = true;
+        emit(p.mass === 3 ? "bumble_home" : "home");
+        return;
+      }
+      if (o.type === "thorns" && danger(p, o)) {
+        this.status = "fail";
+        emit("lost");
+        return;
+      }
+      if (
+        o.type === "gate" &&
+        !this.active.has(o.id) &&
+        blocks(p, o) &&
+        p.dir * (o.x - p.x) >= 0
+      )
+        blocked = true;
+      if (
+        o.type === "pressure_plate" &&
+        distance(p, o) < 50 &&
+        pressed(p.mass) &&
+        !this.active.has(o.id)
+      ) {
+        this.trigger(o);
+        emit("plate");
+        emit("bumble_press");
+      }
+      if (
+        o.type === "dark_zone" &&
+        inside(p, o) &&
+        !this.parts.some(
+          (q) => q.part === "glow_mushroom" && lit(p, q, q.knobs?.radius),
+        )
+      )
+        stop = true;
+      if (
+        o.type === "log" &&
+        o.wait &&
+        this.progress < 1 &&
+        o.landing &&
+        p.x >= o.landing[0] - (o.width ?? 600) / 2 - 36 - p.index * 82
+      )
+        stop = true;
+      if (o.type === "bellows" && distance(o, p) < 37 && p.used !== o.id) {
+        p.tube = this.objects.find((a) => a.id === o.target)!;
+        p.used = o.id;
+        p.origin = [p.x, p.y];
+        p.entry = this.tick;
+        emit("bellows");
+        return;
+      }
+    }
+    if (stop && !p.air) {
+      if (!p.waiting) emit("wait");
+      p.waiting = true;
+      return;
+    }
+    p.waiting = false;
+    if (!p.air) {
+      p.vx = walking(p.dir, blocked);
+      if (blocked) {
+        p.dir *= -1;
+        emit("turn");
+      }
+      if ((this.tick - p.start) % 60 === 0)
+        emit(p.mass === 3 ? "bumble_walk" : "walk");
+      if ((this.tick - p.start) % 240 === 0) emit("breath");
+    }
+    let windY: number | undefined;
+    for (const q of this.parts) {
+      let k = q.knobs ?? {},
+        sign = q.facing === "left" ? -1 : 1;
+      if (
+        q.part === "spring" &&
+        Math.abs(q.x - p.x) < 49 &&
+        p.y <= q.y + 12 &&
+        p.y + p.vy / HZ >= q.y - 46 &&
+        p.vy >= 0 &&
+        p.used !== q.id
+      ) {
+        Object.assign(p, launch(k.tension ?? 1, k.angle ?? 0, p.mass, sign));
+        p.used = q.id!;
+        p.air = true;
+        p.top = p.y;
+        emit("spring");
+        emit("whee");
+      }
+      if (q.part === "fan") {
+        let v = wind(
+          (p.x - q.x) * sign,
+          p.y - q.y,
+          k.strength ?? 1,
+          k.tilt ?? 0,
+          p.mass,
+        );
+        if (v) {
+          if (p.used !== q.id) {
+            emit("fan");
+            emit("whee");
+            p.used = q.id!;
+          }
+          p.vx = v * sign;
+          windY = v * Math.tan(((k.tilt ?? 0) * Math.PI) / 180);
+        }
+      }
+    }
+    let x = p.x + p.vx / HZ;
+    p.vy = windY ?? p.vy + gravity / HZ;
+    let y = p.y + p.vy / HZ,
+      floor = Infinity,
+      wall = false;
+    const edge = (a: Point, b: Point) => {
+      if (Math.abs(b[1] - a[1]) > Math.abs(b[0] - a[0])) {
+        let cross = surface([a[1], a[0]], [b[1], b[0]], p.y - 16);
+        if (
+          (cross - p.x) * Math.sign(p.vx) > 0 &&
+          (cross - x) * Math.sign(p.vx) <= 0
+        )
+          wall = true;
+        return;
+      }
+      let z = surface(a, b, x);
+      if (
+        z >= p.y - (p.air ? 0.001 : 4) &&
+        z <= y + (p.air ? 0 : 4) &&
+        p.vy >= 0
+      )
+        floor = Math.min(floor, z);
+    };
+    for (let t of this.level.terrain)
+      t.points.forEach((v, i) => edge(v, t.points[(i + 1) % t.points.length]));
+    for (const q of [...this.parts, ...this.objects]) {
+      let kind = "part" in q ? q.part : q.type;
+      if (kind === "log" && this.progress === 1 && this.log === q) {
+        let [u, v] = this.log.landing!,
+          w = this.log.width ?? 600;
+        edge([u - w / 2, v], [u + w / 2, v]);
+        continue;
+      }
+      if (!["plank", "seesaw"].includes(kind) || this.broken.has(q.id!))
+        continue;
+      let { x: cx, y: cy, angle } = this.coord(q),
+        w = ("part" in q ? span(q) : (q.width ?? 360)) / 2,
+        dx = w * Math.cos(angle),
+        dy = w * Math.sin(angle);
+      if (Math.abs(cx - p.x) < w && Math.abs(cy - p.y) < 35) {
+        if ("part" in q && q.fragile && p.mass === 3) {
+          this.broken.add(q.id!);
+          this.phy.world.destroyBody(this.phy.bodies.get(q.id!)!);
+          continue;
+        }
+        if (kind === "seesaw")
+          this.phy.bodies
+            .get(q.id!)!
+            .applyTorque(torque(p.x - cx, p.mass) * 10, true);
+      }
+      edge([cx - dx, cy - dy - 10], [cx + dx, cy + dy - 10]);
+    }
+    if (wall || x < 0 || x > 1920) {
+      p.dir *= -1;
+      p.vx = p.dir * 120;
+      x = p.x;
+      emit("turn");
+    }
+    if (floor !== Infinity) {
+      if (p.air && floor - p.top > 360.0001) {
+        this.status = "fail";
+        emit("lost");
+      } else if (p.air) emit("land");
+      y = floor;
+      p.air = false;
+      p.vy = 0;
+      p.top = y;
+    } else {
+      if (!p.air && windY === undefined) {
+        emit("danger");
+        emit("fall");
+      }
+      p.air = true;
+      p.top = Math.min(p.top, y);
+    }
+    p.x = x;
+    p.y = y;
+    if (y > 1100) {
+      this.status = "fail";
+      emit("lost");
+    }
+  }
+  snapshot() {
+    return JSON.stringify([
+      this.tick,
+      this.status,
+      this.people,
+      this.objects,
+      this.pip,
+      this.owner,
+      this.move,
+      this.lift,
+      [...this.active],
+      [...this.broken],
+      this.phy.snapshot(),
+    ]);
+  }
+}
