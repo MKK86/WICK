@@ -83,6 +83,7 @@
               "seesaw",
               "dark_zone",
               "root_beast",
+              "moth_baron_guard",
               "thorns",
               "log",
               "bloom_switch",
@@ -104,6 +105,12 @@
           "target": {
             "type": "string",
             "minLength": 1
+          },
+          "range": {
+            "type": "array",
+            "items": { "type": "number" },
+            "minItems": 2,
+            "maxItems": 2
           },
           "chain_length": {
             "type": "number",

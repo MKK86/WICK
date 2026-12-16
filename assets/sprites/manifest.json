@@ -1,0 +1,201 @@
+{
+  "sleepwalker-pink": {
+    "width": 85,
+    "height": 76,
+    "reference": "pink",
+    "description": "A rose pink fluffy spherical sleepwalker, sleepy black closed eyes, two tiny peach legs, no arms. Include its floating thin gold oval halo and both feet.",
+    "frames": {
+      "idle": [
+        "sleepwalker-pink/idle_1.png"
+      ],
+      "walk": [
+        "sleepwalker-pink/walk_1.png",
+        "sleepwalker-pink/walk_2.png",
+        "sleepwalker-pink/walk_3.png",
+        "sleepwalker-pink/walk_4.png"
+      ],
+      "bump": [
+        "sleepwalker-pink/bump_1.png"
+      ],
+      "fall": [
+        "sleepwalker-pink/fall_1.png"
+      ],
+      "land": [
+        "sleepwalker-pink/land_1.png"
+      ],
+      "wait": [
+        "sleepwalker-pink/wait_1.png"
+      ],
+      "cheer": [
+        "sleepwalker-pink/cheer_1.png"
+      ]
+    }
+  },
+  "sleepwalker-teal": {
+    "width": 85,
+    "height": 76,
+    "reference": "teal",
+    "description": "A mint teal fluffy spherical sleepwalker, sleepy black closed eyes, two tiny peach legs, no arms. Include its floating thin gold oval halo and both feet.",
+    "frames": {
+      "idle": [
+        "sleepwalker-teal/idle_1.png"
+      ],
+      "walk": [
+        "sleepwalker-teal/walk_1.png",
+        "sleepwalker-teal/walk_2.png",
+        "sleepwalker-teal/walk_3.png",
+        "sleepwalker-teal/walk_4.png"
+      ],
+      "bump": [
+        "sleepwalker-teal/bump_1.png"
+      ],
+      "fall": [
+        "sleepwalker-teal/fall_1.png"
+      ],
+      "land": [
+        "sleepwalker-teal/land_1.png"
+      ],
+      "wait": [
+        "sleepwalker-teal/wait_1.png"
+      ],
+      "cheer": [
+        "sleepwalker-teal/cheer_1.png"
+      ]
+    }
+  },
+  "sleepwalker-purple": {
+    "width": 85,
+    "height": 76,
+    "reference": "purple",
+    "description": "A lavender purple fluffy spherical sleepwalker, sleepy black closed eyes, two tiny peach legs, no arms. Include its floating thin gold oval halo and both feet.",
+    "frames": {
+      "idle": [
+        "sleepwalker-purple/idle_1.png"
+      ],
+      "walk": [
+        "sleepwalker-purple/walk_1.png",
+        "sleepwalker-purple/walk_2.png",
+        "sleepwalker-purple/walk_3.png",
+        "sleepwalker-purple/walk_4.png"
+      ],
+      "bump": [
+        "sleepwalker-purple/bump_1.png"
+      ],
+      "fall": [
+        "sleepwalker-purple/fall_1.png"
+      ],
+      "land": [
+        "sleepwalker-purple/land_1.png"
+      ],
+      "wait": [
+        "sleepwalker-purple/wait_1.png"
+      ],
+      "cheer": [
+        "sleepwalker-purple/cheer_1.png"
+      ]
+    }
+  },
+  "bumble": {
+    "width": 144,
+    "height": 132,
+    "reference": "teal",
+    "description": "Bumble, a big sleepy round mossy green bear with tiny ears, amber paws, cream muzzle and miniature glowing teal mushrooms on its back. No halo.",
+    "frames": {
+      "idle": [
+        "bumble/idle_1.png"
+      ],
+      "walk": [
+        "bumble/walk_1.png",
+        "bumble/walk_2.png",
+        "bumble/walk_3.png",
+        "bumble/walk_4.png"
+      ],
+      "press": [
+        "bumble/press_1.png"
+      ],
+      "fall": [
+        "bumble/fall_1.png"
+      ],
+      "cheer": [
+        "bumble/cheer_1.png"
+      ]
+    }
+  },
+  "wick": {
+    "width": 116,
+    "height": 180,
+    "reference": "wick",
+    "description": "Wick, a tiny living amber flame with bright curious eyes inside a cracked glass lantern, with brass cap and handle. No limbs.",
+    "frames": {
+      "idle": [
+        "wick/idle_1.png"
+      ],
+      "tap": [
+        "wick/tap_1.png"
+      ],
+      "possess": [
+        "wick/possess_1.png"
+      ],
+      "thinking": [
+        "wick/thinking_1.png"
+      ]
+    }
+  },
+  "moth": {
+    "width": 95,
+    "height": 91,
+    "reference": "moth",
+    "description": "Pip, soft luminous pink moth with two dark round eyes. Reverse the original prototype orientation so her head is on the RIGHT and her wings trail to the left.",
+    "frames": {
+      "fly": [
+        "moth/fly_1.png",
+        "moth/fly_2.png",
+        "moth/fly_3.png"
+      ],
+      "land": [
+        "moth/land_1.png"
+      ]
+    }
+  },
+  "root-beast": {
+    "width": 964,
+    "height": 702,
+    "reference": "root-beast",
+    "description": "An enormous hunched Root-Beast, twisted roots and moss, tiny teal mushrooms, hollow glowing amber chest and heavy knuckles.",
+    "frames": {
+      "sleep": [
+        "root-beast/sleep_1.png"
+      ],
+      "wake": [
+        "root-beast/wake_1.png"
+      ],
+      "walk": [
+        "root-beast/walk_1.png",
+        "root-beast/walk_2.png",
+        "root-beast/walk_3.png"
+      ],
+      "lift": [
+        "root-beast/lift_1.png"
+      ]
+    }
+  },
+  "moth-baron-guard": {
+    "width": 160,
+    "height": 192,
+    "reference": "moth",
+    "description": "Moth Baron guard, stern fluffy indigo moth sentry with feather antennae, amber eyes, folded blue and gold velvet wings, short boots, holding an amber brass lantern in front.",
+    "frames": {
+      "idle": [
+        "moth-baron-guard/idle_1.png"
+      ],
+      "walk": [
+        "moth-baron-guard/walk_1.png",
+        "moth-baron-guard/walk_2.png",
+        "moth-baron-guard/walk_3.png"
+      ],
+      "spot": [
+        "moth-baron-guard/spot_1.png"
+      ]
+    }
+  }
+}
