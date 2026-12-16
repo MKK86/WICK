@@ -33,4 +33,4 @@ Generated Oggs are ignored. To track a hand-produced replacement use `git add -f
 
 ### Root-Beast touch controls
 
-One ACTION input now walks the possessed guardian into reach and lifts the linked log. Tapping the log issues the same input. A direction or Exit cancels the approach. Existing manual walking replays still work. The gate must be open and the authored movement range must reach the log.
+One ACTION input now walks the possessed guardian into reach and lifts the linked log. Tapping the log issues the same input. A direction or Exit cancels the approach. Existing manual walking replays still work. The gate must be open and the authored movement range must reach the log. The ACTION button shows “Lift log” and the game confirms the approach and pickup on screen. Open `/play/<level-id>/` to start at a specific puzzle on hosts with the game’s fallback route.

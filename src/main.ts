@@ -158,17 +158,18 @@ function input(t: Tap) {
   const previous = scene.owner;
   scene.input(t);
   if (previous !== scene.owner) controls();
-  if (!previous && scene.owner) say("Tap ACTION to lift the log.");
+  if (!previous && scene.owner) say("Tap the log or press ACTION to lift it.");
   if (previous && !scene.owner) say("");
 }
 function action(action: string) {
   if (scene.owner) {
     let b = scene.objects.find((o) => o.id === scene.owner)!;
     input({ target: b.id, action });
-    if (action === "action")
-      say(
-        scene.approaching ? "" : scene.lift ? "" : "The log is out of reach.",
-      );
+    if (action === "action") {
+      if (scene.approaching) say("Walking to the log…");
+      else if (scene.lift) say("Lifting the log…");
+      else say("The log is out of reach.");
+    }
   }
 }
 function seek(t: number) {
@@ -245,7 +246,11 @@ function controls() {
         };
       }
       button(tools, "Exit", () => action("exit"));
-      button(tools, "ACTION", () => action("action"), true);
+      const lift = button(tools, "ACTION", () => action("action"), true);
+      const label = document.createElement("small");
+      label.textContent = "Lift log";
+      label.style.display = "block";
+      lift.append(label);
     } else {
       button(move, paused ? "▶" : "Ⅱ", () => {
         paused = !paused;
@@ -604,7 +609,7 @@ function draw(t: number, delta: number) {
     }
     if (priorOwner !== scene.owner) {
       controls();
-      say("");
+      say(scene.lift ? "Lifting the log…" : "");
     }
     furthest = Math.max(furthest, scene.tick);
     if (timeline) {
@@ -672,8 +677,11 @@ new Phaser.Game({
           },
           say,
         );
-      } else if (levels.length) openLevel(levels[0]);
-      else say("Add a level to begin.");
+      } else if (levels.length) {
+        const id = location.pathname.match(/^\/play\/([^/]+)\/?$/)?.[1];
+        const start = Math.max(0, levels.findIndex((l) => l.id === id));
+        openLevel(levels[start], start);
+      } else say("Add a level to begin.");
     },
     update: draw,
   },
