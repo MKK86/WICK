@@ -1,3 +1,5 @@
+import { Workshop } from "./editor/workshop";
+let editor: Workshop | undefined;
 import { Mixer } from "./audio/mixer";
 const sound = new Mixer();
 window.addEventListener("pointerdown", () => sound.resume(), { once: true });
@@ -68,6 +70,10 @@ function menu(title: string) {
 }
 function choose() {
   if (dialog.open) return;
+  if (editor) {
+    editor.toggle(!editor.editing);
+    return;
+  }
   menu("W I C K   ·   The Last Ember");
   sound.settings(dialog);
   sound.play("click");
@@ -312,6 +318,10 @@ window.addEventListener("pointerdown", (e) => {
   if (!(e.target instanceof HTMLCanvasElement)) return;
   el("knobs").replaceChildren();
   target = world(e);
+  if (editor?.editing) {
+    editor.place(target);
+    return;
+  }
   let radius = Math.max(
     63,
     (28 * 1920) / e.target.getBoundingClientRect().width,
@@ -424,6 +434,7 @@ window.addEventListener("pointerup", (e) => {
   refresh();
 });
 window.onkeydown = (e) => {
+  if (editor?.editing) return;
   if (!level || e.repeat || dialog.open || e.target instanceof HTMLInputElement)
     return;
   let key = e.code;
@@ -496,6 +507,10 @@ function finish() {
         }
       });
   }
+  if (editor)
+    button(dialog, "Record " + (win ? "solution" : "failure"), () =>
+      editor?.record(plan, win),
+    );
   button(dialog, "Retry", reset);
   if (win)
     button(
@@ -552,6 +567,11 @@ function draw(t: number, delta: number) {
   }
   scene.events = [];
   paint.draw(scene, t, build, target, ghost, drag, ok);
+  if (editor?.editing) {
+    paint.stroke(editor.points, "#76ffce", 6);
+    for (let [x, y] of editor.points) paint.text("●", x, y, 34);
+    paint.text("⚑", level.spawn.x, level.spawn.y - 97, 54);
+  }
   paint.text("W I C K     •     " + level.title, 960, 78, 46);
   paint.text(
     "● ".repeat(scene.home) + "○ ".repeat(level.creatures.length - scene.home),
@@ -572,7 +592,21 @@ new Phaser.Game({
       let tex = this.textures.createCanvas("world", 1920, 1080)!;
       this.add.image(0, 0, "world").setOrigin(0);
       paint = new Paint(tex.context);
-      if (levels.length) openLevel(levels[0]);
+      if (levels.length && location.pathname.startsWith("/editor")) {
+        editor = new Workshop(
+          levels[
+            Number(new URLSearchParams(location.search).get("level")) || 0
+          ] ?? levels[0],
+          (l) => {
+            document.body.classList.toggle(
+              "editing",
+              el("editbar").style.display !== "none",
+            );
+            openLevel(l);
+          },
+          say,
+        );
+      } else if (levels.length) openLevel(levels[0]);
       else say("Add a level to begin.");
     },
     update: draw,
