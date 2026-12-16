@@ -1,0 +1,28 @@
+{
+  "id": "07-ember-mountains",
+  "order": 7,
+  "name": "The Ember Mountains",
+  "planned_levels": 20,
+  "unlock": {
+    "stars_from_previous_world": 30
+  },
+  "new_mechanics": "Heat, steam pressure, expanding objects, Munch",
+  "music": {
+    "track": "assets/music/07-ember-mountains.mp3",
+    "volume": 0.6,
+    "crossfade_ms": 2500,
+    "mood_prompt": "driving drums, deep cello, urgent and heroic"
+  },
+  "ambient": {
+    "track": "assets/sounds/ambient-07-ember-mountains.mp3",
+    "volume": 0.3
+  },
+  "palette": [
+    "#1e0b06",
+    "#ff5a1f",
+    "#ffb000",
+    "#6ee7ff"
+  ],
+  "background_style": "volcanic mountainside with glowing lava rivers, steam vents, basalt columns, ember sparks",
+  "cutscene_after": "content/cutscenes/after-07-ember-mountains.json"
+}

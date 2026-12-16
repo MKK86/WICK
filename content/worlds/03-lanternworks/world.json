@@ -1,0 +1,28 @@
+{
+  "id": "03-lanternworks",
+  "order": 3,
+  "name": "The Lanternworks",
+  "planned_levels": 20,
+  "unlock": {
+    "stars_from_previous_world": 30
+  },
+  "new_mechanics": "Gears, conveyors, mechanical arms, junction sorting, Moth guards",
+  "music": {
+    "track": "assets/music/03-lanternworks.mp3",
+    "volume": 0.6,
+    "crossfade_ms": 2500,
+    "mood_prompt": "clockwork percussion, low brass, tense but playful"
+  },
+  "ambient": {
+    "track": "assets/sounds/ambient-03-lanternworks.mp3",
+    "volume": 0.3
+  },
+  "palette": [
+    "#1a1010",
+    "#c8892b",
+    "#ff6b3d",
+    "#7fe0d0"
+  ],
+  "background_style": "vast brass factory interior, conveyor belts of glowing jars, steam, catwalks, warm furnace light",
+  "cutscene_after": "content/cutscenes/after-03-lanternworks.json"
+}

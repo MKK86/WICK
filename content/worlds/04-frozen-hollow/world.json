@@ -1,0 +1,28 @@
+{
+  "id": "04-frozen-hollow",
+  "order": 4,
+  "name": "The Frozen Hollow",
+  "planned_levels": 20,
+  "unlock": {
+    "stars_from_previous_world": 30
+  },
+  "new_mechanics": "Ice, sliding, melting with light, Frost",
+  "music": {
+    "track": "assets/music/04-frozen-hollow.mp3",
+    "volume": 0.6,
+    "crossfade_ms": 2500,
+    "mood_prompt": "glass chimes, airy choir, cold and still"
+  },
+  "ambient": {
+    "track": "assets/sounds/ambient-04-frozen-hollow.mp3",
+    "volume": 0.3
+  },
+  "palette": [
+    "#0b1a2e",
+    "#9fd8ff",
+    "#e8f6ff",
+    "#ffb0d9"
+  ],
+  "background_style": "frozen cavern with blue ice walls, glowing frost crystals, snow drifts, a frozen waterfall",
+  "cutscene_after": "content/cutscenes/after-04-frozen-hollow.json"
+}

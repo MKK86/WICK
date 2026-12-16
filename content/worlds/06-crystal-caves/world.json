@@ -1,0 +1,28 @@
+{
+  "id": "06-crystal-caves",
+  "order": 6,
+  "name": "The Crystal Caves",
+  "planned_levels": 20,
+  "unlock": {
+    "stars_from_previous_world": 30
+  },
+  "new_mechanics": "Mirrors, light beams, prisms, refraction, Skitter",
+  "music": {
+    "track": "assets/music/06-crystal-caves.mp3",
+    "volume": 0.6,
+    "crossfade_ms": 2500,
+    "mood_prompt": "shimmering synth arpeggios, celesta, wondrous"
+  },
+  "ambient": {
+    "track": "assets/sounds/ambient-06-crystal-caves.mp3",
+    "volume": 0.3
+  },
+  "palette": [
+    "#120a24",
+    "#b18cff",
+    "#5ff5ff",
+    "#fff1a8"
+  ],
+  "background_style": "deep cave of giant faceted crystals refracting rainbow light, ancient murals on stone",
+  "cutscene_after": "content/cutscenes/after-06-crystal-caves.json"
+}

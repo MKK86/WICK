@@ -1,0 +1,28 @@
+{
+  "id": "01-dark-forest",
+  "order": 1,
+  "name": "The Dark Forest",
+  "planned_levels": 20,
+  "unlock": {
+    "stars_from_previous_world": 0
+  },
+  "new_mechanics": "Planks, springs, fans, weights, glow-mushrooms, moths, Root-Beast possession",
+  "music": {
+    "track": "assets/music/01-dark-forest.mp3",
+    "volume": 0.6,
+    "crossfade_ms": 2500,
+    "mood_prompt": "soft music box, gentle strings, lonely and magical"
+  },
+  "ambient": {
+    "track": "assets/sounds/ambient-01-dark-forest.mp3",
+    "volume": 0.3
+  },
+  "palette": [
+    "#0d1030",
+    "#2ec4b6",
+    "#ffb347",
+    "#ff8fc7"
+  ],
+  "background_style": "dark indigo forest of giant glowing teal mushrooms, amber fireflies, mossy roots, hanging empty glass jars",
+  "cutscene_after": "content/cutscenes/after-01-dark-forest.json"
+}

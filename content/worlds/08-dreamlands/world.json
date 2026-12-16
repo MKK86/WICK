@@ -1,0 +1,28 @@
+{
+  "id": "08-dreamlands",
+  "order": 8,
+  "name": "The Dreamlands",
+  "planned_levels": 20,
+  "unlock": {
+    "stars_from_previous_world": 30
+  },
+  "new_mechanics": "Reversed gravity, portals, memory echoes",
+  "music": {
+    "track": "assets/music/08-dreamlands.mp3",
+    "volume": 0.6,
+    "crossfade_ms": 2500,
+    "mood_prompt": "reversed piano, dreamy pads, bittersweet"
+  },
+  "ambient": {
+    "track": "assets/sounds/ambient-08-dreamlands.mp3",
+    "volume": 0.3
+  },
+  "palette": [
+    "#1a0f2e",
+    "#ffb3e6",
+    "#a0c4ff",
+    "#fdffb6"
+  ],
+  "background_style": "surreal upside-down dream forest, floating lanterns, swirling pastel mist, mirrored skies",
+  "cutscene_after": "content/cutscenes/after-08-dreamlands.json"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "05-floating-isles",
+  "order": 5,
+  "name": "The Floating Isles",
+  "planned_levels": 20,
+  "unlock": {
+    "stars_from_previous_world": 30
+  },
+  "new_mechanics": "Wind, balloons, slingshot flowers, projectile physics, Boing",
+  "music": {
+    "track": "assets/music/05-floating-isles.mp3",
+    "volume": 0.6,
+    "crossfade_ms": 2500,
+    "mood_prompt": "bright flutes, plucked strings, light and adventurous"
+  },
+  "ambient": {
+    "track": "assets/sounds/ambient-05-floating-isles.mp3",
+    "volume": 0.3
+  },
+  "palette": [
+    "#1b1a4a",
+    "#ffd27f",
+    "#8be9a8",
+    "#ff9bd2"
+  ],
+  "background_style": "floating grassy islands in a twilight sky, hanging vines, glowing seed pods, wind ribbons",
+  "cutscene_after": "content/cutscenes/after-05-floating-isles.json"
+}

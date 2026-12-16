@@ -1,0 +1,28 @@
+{
+  "id": "02-sunken-gardens",
+  "order": 2,
+  "name": "The Sunken Gardens",
+  "planned_levels": 20,
+  "unlock": {
+    "stars_from_previous_world": 30
+  },
+  "new_mechanics": "Water, floating objects, currents, Drift",
+  "music": {
+    "track": "assets/music/02-sunken-gardens.mp3",
+    "volume": 0.6,
+    "crossfade_ms": 2500,
+    "mood_prompt": "watery harp, slow pads, hushed and mysterious"
+  },
+  "ambient": {
+    "track": "assets/sounds/ambient-02-sunken-gardens.mp3",
+    "volume": 0.3
+  },
+  "palette": [
+    "#06243a",
+    "#3fd0c9",
+    "#9be7ff",
+    "#f7d774"
+  ],
+  "background_style": "flooded ancient garden ruins underwater-blue, glowing lily pads, carved stone pillars, drifting bubbles",
+  "cutscene_after": "content/cutscenes/after-02-sunken-gardens.json"
+}

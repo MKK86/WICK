@@ -1,0 +1,28 @@
+{
+  "id": "09-ancient-giants",
+  "order": 9,
+  "name": "The Ancient Giants",
+  "planned_levels": 20,
+  "unlock": {
+    "stars_from_previous_world": 30
+  },
+  "new_mechanics": "Growing roots, giant creatures, possession of many bodies",
+  "music": {
+    "track": "assets/music/09-ancient-giants.mp3",
+    "volume": 0.6,
+    "crossfade_ms": 2500,
+    "mood_prompt": "deep horns, choir, ancient and emotional"
+  },
+  "ambient": {
+    "track": "assets/sounds/ambient-09-ancient-giants.mp3",
+    "volume": 0.3
+  },
+  "palette": [
+    "#0f1a10",
+    "#7bc96f",
+    "#ffcf6e",
+    "#c9a7ff"
+  ],
+  "background_style": "colossal sleeping root giants covered in moss and glowing runes, ancient ruins, dawn mist",
+  "cutscene_after": "content/cutscenes/after-09-ancient-giants.json"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "10-moth-citadel",
+  "order": 10,
+  "name": "The Moth Citadel",
+  "planned_levels": 20,
+  "unlock": {
+    "stars_from_previous_world": 30
+  },
+  "new_mechanics": "Everything combined",
+  "music": {
+    "track": "assets/music/10-moth-citadel.mp3",
+    "volume": 0.6,
+    "crossfade_ms": 2500,
+    "mood_prompt": "full orchestra, waltz motifs, epic and bittersweet"
+  },
+  "ambient": {
+    "track": "assets/sounds/ambient-10-moth-citadel.mp3",
+    "volume": 0.3
+  },
+  "palette": [
+    "#140812",
+    "#d4a5ff",
+    "#ffcf5a",
+    "#ff6b8a"
+  ],
+  "background_style": "towering gothic citadel of velvet and brass, thousands of bottled lights, moth statues, a great dark lantern",
+  "cutscene_after": "content/cutscenes/after-10-moth-citadel.json"
+}
