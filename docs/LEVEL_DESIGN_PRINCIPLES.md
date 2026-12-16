@@ -1,6 +1,6 @@
 # WICK — Level Design Principles
 
-Claude reads this before writing any batch of levels, together with `TOYBOX.md` and `LEVEL_CATALOGUE.md`.
+Claude reads this before writing any batch of levels, together with `TOYBOX.md`, `LEVEL_CATALOGUE.md` and `IDEA_BANK.md`. **Every batch must bring in at least one idea or twist the catalogue hasn't used yet**, taken from the idea bank or the toybox, and the catalogue records which.
 
 **Genre in one line:** The Incredible Machine meets Lemmings. The walkers move entirely on their own once PLAY is pressed, so every solution has to run itself: triggered by the machine or by the walkers themselves.
 
