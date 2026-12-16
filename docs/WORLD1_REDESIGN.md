@@ -2,7 +2,7 @@
 
 Marek's playtest of v1: **too easy, too many spare parts, nothing like The Incredible Machine.** v2 rebuilds World 1 as real chain-reaction puzzles using the parts and critters in `TOYBOX.md`. The v1 level files stay playable until the engine supports the new parts, then they're replaced.
 
-**Design rules for every level:** the goal happens at the end of a chain; levels come half-built; the tray holds what's needed plus 1–2 tempting decoys; at least two working solutions after the tutorials; every level has one new idea or twist.
+**Design rules for every level** (full version in `LEVEL_DESIGN_PRINCIPLES.md`, including the required near-miss trap): the goal happens at the end of a chain; levels come half-built; the tray holds what's needed plus 1–2 tempting decoys; at least two working solutions after the tutorials; every level has one new idea or twist.
 
 **Trio twists (the creatures are part of the machine).** Besides parts setting off parts, most levels from 4 on also use at least one of these, because the walkers are what make WICK different from The Incredible Machine:
 1. **Split the trio:** one walker takes a different route (bounced, blown, catapulted) to trigger something that opens the way for the other two.
