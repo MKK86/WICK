@@ -28,3 +28,5 @@ Run `npm run audio` for offline placeholder generation. Dev and build do this au
 ## Limits
 
 Local play and exports only. No rankings or server submission. Planck runs at a fixed timestep, with scripted character contacts on top. Test on the intended hardware before claiming cross-device bit identity. Later-world actors and services are outside this phase.
+
+Generated Oggs are ignored. To track a hand-produced replacement use `git add -f assets/music/01-dark-forest/01.ogg` with its exact path.

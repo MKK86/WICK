@@ -4,3 +4,4 @@ reports/
 .env*
 *.log
 __pycache__/
+assets/**/*.ogg
