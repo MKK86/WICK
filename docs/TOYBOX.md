@@ -44,6 +44,9 @@ Each entry says which world it first appears in. The first four sections are wha
 | **Fuse vine** | A dry vine. Once lit, a flame travels along it at a set speed and burns any rope at its end. A timer! | length |
 | **Button** | Something touches it, and its linked thing toggles (gate, trapdoor, conveyor, bellows). | none |
 | **Pressure plate** | Active while weight ≥ 3 is on it (already built). | none |
+| **Slingshot flower** | Angry Birds-style launcher. In BUILD mode, drag back to aim (angle and power, with a dotted preview of the first arc); it fires its loaded seed or stone when PLAY starts, or flings whatever walks into its cup. | angle, power |
+| **Brittle branch** | Breaks when hit hard (a launched stone, a falling weight) or when weight ≥ 3 stands on it; whatever it held falls. Can block a path or hold up a dam, jar or stone. | none |
+| **Shadow moss** | A ledge that only exists while lit (by Wick's lantern, a glow-mushroom, Pip, Hoot's window). Walkers and objects fall through it in the dark. | width |
 | **Music box** | Plays when an object hits its crank. Every critter within 4 cells stops and listens (freezes) while it plays (5 s). | none |
 
 ## 3. Level fixtures (part of the level, never in the tray)
@@ -71,8 +74,10 @@ Later worlds add their own critters (Moth Baron guards, Drift, Frost, Boing, Ski
 - **Wind:** fans, bellows, puffball bursts and Hoot's gust push seeds, puffballs, balloons, crates and light creatures, and spin windmills.
 - **Fire:** ember lanterns light fuse vines; flames burn ropes and pop balloons; dewdrops put flames out.
 - **Ropes:** cut by Snip, burned by flames, released by trapdoors. Cutting a rope drops or releases whatever it held.
-- **Light:** lights moths, wakes Hoot, lights dark zones, attracts guards (later: beams, mirrors and lenses in the Crystal Caves).
+- **Light:** makes shadow moss solid, lights moths, wakes Hoot, lights dark zones, attracts guards (later: beams, mirrors and lenses in the Crystal Caves).
 - **Power:** windmills and squirrel wheels power conveyors, gears and other wheels through drive bands.
+
+- **Impact:** launched or falling objects break brittle branches, pop balloons and puffballs, and knock jars and lanterns loose.
 
 ## 6. Puzzle design rules (for Claude)
 

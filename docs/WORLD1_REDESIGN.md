@@ -59,9 +59,10 @@ Marek's playtest of v1: **too easy, too many spare parts, nothing like The Incre
 - (a) The first creature steps on the seesaw and flings a seed at the lantern; it falls on the fuse, the flame crawls along, burns the rope, the bridge drops just as the creatures arrive. Too early or too late both fail: tune the seesaw's position.
 - (b) The leaf glider slows the falling lantern so it lands further along the vine (shorter fuse).
 
-**12 · Puff!** *New: puffballs, windmills.* The burrow is behind a gate run by a windmill-powered winch. A puffball sits on a low shelf; a stone sits higher up. Tray: plank ×2, fan.
-- (a) Plank ramp drops the stone onto the puffball; the burst spins the windmill; the winch opens the gate.
-- (b) Fan spins the windmill directly (but it's also needed elsewhere... in the decoy variant the fan blows the creatures back, so placement matters).
+**12 · Knock It Loose.** *New: slingshot flower, brittle branch, puffball. Flavour: launch.* A brittle branch holds a dam of logs that blocks the path; a puffball sits on a shelf beside a windmill-powered winch that opens the burrow gate. A slingshot flower is fixed near the spawn with one stone and one seed to load. Tray: plank, fan, bouncy mushroom cap (bounces a shot once).
+- (a) Aim the stone at the brittle branch: the dam collapses into a ramp. Then bounce the seed off the mushroom cap into the puffball: the burst spins the windmill and the gate opens.
+- (b) One clever shot: the stone ricochets off the cap, breaks the branch and carries on into the puffball (one shot, two targets: the bonus challenge).
+- Near-miss trap: shooting straight at the puffball misses the branch, and the dam still blocks the trio.
 
 **13 · Wake Hoot.** *New: Hoot the owl, lifting things with ropes.* A dark zone blocks the path; there's no ground to put a mushroom on. A balloon bridge is tied up beside it. Hoot sleeps on a high branch. Tray: glow-mushroom, rope, pulley, lantern weight, fan (decoy).
 - (a) Mushroom on a rope over the pulley; lantern weight on the other end hauls the mushroom up to Hoot; Hoot wakes, flaps, and the gust swings the balloon bridge across the dark (the balloons glow and light it).

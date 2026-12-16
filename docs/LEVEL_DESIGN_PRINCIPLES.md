@@ -23,15 +23,33 @@ Every level from the end of the tutorial on uses at least one **machine pattern*
 6. **Walk backward to go forward:** something important is behind the spawn; a walker has to be bounced or blown back to trigger it, then turn around again.
 7. **Split the trio:** one walker takes another route to open the way for the other two, then they reunite.
 
+## Puzzle flavours and pacing
+
+Every level has one main flavour. **Never put two levels of the same main flavour back to back.** Rotate through:
+
+| Flavour | What the player is mainly doing |
+|---|---|
+| **Contraption** | Building a chain of parts that set each other off |
+| **Timing and spacing** | Staggering the trio, beating (or waiting for) the walkers' clock |
+| **Launch** (Angry Birds) | Aiming a slingshot flower or spring shot to break, knock loose or ricochet |
+| **Balance** | Counterweights, buckets, seesaws, weight thresholds that hold one walker but not two |
+| **Light** | Lighting the way, shadow moss, waking Hoot, guiding Pip (later worlds: mirrors and beams) |
+| **Guardian and critters** | Using Snip, Nutkin, Hoot, Shelly, Croak or the Root-Beast as the key piece |
+| **Detour** | High road / low road, walk backward to go forward |
+
+A world of 20 levels uses every flavour at least twice, and each world finale combines three or more.
+
 ## The near-miss trap (required)
 
 Every level must have an **obvious first try that almost works**. The player tries it, watches it fail in an interesting way, and learns something. "Almost" matters: two of three walkers make it, the bridge drops a second too late, Snip cuts the wrong rope. The trap is listed in every level's design and tested as a `must_fail` entry.
+
+**Readable failure:** when something misses by an inch, the creatures react (a gasp, a wobble, a facepalm) and the player can fix it by adjusting a single part. Failing should feel funny and fixable, never punishing.
 
 ## Level template
 
 Each level is designed in this order, and the catalogue records all of it:
 
-1. **Title and core twist** (which patterns it uses).
+1. **Title, main flavour and core twist** (which patterns it uses).
 2. **Layout:** spawn, burrow, fixed props and hazards.
 3. **Tray:** the exact parts, usually 3–5: what's needed plus 1–2 tempting decoys.
 4. **Why the obvious first try fails:** the near-miss trap.
