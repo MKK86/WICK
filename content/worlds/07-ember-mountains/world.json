@@ -8,13 +8,15 @@
   },
   "new_mechanics": "Heat, steam pressure, expanding objects, Munch",
   "music": {
-    "track": "assets/music/07-ember-mountains.mp3",
+    "track": "assets/music/07-ember-mountains/world.ogg",
     "volume": 0.6,
     "crossfade_ms": 2500,
-    "mood_prompt": "driving drums, deep cello, urgent and heroic"
+    "mood_prompt": "driving drums, deep cello, urgent and heroic",
+    "per_level_tracks": "assets/music/07-ember-mountains/<NN>.ogg",
+    "level_crossfade_ms": 1500
   },
   "ambient": {
-    "track": "assets/sounds/ambient-07-ember-mountains.mp3",
+    "track": "assets/sounds/ambient/07-ember-mountains.ogg",
     "volume": 0.3
   },
   "palette": [

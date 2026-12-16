@@ -8,13 +8,15 @@
   },
   "new_mechanics": "Reversed gravity, portals, memory echoes",
   "music": {
-    "track": "assets/music/08-dreamlands.mp3",
+    "track": "assets/music/08-dreamlands/world.ogg",
     "volume": 0.6,
     "crossfade_ms": 2500,
-    "mood_prompt": "reversed piano, dreamy pads, bittersweet"
+    "mood_prompt": "reversed piano, dreamy pads, bittersweet",
+    "per_level_tracks": "assets/music/08-dreamlands/<NN>.ogg",
+    "level_crossfade_ms": 1500
   },
   "ambient": {
-    "track": "assets/sounds/ambient-08-dreamlands.mp3",
+    "track": "assets/sounds/ambient/08-dreamlands.ogg",
     "volume": 0.3
   },
   "palette": [

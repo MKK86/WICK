@@ -8,13 +8,15 @@
   },
   "new_mechanics": "Growing roots, giant creatures, possession of many bodies",
   "music": {
-    "track": "assets/music/09-ancient-giants.mp3",
+    "track": "assets/music/09-ancient-giants/world.ogg",
     "volume": 0.6,
     "crossfade_ms": 2500,
-    "mood_prompt": "deep horns, choir, ancient and emotional"
+    "mood_prompt": "deep horns, choir, ancient and emotional",
+    "per_level_tracks": "assets/music/09-ancient-giants/<NN>.ogg",
+    "level_crossfade_ms": 1500
   },
   "ambient": {
-    "track": "assets/sounds/ambient-09-ancient-giants.mp3",
+    "track": "assets/sounds/ambient/09-ancient-giants.ogg",
     "volume": 0.3
   },
   "palette": [

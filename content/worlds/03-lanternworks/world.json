@@ -8,13 +8,15 @@
   },
   "new_mechanics": "Gears, conveyors, mechanical arms, junction sorting, Moth guards",
   "music": {
-    "track": "assets/music/03-lanternworks.mp3",
+    "track": "assets/music/03-lanternworks/world.ogg",
     "volume": 0.6,
     "crossfade_ms": 2500,
-    "mood_prompt": "clockwork percussion, low brass, tense but playful"
+    "mood_prompt": "clockwork percussion, low brass, tense but playful",
+    "per_level_tracks": "assets/music/03-lanternworks/<NN>.ogg",
+    "level_crossfade_ms": 1500
   },
   "ambient": {
-    "track": "assets/sounds/ambient-03-lanternworks.mp3",
+    "track": "assets/sounds/ambient/03-lanternworks.ogg",
     "volume": 0.3
   },
   "palette": [

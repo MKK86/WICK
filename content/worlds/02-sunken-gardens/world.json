@@ -8,13 +8,15 @@
   },
   "new_mechanics": "Water, floating objects, currents, Drift",
   "music": {
-    "track": "assets/music/02-sunken-gardens.mp3",
+    "track": "assets/music/02-sunken-gardens/world.ogg",
     "volume": 0.6,
     "crossfade_ms": 2500,
-    "mood_prompt": "watery harp, slow pads, hushed and mysterious"
+    "mood_prompt": "watery harp, slow pads, hushed and mysterious",
+    "per_level_tracks": "assets/music/02-sunken-gardens/<NN>.ogg",
+    "level_crossfade_ms": 1500
   },
   "ambient": {
-    "track": "assets/sounds/ambient-02-sunken-gardens.mp3",
+    "track": "assets/sounds/ambient/02-sunken-gardens.ogg",
     "volume": 0.3
   },
   "palette": [

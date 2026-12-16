@@ -1,26 +1,26 @@
 {
   "intro": {
-    "track": "assets/music/intro.mp3",
+    "track": "assets/music/special/intro.ogg",
     "mood_prompt": "soft music box that fades, then a bold hopeful theme for the title"
   },
   "menu": {
-    "track": "assets/music/menu.mp3",
+    "track": "assets/music/special/menu.ogg",
     "mood_prompt": "calm version of the main theme"
   },
   "sanctuary": {
-    "track": "assets/music/sanctuary.mp3",
+    "track": "assets/music/special/sanctuary.ogg",
     "mood_prompt": "cosy, warm, gentle lullaby"
   },
   "boss": {
-    "track": "assets/music/boss.mp3",
+    "track": "assets/music/special/boss.ogg",
     "mood_prompt": "tense waltz for Moth Baron machines"
   },
   "ending_a": {
-    "track": "assets/music/ending-a.mp3",
+    "track": "assets/music/special/ending_a.ogg",
     "mood_prompt": "bittersweet, quiet, solo piano into full strings"
   },
   "ending_b": {
-    "track": "assets/music/ending-b.mp3",
+    "track": "assets/music/special/ending_b.ogg",
     "mood_prompt": "hopeful, rising, joyful choir"
   }
 }

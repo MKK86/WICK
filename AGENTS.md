@@ -5,6 +5,7 @@ Read these before changing anything:
 1. `docs/ARCHITECTURE.md`: how the project is organised, plus the file formats.
 2. `docs/GAME_RULES.md`: how the game plays. The engine must follow it exactly.
 3. `docs/STORY.md`: story, characters and tone, for UI text, cutscenes and art direction.
+4. `docs/ART_AND_AUDIO.md`: **keep the prototype's look and sounds.** Extract its embedded art, and follow the music and sound-effect specs.
 
 ## Ownership
 

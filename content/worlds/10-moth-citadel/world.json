@@ -8,13 +8,15 @@
   },
   "new_mechanics": "Everything combined",
   "music": {
-    "track": "assets/music/10-moth-citadel.mp3",
+    "track": "assets/music/10-moth-citadel/world.ogg",
     "volume": 0.6,
     "crossfade_ms": 2500,
-    "mood_prompt": "full orchestra, waltz motifs, epic and bittersweet"
+    "mood_prompt": "full orchestra, waltz motifs, epic and bittersweet",
+    "per_level_tracks": "assets/music/10-moth-citadel/<NN>.ogg",
+    "level_crossfade_ms": 1500
   },
   "ambient": {
-    "track": "assets/sounds/ambient-10-moth-citadel.mp3",
+    "track": "assets/sounds/ambient/10-moth-citadel.ogg",
     "volume": 0.3
   },
   "palette": [

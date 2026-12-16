@@ -8,13 +8,15 @@
   },
   "new_mechanics": "Ice, sliding, melting with light, Frost",
   "music": {
-    "track": "assets/music/04-frozen-hollow.mp3",
+    "track": "assets/music/04-frozen-hollow/world.ogg",
     "volume": 0.6,
     "crossfade_ms": 2500,
-    "mood_prompt": "glass chimes, airy choir, cold and still"
+    "mood_prompt": "glass chimes, airy choir, cold and still",
+    "per_level_tracks": "assets/music/04-frozen-hollow/<NN>.ogg",
+    "level_crossfade_ms": 1500
   },
   "ambient": {
-    "track": "assets/sounds/ambient-04-frozen-hollow.mp3",
+    "track": "assets/sounds/ambient/04-frozen-hollow.ogg",
     "volume": 0.3
   },
   "palette": [

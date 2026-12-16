@@ -8,13 +8,15 @@
   },
   "new_mechanics": "Wind, balloons, slingshot flowers, projectile physics, Boing",
   "music": {
-    "track": "assets/music/05-floating-isles.mp3",
+    "track": "assets/music/05-floating-isles/world.ogg",
     "volume": 0.6,
     "crossfade_ms": 2500,
-    "mood_prompt": "bright flutes, plucked strings, light and adventurous"
+    "mood_prompt": "bright flutes, plucked strings, light and adventurous",
+    "per_level_tracks": "assets/music/05-floating-isles/<NN>.ogg",
+    "level_crossfade_ms": 1500
   },
   "ambient": {
-    "track": "assets/sounds/ambient-05-floating-isles.mp3",
+    "track": "assets/sounds/ambient/05-floating-isles.ogg",
     "volume": 0.3
   },
   "palette": [

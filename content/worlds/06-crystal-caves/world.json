@@ -8,13 +8,15 @@
   },
   "new_mechanics": "Mirrors, light beams, prisms, refraction, Skitter",
   "music": {
-    "track": "assets/music/06-crystal-caves.mp3",
+    "track": "assets/music/06-crystal-caves/world.ogg",
     "volume": 0.6,
     "crossfade_ms": 2500,
-    "mood_prompt": "shimmering synth arpeggios, celesta, wondrous"
+    "mood_prompt": "shimmering synth arpeggios, celesta, wondrous",
+    "per_level_tracks": "assets/music/06-crystal-caves/<NN>.ogg",
+    "level_crossfade_ms": 1500
   },
   "ambient": {
-    "track": "assets/sounds/ambient-06-crystal-caves.mp3",
+    "track": "assets/sounds/ambient/06-crystal-caves.ogg",
     "volume": 0.3
   },
   "palette": [

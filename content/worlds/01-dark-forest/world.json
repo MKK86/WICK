@@ -8,13 +8,15 @@
   },
   "new_mechanics": "Planks, springs, fans, weights, glow-mushrooms, moths, Root-Beast possession",
   "music": {
-    "track": "assets/music/01-dark-forest.mp3",
+    "track": "assets/music/01-dark-forest/world.ogg",
     "volume": 0.6,
     "crossfade_ms": 2500,
-    "mood_prompt": "soft music box, gentle strings, lonely and magical"
+    "mood_prompt": "soft music box, gentle strings, lonely and magical",
+    "per_level_tracks": "assets/music/01-dark-forest/<NN>.ogg",
+    "level_crossfade_ms": 1500
   },
   "ambient": {
-    "track": "assets/sounds/ambient-01-dark-forest.mp3",
+    "track": "assets/sounds/ambient/01-dark-forest.ogg",
     "volume": 0.3
   },
   "palette": [
