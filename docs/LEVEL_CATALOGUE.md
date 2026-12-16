@@ -42,6 +42,6 @@ Legend: **Par** = fewest parts needed. 🦋 = how to rescue the moth (optional s
 ---
 
 ## Known engine issues found by the testers
-- **Creatures fall through the ground at the left screen edge** when they turn around there (in failed runs). This creates fake "wins" (for example a spring placed at the very bottom of the screen in level 8). Reported to Codex.
-- **Fans push creatures through closed gates.** Avoided in level 12 by not giving a fan. Reported to Codex.
-- `content/_fixtures` uses the same level ids (01-01 to 01-03) as the real World 1 levels. Codex should rename or remove the fixtures.
+- ~~Creatures fall through the ground at the left screen edge~~: fixed in Codex batch 2 (the fake level 8 wins are gone).
+- ~~Fans push creatures through closed gates~~: fixed in Codex batch 2. Level 12 could get a fan back as a red herring later.
+- ~~Fixture ids clash with World 1~~: fixtures renamed to fx-01 to fx-03.
