@@ -110,3 +110,14 @@ World 1 v2 is in `content/worlds/01-dark-forest/levels/01–20.json` (branch `cl
 ### Features the parked levels need (later, not urgent)
 - [x] A way to hold back walkers 2 and 3 (for The Ferry): for example a `holds` count on the perch, or a gate that only lets one walker through per opening.
 - [x] Optional per-level `flavour` field in the level schema (contraption, timing, launch, balance, light, critters, detour, escape) so the catalogue tooling can check the no-two-in-a-row rule.
+
+## Batch 6: Level Forge (automatic puzzle generator)
+
+Read `docs/LEVEL_FORGE.md` first. Goal: the computer generates hundreds of TIM-style machine puzzles, scores them in the headless sim, and outputs the best for Claude to polish and Marek to play.
+
+- [ ] **Scorer** (`npm run forge:score <level|dir>`): extend `tools/levelgen/randplay.ts` into a parallel scorer (worker threads, both cores) that reports every metric in LEVEL_FORGE "Score it", including a hill-climbing solution search that clusters distinct solutions. Also simulate possession taps and rope/drive-band connections in random play (pick random anchor pairs).
+- [ ] **Block templates** (`tools/forge/blocks/*.ts`): one file per block in LEVEL_FORGE step 1. Each block: parameters, input event, output event, placement constraints, and a unit test that it works across its parameter range.
+- [ ] **Composer** (`npm run forge:make -- --count 500 --seed N`): chains 3–6 blocks backwards from a walker obstacle to a trigger, lays them out on the screen (no overlaps, readable left-to-right or top-to-bottom flow), simulates, keeps machines that get 3/3 home.
+- [ ] **Stripper:** moves 3–5 parts to the tray (connectors first: rope, drive_band, pulley, seesaw, angled plank), adds 1–2 decoys, writes `solutions` (the original) and `must_fail` (each single part, no parts, near-misses the search found).
+- [ ] **Contact sheet:** `reports/forge/index.html` with a screenshot, scores and a one-line chain description per surviving level, best first.
+- [ ] Output to `content/_forge/<run>/` (never straight into a world). Claude picks levels from there.
