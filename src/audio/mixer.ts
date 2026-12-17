@@ -15,7 +15,16 @@ export class Mixer {
   enabled = false;
   random = seeded(14);
   current = "";
-  tracks = new Map<HTMLAudioElement, { gain: number; ambient: boolean }>();
+  tracks = new Map<
+    HTMLAudioElement,
+    {
+      gain: number;
+      ambient: boolean;
+      path: string;
+      timer?: number;
+      retiring?: boolean;
+    }
+  >();
   resume() {
     if (this.enabled) return;
     this.enabled = true;
@@ -31,10 +40,15 @@ export class Mixer {
   track(path: string, volume: number, duration: number, ambient = false) {
     const url = files["/" + path];
     if (!url) console.warn("Missing audio", path);
+    for (const [, track] of this.tracks)
+      if (track.ambient === ambient && track.path === path && !track.retiring)
+        return;
     let start = performance.now();
     const fade = (a: HTMLAudioElement, from: number, to: number) => {
       const m = this.tracks.get(a)!;
-      const timer = setInterval(() => {
+      clearInterval(m.timer);
+      m.retiring = to === 0;
+      const timer = (m.timer = window.setInterval(() => {
         let u = Math.min(
           1,
           (performance.now() - start) / Math.max(1, duration),
@@ -48,7 +62,7 @@ export class Mixer {
             this.tracks.delete(a);
           }
         }
-      }, 40);
+      }, 40));
     };
     for (let [a, m] of this.tracks)
       if (m.ambient === ambient) fade(a, m.gain, 0);
@@ -56,7 +70,7 @@ export class Mixer {
     const a = new Audio(url);
     a.volume = 0;
     a.loop = true;
-    this.tracks.set(a, { gain: 0, ambient });
+    this.tracks.set(a, { gain: 0, ambient, path });
     fade(a, 0, volume);
     if (this.enabled) a.play().catch(() => console.warn(path));
   }

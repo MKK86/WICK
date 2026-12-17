@@ -79,3 +79,7 @@ Batch 2 covers collision fixes and replay auditing, interpolated animation and s
 ## Full-screen landscape
 
 Keep designing puzzles at 1920 × 1080. The camera now extends the scenery beyond those bounds on other aspect ratios, with matching touch coordinates and a capped render budget. The browser has a Full screen button. Android uses its own immersive window. Tested rotation and full-width rendering at 844 × 316, 768 × 432 and 944 × 420 in touch emulation.
+
+## Forest music
+
+Fixed per-level music paths play continuously. Only paths containing `<NN>` generate placeholder music. The 90-second forest master is a stereo reconstruction of the original five-beat theme at 80 BPM. The manual score in tools/forest_score.py renders to a new file without sampling the video. The loop wraps the last notes and the room response. Decoded sample length is exactly 3,969,000 stereo frames at 44.1 kHz.

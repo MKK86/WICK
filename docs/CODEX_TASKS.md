@@ -62,11 +62,11 @@ Marek's playtest: the v1 levels are too easy and nothing like The Incredible Mac
 
 
 ## Small task: World 1 music (do it first, it's quick)
-- [ ] Claude added the real World 1 track: `assets/music/01-dark-forest/world.ogg` (from the concept gameplay video Marek loves, made into a seamless 28.5 s loop). World 1's `world.json` now points every level to this one file.
-- [ ] Make the mixer keep playing the same track without restarting when the next level uses the same file (no fade-out and fade-in between World 1 levels).
-- [ ] Make `tools/generate_music` skip any world whose `per_level_tracks` has no `<NN>` (a fixed track), and never overwrite or shadow this file. Delete any locally generated World 1 per-level placeholders so they can't override it.
-- [ ] Other worlds keep their generated placeholders until real tracks arrive.
-- [ ] **Replace the World 1 track with a clean, music-only version.** The current `world.ogg` was cut from the concept video and still has the video's sound effects mixed in. You made that concept video, so recreate its background music as clean music with **no sound effects, creature sounds or voices**, and save it over `assets/music/01-dark-forest/world.ogg` (same file name).
+- [x] Claude added the real World 1 track: `assets/music/01-dark-forest/world.ogg` (from the concept gameplay video Marek loves, made into a seamless 28.5 s loop). World 1's `world.json` now points every level to this one file.
+- [x] Make the mixer keep playing the same track without restarting when the next level uses the same file (no fade-out and fade-in between World 1 levels).
+- [x] Make `tools/generate_music` skip any world whose `per_level_tracks` has no `<NN>` (a fixed track), and never overwrite or shadow this file. Delete any locally generated World 1 per-level placeholders so they can't override it.
+- [x] Other worlds keep their generated placeholders until real tracks arrive.
+- [x] **Replace the World 1 track with a clean, music-only version.** The current `world.ogg` was cut from the concept video and still has the video's sound effects mixed in. You made that concept video, so recreate its background music as clean music with **no sound effects, creature sounds or voices**, and save it over `assets/music/01-dark-forest/world.ogg` (same file name).
   - Match the concept video's music as closely as you can: soft, slow and magical (about 70–80 BPM), a music-box or celesta melody on top, warm sustained pads underneath, gentle plucked harp or kalimba, light glass chimes and sparkles, no drums (at most a very soft heartbeat-like pulse), bittersweet but hopeful (a minor key that lifts toward major), dreamy and slightly mysterious like a glowing forest at night.
   - 60–90 seconds, looping seamlessly (the end must flow straight into the start), normalised so it sits under the sound effects.
   - If you can't produce audio at this quality yourself, tell Marek, and he'll generate it in Suno with this description instead.
