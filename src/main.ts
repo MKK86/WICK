@@ -1,3 +1,4 @@
+import { viewport, toWorld, fullScreenControl } from "./game/viewport";
 import { Workshop } from "./editor/workshop";
 let editor: Workshop | undefined;
 import { Mixer } from "./audio/mixer";
@@ -283,7 +284,7 @@ function drawDemo(t: number, delta: number) {
   );
   const g = paint.g;
   g.fillStyle = "#77faf922";
-  g.fillRect(0, 0, 1920, 1080);
+  g.fillRect(-view.padX, -view.padY, view.w, view.h);
   paint.text(
     "Solution ghost  ·  " + (s.tick / 120).toFixed(1) + "s",
     960,
@@ -407,12 +408,13 @@ function knobs(i: number) {
   let p = plan.parts[i],
     k = el("knobs");
   k.replaceChildren();
-  const r =
-    paint.g.canvas === document.querySelector("canvas")
-      ? paint.g.canvas.getBoundingClientRect()
-      : document.querySelector("canvas")!.getBoundingClientRect();
+  const r = document.querySelector("#main canvas")!.getBoundingClientRect();
   k.style.left =
-    clamp(r.left + (r.width * p.x) / 1920, 120, innerWidth - 120) + "px";
+    clamp(
+      r.left + (r.width * (p.x + view.padX)) / view.w,
+      120,
+      innerWidth - 120,
+    ) + "px";
   k.style.top = "50%";
   let spec = level.tray.find((a) => a.part === p.part)!;
   for (let [key, [a, b]] of Object.entries(spec.knobs ?? {})) {
@@ -470,11 +472,12 @@ function knobs(i: number) {
   button(k, "Done", () => k.replaceChildren());
 }
 function world(e: PointerEvent) {
-  let r = document.querySelector("canvas")!.getBoundingClientRect();
-  return {
-    x: Math.round(((e.clientX - r.left) * 1920) / r.width),
-    y: Math.round(((e.clientY - r.top) * 1080) / r.height),
-  };
+  const r = document.querySelector("#main canvas")!.getBoundingClientRect();
+  return toWorld(
+    view,
+    (e.clientX - r.left) / r.width,
+    (e.clientY - r.top) / r.height,
+  );
 }
 const fingers = new Set<number>();
 window.addEventListener("pointerdown", (e) => {
@@ -488,6 +491,8 @@ window.addEventListener("pointerdown", (e) => {
   if (!(e.target instanceof HTMLCanvasElement)) return;
   el("knobs").replaceChildren();
   target = world(e);
+  if (target.x < 0 || target.x > 1920 || target.y < 0 || target.y > 1080)
+    return;
   paint.tap();
   if (editor?.editing) {
     editor.place(target);
@@ -495,7 +500,7 @@ window.addEventListener("pointerdown", (e) => {
   }
   let radius = Math.max(
     63,
-    (28 * 1920) / e.target.getBoundingClientRect().width,
+    (28 * view.w) / e.target.getBoundingClientRect().width,
   );
   if (build) {
     selected = plan.parts.findIndex((p) => distance(p, target) < radius);
@@ -819,24 +824,42 @@ function draw(t: number, delta: number) {
   if (!ended && (scene.status === "fail" || victoryTicks >= cheerTicks))
     finish();
 }
-// Keep a 1920 × 1080 logical world. Limit touch-screen fill cost on both canvases.
-const scale = matchMedia("(pointer: coarse)").matches ? 2 / 3 : 1;
+fullScreenControl();
+const touch = matchMedia("(pointer: coarse)").matches;
+const main = el("main");
+const measure = () => viewport(main.clientWidth, main.clientHeight, touch);
+let view = measure();
 new Phaser.Game({
   type: Phaser.CANVAS,
-  width: 1920 * scale,
-  height: 1080 * scale,
+  width: view.pixelsX,
+  height: view.pixelsY,
   parent: "main",
-  scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+  scale: { mode: Phaser.Scale.NONE },
   scene: {
     create() {
-      let tex = this.textures.createCanvas(
+      const tex = this.textures.createCanvas(
         "world",
-        1920 * scale,
-        1080 * scale,
+        view.pixelsX,
+        view.pixelsY,
       )!;
-      tex.context.scale(scale, scale);
-      this.add.image(0, 0, "world").setOrigin(0);
+      const image = this.add.image(0, 0, "world").setOrigin(0);
       paint = new Paint(tex.context);
+      const resize = () => {
+        view = measure();
+        if (tex.width !== view.pixelsX || tex.height !== view.pixelsY) {
+          this.scale.resize(view.pixelsX, view.pixelsY);
+          tex.setSize(view.pixelsX, view.pixelsY);
+          image.setSizeToFrame();
+        }
+        const sx = tex.width / view.w,
+          sy = tex.height / view.h;
+        tex.context.setTransform(sx, 0, 0, sy, view.padX * sx, view.padY * sy);
+        paint.view = view;
+      };
+      resize();
+      const observer = new ResizeObserver(resize);
+      observer.observe(main);
+      this.events.once("shutdown", () => observer.disconnect());
       if (levels.length && location.pathname.startsWith("/editor")) {
         editor = new Workshop(
           levels[
