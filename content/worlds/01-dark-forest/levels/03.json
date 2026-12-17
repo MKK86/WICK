@@ -1,12 +1,14 @@
 {
   "id": "01-03",
   "world": "01-dark-forest",
-  "title": "Breeze",
-  "intro_text": "Too far to jump. Let the wind carry them.",
+  "title": "Flip",
+  "intro_text": "The first walker can help the others.",
   "tutorial": true,
   "difficulty": 2,
   "teaches": [
-    "fan"
+    "seesaw",
+    "bucket",
+    "drawbridge"
   ],
   "terrain": [
     {
@@ -17,11 +19,11 @@
           780
         ],
         [
-          800,
+          1000,
           780
         ],
         [
-          800,
+          1000,
           1080
         ],
         [
@@ -34,7 +36,7 @@
       "type": "ground",
       "points": [
         [
-          1320,
+          1240,
           780
         ],
         [
@@ -46,7 +48,7 @@
           1080
         ],
         [
-          1320,
+          1240,
           1080
         ]
       ]
@@ -54,15 +56,48 @@
   ],
   "fixed": [
     {
+      "type": "seed",
+      "id": "seed",
+      "x": 640,
+      "y": 700
+    },
+    {
+      "type": "drawbridge",
+      "id": "bridge",
+      "x": 1120,
+      "y": 780
+    },
+    {
+      "type": "pulley",
+      "id": "wheel",
+      "x": 1080,
+      "y": 300
+    },
+    {
+      "type": "bucket",
+      "id": "pail",
+      "x": 1080,
+      "y": 860
+    },
+    {
+      "type": "rope",
+      "id": "line",
+      "x": 1100,
+      "y": 500,
+      "from": "pail",
+      "via": "wheel",
+      "to": "bridge"
+    },
+    {
       "type": "moth_jar",
       "id": "moth_jar",
-      "x": 1060,
-      "y": 300
+      "x": 1450,
+      "y": 330
     },
     {
       "type": "burrow",
       "id": "burrow",
-      "x": 1750,
+      "x": 1790,
       "y": 780
     }
   ],
@@ -84,22 +119,20 @@
     "x": 195,
     "y": 780,
     "direction": "right",
-    "interval_s": 1.1
+    "interval_s": 1.5
   },
   "tray": [
     {
-      "part": "fan",
+      "part": "seesaw",
       "count": 1
     }
   ],
+  "hints": "Put the seesaw where the first walker will step on it.",
   "slots": [
     {
-      "part": "fan",
-      "x": 760,
-      "y": 780,
-      "knobs": {
-        "strength": 1
-      }
+      "part": "seesaw",
+      "x": 500,
+      "y": 780
     }
   ],
   "placement": "slots",
@@ -110,29 +143,23 @@
   },
   "solutions": [
     {
-      "name": "Blow across",
+      "name": "Fling into the bucket",
       "parts": [
         {
-          "part": "fan",
-          "x": 760,
-          "y": 780,
-          "knobs": {
-            "strength": 1
-          }
+          "part": "seesaw",
+          "x": 500,
+          "y": 780
         }
       ],
       "taps": []
     },
     {
-      "name": "Blow across and free Pip",
+      "name": "Fling and free Pip",
       "parts": [
         {
-          "part": "fan",
-          "x": 760,
-          "y": 780,
-          "knobs": {
-            "strength": 1
-          }
+          "part": "seesaw",
+          "x": 500,
+          "y": 780
         }
       ],
       "taps": [
@@ -152,10 +179,10 @@
   ],
   "background": {
     "image": "assets/backgrounds/01-dark-forest/03.png",
-    "scene": "a deep misty chasm with wind ribbons curling through it, broken rope bridge hanging on the far side, glowing spores in the air"
+    "scene": "a deep ravine with a raised wooden drawbridge, a rope running over an old pulley to an empty bucket, fireflies over the drop"
   },
   "story_clues": [
-    "the broken bridge ropes are tied with velvet ribbon"
+    "the drawbridge is carved with moth wings"
   ],
   "music_override": null
 }

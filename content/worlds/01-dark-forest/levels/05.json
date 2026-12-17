@@ -1,14 +1,13 @@
 {
   "id": "01-05",
   "world": "01-dark-forest",
-  "title": "Pip's Bloom",
-  "intro_text": "Pip follows the nearest light. Show it the sleeping flower.",
-  "tutorial": true,
-  "difficulty": 2,
+  "title": "Snip!",
+  "intro_text": "Snip cuts every rope it walks into.",
+  "tutorial": false,
+  "difficulty": 3,
   "teaches": [
-    "glow_mushroom",
-    "moth",
-    "bloom_switch"
+    "snip",
+    "rope"
   ],
   "terrain": [
     {
@@ -31,33 +30,143 @@
           1080
         ]
       ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          480,
+          350
+        ],
+        [
+          840,
+          350
+        ],
+        [
+          840,
+          380
+        ],
+        [
+          480,
+          380
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          960,
+          350
+        ],
+        [
+          1320,
+          350
+        ],
+        [
+          1320,
+          380
+        ],
+        [
+          960,
+          380
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          840,
+          368
+        ],
+        [
+          852,
+          368
+        ],
+        [
+          852,
+          380
+        ],
+        [
+          840,
+          380
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          948,
+          368
+        ],
+        [
+          960,
+          368
+        ],
+        [
+          960,
+          380
+        ],
+        [
+          948,
+          380
+        ]
+      ]
     }
   ],
   "fixed": [
     {
+      "type": "snip",
+      "id": "snip",
+      "x": 600,
+      "y": 350
+    },
+    {
+      "type": "hook",
+      "id": "hook",
+      "x": 1000,
+      "y": 180
+    },
+    {
+      "type": "lantern_weight",
+      "id": "weight",
+      "x": 1000,
+      "y": 520
+    },
+    {
+      "type": "rope",
+      "id": "line",
+      "x": 1000,
+      "y": 350,
+      "from": "hook",
+      "to": "weight"
+    },
+    {
+      "type": "pressure_plate",
+      "id": "plate",
+      "x": 1000,
+      "y": 780,
+      "target": "gate"
+    },
+    {
       "type": "gate",
       "id": "gate",
-      "x": 1150,
+      "x": 1300,
       "y": 780,
       "height": 330
     },
     {
-      "type": "bloom_switch",
-      "id": "bloom",
-      "x": 400,
-      "y": 150,
-      "target": "gate"
-    },
-    {
       "type": "moth_jar",
       "id": "moth_jar",
-      "x": 1300,
-      "y": 250
+      "x": 1550,
+      "y": 330
     },
     {
       "type": "burrow",
       "id": "burrow",
-      "x": 1750,
+      "x": 1790,
       "y": 780
     }
   ],
@@ -79,35 +188,76 @@
     "x": 195,
     "y": 780,
     "direction": "right",
-    "interval_s": 1.1
+    "interval_s": 1.5
   },
   "tray": [
     {
-      "part": "glow_mushroom",
-      "count": 1
-    }
-  ],
-  "slots": [
+      "part": "plank",
+      "count": 2,
+      "knobs": {
+        "length": [
+          1,
+          3
+        ]
+      }
+    },
     {
-      "part": "glow_mushroom",
-      "x": 900,
-      "y": 780
+      "part": "fan",
+      "count": 1,
+      "knobs": {
+        "strength": [
+          0.6,
+          1.0
+        ]
+      }
     }
   ],
-  "placement": "slots",
+  "hints": "Snip needs a way across the broken branch.",
+  "placement": "free",
   "par_parts": 1,
   "target_times": {
-    "solve_s": 60,
-    "machine_s": 20
+    "solve_s": 90,
+    "machine_s": 25
   },
   "solutions": [
     {
-      "name": "Light the way",
+      "name": "Bridge for Snip",
       "parts": [
         {
-          "part": "glow_mushroom",
+          "part": "plank",
           "x": 900,
-          "y": 780
+          "y": 350,
+          "knobs": {
+            "length": 1
+          }
+        }
+      ],
+      "taps": []
+    },
+    {
+      "name": "Blow Snip across",
+      "parts": [
+        {
+          "part": "fan",
+          "x": 760,
+          "y": 350,
+          "knobs": {
+            "strength": 0.8
+          }
+        }
+      ],
+      "taps": []
+    },
+    {
+      "name": "Bridge and Pip",
+      "parts": [
+        {
+          "part": "plank",
+          "x": 900,
+          "y": 350,
+          "knobs": {
+            "length": 1
+          }
         }
       ],
       "taps": [
@@ -125,22 +275,15 @@
       "taps": []
     },
     {
-      "name": "Jar only",
-      "parts": [],
-      "taps": [
-        {
-          "target": "moth_jar",
-          "at": "build"
-        }
-      ]
-    },
-    {
-      "name": "Glow without Pip",
+      "name": "Snip falls",
       "parts": [
         {
-          "part": "glow_mushroom",
-          "x": 900,
-          "y": 780
+          "part": "plank",
+          "x": 600,
+          "y": 780,
+          "knobs": {
+            "length": 2
+          }
         }
       ],
       "taps": []
@@ -148,10 +291,10 @@
   ],
   "background": {
     "image": "assets/backgrounds/01-dark-forest/05.png",
-    "scene": "a hollow under a giant mushroom cap, a closed glowing flower bud high on the left wall, a vine-covered gate to the right"
+    "scene": "a high mossy branch with a broken middle section, a heavy lantern hanging from a rope over a stone plate, a round gate on the path"
   },
   "story_clues": [
-    "the flower bud is the same pink as Pip's wings"
+    "the rope is braided from Baron velvet"
   ],
   "music_override": null
 }

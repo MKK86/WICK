@@ -6,7 +6,8 @@
   "tutorial": true,
   "difficulty": 1,
   "teaches": [
-    "plank"
+    "plank",
+    "moth_jar"
   ],
   "terrain": [
     {
@@ -62,7 +63,7 @@
     {
       "type": "burrow",
       "id": "burrow",
-      "x": 1730,
+      "x": 1790,
       "y": 780
     }
   ],
@@ -84,7 +85,7 @@
     "x": 195,
     "y": 780,
     "direction": "right",
-    "interval_s": 1.1
+    "interval_s": 1.5
   },
   "tray": [
     {
@@ -92,6 +93,7 @@
       "count": 1
     }
   ],
+  "hints": "Drag the plank into the glowing slot over the gap.",
   "slots": [
     {
       "part": "plank",

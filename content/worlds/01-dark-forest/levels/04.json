@@ -1,14 +1,14 @@
 {
   "id": "01-04",
   "world": "01-dark-forest",
-  "title": "Lantern Gate",
-  "intro_text": "Old gates still listen to a heavy lantern.",
-  "tutorial": true,
-  "difficulty": 2,
+  "title": "The Drawbridge",
+  "intro_text": "The bridge needs a little weight on the other end.",
+  "tutorial": false,
+  "difficulty": 3,
   "teaches": [
-    "lantern_weight",
-    "hook",
-    "gate"
+    "seesaw",
+    "bucket",
+    "free_placement"
   ],
   "terrain": [
     {
@@ -19,6 +19,27 @@
           780
         ],
         [
+          1000,
+          780
+        ],
+        [
+          1000,
+          1080
+        ],
+        [
+          0,
+          1080
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          1400,
+          780
+        ],
+        [
           1920,
           780
         ],
@@ -27,7 +48,7 @@
           1080
         ],
         [
-          0,
+          1400,
           1080
         ]
       ]
@@ -35,29 +56,49 @@
   ],
   "fixed": [
     {
-      "type": "gate",
-      "id": "gate",
-      "x": 1200,
-      "y": 780,
-      "height": 330
+      "type": "seed",
+      "id": "seed",
+      "x": 700,
+      "y": 759
     },
     {
-      "type": "hook",
-      "id": "hook",
-      "x": 1000,
-      "y": 420,
-      "target": "gate"
+      "type": "drawbridge",
+      "id": "bridge",
+      "x": 1200,
+      "y": 780,
+      "width": 400
+    },
+    {
+      "type": "pulley",
+      "id": "wheel",
+      "x": 1140,
+      "y": 300
+    },
+    {
+      "type": "bucket",
+      "id": "pail",
+      "x": 1140,
+      "y": 860
+    },
+    {
+      "type": "rope",
+      "id": "line",
+      "x": 1160,
+      "y": 500,
+      "from": "pail",
+      "via": "wheel",
+      "to": "bridge"
     },
     {
       "type": "moth_jar",
       "id": "moth_jar",
-      "x": 600,
-      "y": 350
+      "x": 1600,
+      "y": 320
     },
     {
       "type": "burrow",
       "id": "burrow",
-      "x": 1750,
+      "x": 1790,
       "y": 780
     }
   ],
@@ -79,46 +120,83 @@
     "x": 195,
     "y": 780,
     "direction": "right",
-    "interval_s": 1.1
+    "interval_s": 1.5
   },
   "tray": [
     {
-      "part": "lantern_weight",
+      "part": "seesaw",
+      "count": 1
+    },
+    {
+      "part": "plank",
+      "count": 1,
+      "knobs": {
+        "length": [
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "part": "spring",
+      "count": 1,
+      "knobs": {
+        "tension": [
+          0.8,
+          1.3
+        ],
+        "angle": [
+          0,
+          40
+        ]
+      }
+    },
+    {
+      "part": "glow_mushroom",
       "count": 1
     }
   ],
-  "slots": [
-    {
-      "part": "lantern_weight",
-      "x": 1000,
-      "y": 420
-    }
-  ],
-  "placement": "slots",
+  "hints": "The seed is the weight. Something has to throw it.",
+  "placement": "free",
   "par_parts": 1,
   "target_times": {
-    "solve_s": 45,
-    "machine_s": 20
+    "solve_s": 90,
+    "machine_s": 25
   },
   "solutions": [
     {
-      "name": "Hang the lantern",
+      "name": "Seed into the bucket",
       "parts": [
         {
-          "part": "lantern_weight",
-          "x": 1000,
-          "y": 420
+          "part": "seesaw",
+          "x": 560,
+          "y": 780
         }
       ],
       "taps": []
     },
     {
-      "name": "Hang the lantern and free Pip",
+      "name": "Jump the ravine",
       "parts": [
         {
-          "part": "lantern_weight",
-          "x": 1000,
-          "y": 420
+          "part": "spring",
+          "x": 900,
+          "y": 780,
+          "knobs": {
+            "tension": 1.2,
+            "angle": 35
+          }
+        }
+      ],
+      "taps": []
+    },
+    {
+      "name": "Seed in and Pip",
+      "parts": [
+        {
+          "part": "seesaw",
+          "x": 560,
+          "y": 780
         }
       ],
       "taps": [
@@ -136,22 +214,37 @@
       "taps": []
     },
     {
-      "name": "Jar only",
-      "parts": [],
-      "taps": [
+      "name": "Plank too short",
+      "parts": [
         {
-          "target": "moth_jar",
-          "at": "build"
+          "part": "plank",
+          "x": 1200,
+          "y": 780,
+          "knobs": {
+            "length": 3
+          }
         }
-      ]
+      ],
+      "taps": []
+    },
+    {
+      "name": "Seesaw too far",
+      "parts": [
+        {
+          "part": "seesaw",
+          "x": 300,
+          "y": 780
+        }
+      ],
+      "taps": []
     }
   ],
   "background": {
     "image": "assets/backgrounds/01-dark-forest/04.png",
-    "scene": "an old wooden gate woven into giant roots, a rusty hook dangling from a branch above it, warm burrow light beyond"
+    "scene": "a wide ravine with a raised drawbridge, an empty bucket hanging over the drop from an old pulley, a single seed lying on the path"
   },
   "story_clues": [
-    "a moth-shaped crest carved into the gate"
+    "the pulley wheel is stamped with the Lanternworks crest"
   ],
   "music_override": null
 }

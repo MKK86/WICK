@@ -1,13 +1,13 @@
 {
   "id": "01-07",
   "world": "01-dark-forest",
-  "title": "The Ledge",
-  "intro_text": "Home is up high tonight.",
+  "title": "Knock It Loose",
+  "intro_text": "Aim the flower. The rock is in the way.",
   "tutorial": false,
-  "difficulty": 3,
+  "difficulty": 4,
   "teaches": [
-    "spring_angle",
-    "fan_tilt"
+    "slingshot_flower",
+    "brittle_branch"
   ],
   "terrain": [
     {
@@ -18,11 +18,11 @@
           780
         ],
         [
-          1000,
+          1920,
           780
         ],
         [
-          1000,
+          1920,
           1080
         ],
         [
@@ -35,36 +35,57 @@
       "type": "ground",
       "points": [
         [
-          1150,
-          540
+          600,
+          430
         ],
         [
-          1920,
-          540
+          820,
+          430
         ],
         [
-          1920,
-          1080
+          820,
+          560
         ],
         [
-          1150,
-          1080
+          600,
+          560
         ]
       ]
     }
   ],
   "fixed": [
     {
+      "type": "slingshot_flower",
+      "id": "flower",
+      "x": 300,
+      "y": 700,
+      "load": "seed"
+    },
+    {
+      "type": "brittle_branch",
+      "id": "branch",
+      "x": 1100,
+      "y": 400,
+      "target": "gate"
+    },
+    {
+      "type": "gate",
+      "id": "gate",
+      "x": 1350,
+      "y": 780,
+      "height": 330
+    },
+    {
       "type": "moth_jar",
       "id": "moth_jar",
-      "x": 700,
+      "x": 1600,
       "y": 300
     },
     {
       "type": "burrow",
       "id": "burrow",
-      "x": 1750,
-      "y": 540
+      "x": 1790,
+      "y": 780
     }
   ],
   "creatures": [
@@ -85,94 +106,114 @@
     "x": 195,
     "y": 780,
     "direction": "right",
-    "interval_s": 1.1
+    "interval_s": 1.5
   },
   "tray": [
+    {
+      "part": "bouncy_cap",
+      "count": 1,
+      "knobs": {
+        "rotation": [
+          -90,
+          90
+        ]
+      }
+    },
+    {
+      "part": "plank",
+      "count": 1,
+      "knobs": {
+        "length": [
+          1,
+          3
+        ],
+        "rotation": [
+          -90,
+          90
+        ]
+      }
+    },
     {
       "part": "spring",
       "count": 1,
       "knobs": {
         "tension": [
           0.8,
-          1.3
+          1.2
         ],
         "angle": [
           0,
-          40
-        ]
-      }
-    },
-    {
-      "part": "fan",
-      "count": 1,
-      "knobs": {
-        "strength": [
-          0.6,
-          1.2
-        ],
-        "tilt": [
-          -30,
-          0
+          30
         ]
       }
     }
   ],
+  "hints": "A high lob clears the rock.",
+  "nudges": 0,
   "placement": "free",
-  "par_parts": 1,
+  "par_parts": 0,
   "target_times": {
-    "solve_s": 60,
-    "machine_s": 20
+    "solve_s": 90,
+    "machine_s": 25
   },
   "solutions": [
     {
-      "name": "Angled spring",
-      "parts": [
-        {
-          "part": "spring",
-          "x": 880,
-          "y": 780,
-          "knobs": {
-            "tension": 1,
-            "angle": 20
-          }
-        }
-      ],
-      "taps": []
-    },
-    {
-      "name": "Rising wind",
-      "parts": [
-        {
-          "part": "fan",
-          "x": 700,
-          "y": 780,
-          "knobs": {
-            "strength": 1,
-            "tilt": -30
-          }
-        }
-      ],
-      "taps": []
-    },
-    {
-      "name": "Spring and Pip",
-      "parts": [
-        {
-          "part": "spring",
-          "x": 880,
-          "y": 780,
-          "knobs": {
-            "tension": 1,
-            "angle": 20
-          }
-        }
-      ],
+      "name": "High lob",
+      "parts": [],
       "taps": [
+        {
+          "at": "build",
+          "action": "aim",
+          "target": "flower",
+          "angle": 60,
+          "power": 1.35
+        }
+      ]
+    },
+    {
+      "name": "Steep lob",
+      "parts": [],
+      "taps": [
+        {
+          "at": "build",
+          "action": "aim",
+          "target": "flower",
+          "angle": 65,
+          "power": 1.4
+        }
+      ]
+    },
+    {
+      "name": "Lob and free Pip",
+      "parts": [],
+      "taps": [
+        {
+          "at": "build",
+          "action": "aim",
+          "target": "flower",
+          "angle": 60,
+          "power": 1.35
+        },
         {
           "target": "moth_jar",
           "at": "build"
         }
       ]
+    },
+    {
+      "name": "Hop the gate",
+      "parts": [
+        {
+          "part": "spring",
+          "x": 1180,
+          "y": 780,
+          "knobs": {
+            "tension": 1.0,
+            "angle": 5
+          }
+        }
+      ],
+      "taps": []
     }
   ],
   "must_fail": [
@@ -182,15 +223,41 @@
       "taps": []
     },
     {
-      "name": "Flat wind hits the wall",
+      "name": "Straight shot",
+      "parts": [],
+      "taps": [
+        {
+          "at": "build",
+          "action": "aim",
+          "target": "flower",
+          "angle": 20,
+          "power": 1.2
+        }
+      ]
+    },
+    {
+      "name": "Too soft",
+      "parts": [],
+      "taps": [
+        {
+          "at": "build",
+          "action": "aim",
+          "target": "flower",
+          "angle": 60,
+          "power": 1.0
+        }
+      ]
+    },
+    {
+      "name": "Spring too hard",
       "parts": [
         {
-          "part": "fan",
-          "x": 700,
+          "part": "spring",
+          "x": 1250,
           "y": 780,
           "knobs": {
-            "strength": 1,
-            "tilt": 0
+            "tension": 1.2,
+            "angle": 0
           }
         }
       ],
@@ -199,10 +266,10 @@
   ],
   "background": {
     "image": "assets/backgrounds/01-dark-forest/07.png",
-    "scene": "a tall mossy ledge with a burrow door at the top, roots hanging down the cliff face, a pit of shadows at its base"
+    "scene": "a forest glade with a cracked branch holding a gate shut, a big mossy boulder floating between roots, a slingshot flower near the path"
   },
   "story_clues": [
-    "scratch marks on the cliff, like something tried to climb it"
+    "the cracked branch has old claw marks"
   ],
   "music_override": null
 }

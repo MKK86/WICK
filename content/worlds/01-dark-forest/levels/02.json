@@ -1,12 +1,14 @@
 {
   "id": "01-02",
   "world": "01-dark-forest",
-  "title": "Spring Step",
-  "intro_text": "Some gaps are too wide to walk. Try a little bounce.",
+  "title": "Roll Along",
+  "intro_text": "Tap the seed to give it a push.",
   "tutorial": true,
   "difficulty": 1,
   "teaches": [
-    "spring"
+    "seed",
+    "nudge",
+    "button"
   ],
   "terrain": [
     {
@@ -17,11 +19,11 @@
           780
         ],
         [
-          850,
+          1920,
           780
         ],
         [
-          850,
+          1920,
           1080
         ],
         [
@@ -34,35 +36,122 @@
       "type": "ground",
       "points": [
         [
-          1150,
-          780
+          400,
+          330
         ],
         [
-          1920,
-          780
+          490,
+          330
         ],
         [
-          1920,
-          1080
+          700,
+          420
         ],
         [
-          1150,
-          1080
+          700,
+          460
+        ],
+        [
+          400,
+          460
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          940,
+          420
+        ],
+        [
+          1240,
+          420
+        ],
+        [
+          1240,
+          460
+        ],
+        [
+          940,
+          460
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          700,
+          438
+        ],
+        [
+          716,
+          438
+        ],
+        [
+          716,
+          460
+        ],
+        [
+          700,
+          460
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          924,
+          438
+        ],
+        [
+          940,
+          438
+        ],
+        [
+          940,
+          460
+        ],
+        [
+          924,
+          460
         ]
       ]
     }
   ],
   "fixed": [
     {
+      "type": "seed",
+      "id": "seed",
+      "x": 440,
+      "y": 309
+    },
+    {
+      "type": "button",
+      "id": "button",
+      "x": 1090,
+      "y": 420,
+      "target": "gate"
+    },
+    {
+      "type": "gate",
+      "id": "gate",
+      "x": 1450,
+      "y": 780,
+      "height": 330
+    },
+    {
       "type": "moth_jar",
       "id": "moth_jar",
-      "x": 1400,
-      "y": 330
+      "x": 1650,
+      "y": 300
     },
     {
       "type": "burrow",
       "id": "burrow",
-      "x": 1750,
+      "x": 1790,
       "y": 780
     }
   ],
@@ -84,22 +173,22 @@
     "x": 195,
     "y": 780,
     "direction": "right",
-    "interval_s": 1.1
+    "interval_s": 1.5
   },
   "tray": [
     {
-      "part": "spring",
+      "part": "plank",
       "count": 1
     }
   ],
+  "hints": "Place the plank between the shelves, then tap the seed.",
   "slots": [
     {
-      "part": "spring",
-      "x": 780,
-      "y": 780,
+      "part": "plank",
+      "x": 820,
+      "y": 420,
       "knobs": {
-        "tension": 1,
-        "angle": 20
+        "length": 2
       }
     }
   ],
@@ -111,34 +200,45 @@
   },
   "solutions": [
     {
-      "name": "Bounce",
+      "name": "Roll to the button",
       "parts": [
         {
-          "part": "spring",
-          "x": 780,
-          "y": 780,
+          "part": "plank",
+          "x": 820,
+          "y": 420,
           "knobs": {
-            "tension": 1,
-            "angle": 20
-          }
-        }
-      ],
-      "taps": []
-    },
-    {
-      "name": "Bounce and free Pip",
-      "parts": [
-        {
-          "part": "spring",
-          "x": 780,
-          "y": 780,
-          "knobs": {
-            "tension": 1,
-            "angle": 20
+            "length": 2
           }
         }
       ],
       "taps": [
+        {
+          "at": "build",
+          "action": "nudge",
+          "target": "seed",
+          "direction": 1
+        }
+      ]
+    },
+    {
+      "name": "Roll and free Pip",
+      "parts": [
+        {
+          "part": "plank",
+          "x": 820,
+          "y": 420,
+          "knobs": {
+            "length": 2
+          }
+        }
+      ],
+      "taps": [
+        {
+          "at": "build",
+          "action": "nudge",
+          "target": "seed",
+          "direction": 1
+        },
         {
           "target": "moth_jar",
           "at": "build"
@@ -151,14 +251,40 @@
       "name": "No parts",
       "parts": [],
       "taps": []
+    },
+    {
+      "name": "Plank but no push",
+      "parts": [
+        {
+          "part": "plank",
+          "x": 820,
+          "y": 420,
+          "knobs": {
+            "length": 2
+          }
+        }
+      ],
+      "taps": []
+    },
+    {
+      "name": "Push but no plank",
+      "parts": [],
+      "taps": [
+        {
+          "at": "build",
+          "action": "nudge",
+          "target": "seed",
+          "direction": 1
+        }
+      ]
     }
   ],
   "background": {
     "image": "assets/backgrounds/01-dark-forest/02.png",
-    "scene": "a wider ravine between two mossy root ledges, fireflies drifting over the drop, pink mushrooms on the far side"
+    "scene": "two mossy shelves floating above the forest path, a brass button on the right shelf, a round wooden gate on the path below"
   },
   "story_clues": [
-    "a tiny carved lantern symbol on a root"
+    "the button is carved with a tiny seed"
   ],
   "music_override": null
 }
