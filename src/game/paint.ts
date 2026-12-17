@@ -1,3 +1,4 @@
+import { Forest } from "./forest";
 import { drawToys, sprite } from "./toys";
 import { isToy } from "../engine/toybox";
 import { viewport } from "./viewport";
@@ -47,12 +48,15 @@ function backdrop(key: string) {
 }
 export class Paint {
   view = viewport(1920, 1080, false);
+  private forest = new Forest();
   private terrain = new Terrain();
   motion = new Motion();
   private lastFrame = 0;
   private impactTime = -Infinity;
   private slowFrames = 0;
   reduced = false;
+  onSlow?: () => void;
+  private static halos = new Map<string, HTMLCanvasElement>();
   impact() {
     this.impactTime = performance.now();
   }
@@ -161,12 +165,23 @@ export class Paint {
     g.stroke();
   }
   glow(x: number, y: number, r: number, c = "#ffb348") {
-    let g = this.g,
-      a = g.createRadialGradient(x, y, 0, x, y, r);
-    a.addColorStop(0, c + "90");
-    a.addColorStop(1, c + "00");
-    g.fillStyle = a;
-    g.fillRect(x - r, y - r, 2 * r, 2 * r);
+    const g = this.g;
+    let halo = Paint.halos.get(c);
+    if (!halo) {
+      halo = document.createElement("canvas");
+      halo.width = halo.height = 192;
+      const ctx = halo.getContext("2d")!;
+      const a = ctx.createRadialGradient(96, 96, 0, 96, 96, 96);
+      a.addColorStop(0, c + "75");
+      a.addColorStop(1, c + "00");
+      ctx.fillStyle = a;
+      ctx.fillRect(0, 0, 192, 192);
+      Paint.halos.set(c, halo);
+    }
+    g.save();
+    g.globalCompositeOperation = "lighter";
+    g.drawImage(halo, x - r, y - r, 2 * r, 2 * r);
+    g.restore();
   }
   text(s: string, x: number, y: number, size = 34, c = "#ffdda0") {
     let g = this.g;
@@ -196,7 +211,7 @@ export class Paint {
     this.image("plank", 0, 0, w, h);
     g.restore();
   }
-  part(p: Piece, t: number) {
+  part(p: Piece, t: number, icon = false) {
     let { x, y } = p;
     const g = this.g;
     g.save();
@@ -212,45 +227,91 @@ export class Paint {
     if (p.part === "spring") {
       const h = 88 * (p.knobs?.tension ?? 1) ** 0.35;
       this.image("spring", 0, -h / 2, 112, h);
-      this.text("➜", 73, -h / 2, 36, "#9cfff1");
+      if (!icon) this.text("➜", 73, -h / 2, 36, "#9cfff1");
     }
     if (p.part === "fan") {
-      this.image("fan", 0, -58, 121, 116);
+      this.image("turbine", 0, -57, 115, 116);
       g.rotate(((p.knobs?.tilt ?? 0) * Math.PI) / 180);
-      this.text("➜", 91 + 5 * Math.sin(t * 0.008), -37, 48, "#86ffed");
+      if (!icon)
+        this.text("➜", 91 + 5 * Math.sin(t * 0.008), -37, 48, "#86ffed");
     }
     if (p.part === "pulley") {
       g.beginPath();
-      g.arc(0, 0, 50, 0, Math.PI * 2);
-      g.fillStyle = "#061826";
-      g.fill();
-      g.strokeStyle = "#dfa358";
-      g.lineWidth = 9;
-      g.stroke();
-
-      g.rotate(t * 0.006);
-      for (let i = 0; i < 6; i++) {
-        g.rotate(Math.PI / 3);
-        this.stroke(
-          [
-            [0, 0],
-            [12, 33],
-          ],
-          "#5fdace",
-          13,
-        );
-      }
-      this.text("●", 0, 10);
+      g.rotate(t * 0.00065);
+      this.image("sheave", 0, 0, 124, 124);
     }
     if (p.part === "lantern_weight") {
-      this.glow(0, 0, 103);
-      this.image("lantern_weight", 0, -7, 78, 82);
+      if (!icon) this.glow(0, 0, 103);
+      this.image("lamp", 0, -5, 58, 112);
     }
     if (p.part === "glow_mushroom") {
-      this.glow(0, -50, 120 * (p.knobs?.radius ?? 2), "#36ffda");
+      if (!icon) this.glow(0, -50, 120 * (p.knobs?.radius ?? 2), "#36ffda");
       this.image("glow_mushroom", 0, -54, 116, 112);
     }
     g.restore();
+  }
+  private glassTube(points: Point[]) {
+    const g = this.g;
+    const tube = new Path2D();
+    const [u, v] = points[0];
+    tube.moveTo(u, v);
+    for (let i = 1; i < points.length - 1; i++) {
+      const [x, y] = points[i],
+        [a, b] = points[i + 1];
+      tube.quadraticCurveTo(x, y, (a + x) / 2, (b + y) / 2);
+    }
+    tube.lineTo(...points.at(-1)!);
+    g.save();
+    g.lineCap = "butt";
+    for (const [color, r] of [
+      ["#291c23", 91],
+      ["#ffdc92", 86],
+      ["#397288", 79],
+      ["#9bede9", 72],
+      ["#397589", 65],
+      ["#254564", 55],
+      ["#163856", 42],
+    ] as const) {
+      g.lineWidth = r;
+      g.strokeStyle = color;
+      g.stroke(tube);
+    }
+    g.translate(7, -14);
+    g.strokeStyle = "#c2fbff82";
+    g.lineWidth = 7;
+    g.stroke(tube);
+    g.restore();
+    for (let i = 1; i < points.length; i++) {
+      if (i % 2 === 0 && i !== points.length - 1) continue;
+      const [x, y] = points[i],
+        [a, b] = points[i - 1];
+      g.save();
+      g.translate(x, y);
+      g.rotate(Math.atan2(y - b, x - a));
+      const rim = g.createLinearGradient(0, -50, 0, 50);
+      for (const [i, c] of [
+        "#4e251c",
+        "#fabc50",
+        "#ffedb9",
+        "#b17036",
+        "#602c17",
+        "#e39b43",
+        "#573419",
+      ].entries())
+        rim.addColorStop(i / 6, c);
+      g.fillStyle = rim;
+      g.fillRect(-10, -50, 20, 100);
+      for (const y of [-34, 34]) {
+        g.fillStyle = "#623918";
+        g.beginPath();
+        g.arc(0, y, 5, 0, 7);
+        g.fill();
+        g.fillStyle = "#ffe6a3";
+        g.fillRect(-3, y - 3, 5, 4);
+      }
+      g.restore();
+    }
+    sprite(this, "funnel", u, v - 24, 202, 176);
   }
   draw(
     s: Sim,
@@ -274,7 +335,14 @@ export class Paint {
       dt = this.lastFrame ? Math.min(100, now - this.lastFrame) : 16;
     this.lastFrame = now;
     this.slowFrames = Math.max(0, this.slowFrames + (dt > 20 ? 1 : -0.5));
-    if (this.slowFrames > 14) this.reduced = true;
+    if (this.slowFrames > 14 && !this.reduced) {
+      this.reduced = true;
+      this.slowFrames = 0;
+    } else if (this.reduced && this.slowFrames > 20 && this.onSlow) {
+      const reduce = this.onSlow;
+      this.onSlow = undefined;
+      requestAnimationFrame(reduce);
+    }
     const impact = now - this.impactTime;
     g.save();
     if (impact < 180)
@@ -283,38 +351,16 @@ export class Paint {
     const { w: width, h: height, padX, padY } = this.view;
     g.fillStyle = "#05112b";
     g.fillRect(-padX, -padY - 4, width, height + 8);
-    const bgWidth = Math.max(width + 128, ((height + 48) * 16) / 9);
-    this.image(
-      backdrop(k),
-      960 + clamp((960 - w.x) * 0.028, -60, 60),
-      (bgWidth * 9) / 32 - padY - 16,
-      bgWidth,
-      (bgWidth * 9) / 16,
-    );
-    g.fillStyle = "rgba(2,10,35," + (0.35 - 0.045 * s.home) + ")";
-    g.fillRect(-padX, -padY - 4, width, height + 8);
-    let mist = g.createLinearGradient(0, 760, 0, 1080);
-    mist.addColorStop(0, "#01051b00");
-    mist.addColorStop(0.45, "#03071dec");
-    mist.addColorStop(1, "#000310");
-    g.fillStyle = mist;
-    g.fillRect(-padX, 760, width, 324 + padY);
-    this.glow(1090, 1120, 244, "#2678bc");
-    for (let i = 0; i < (this.reduced ? 16 : 52); i++) {
-      g.fillStyle = "#f8e79699";
-      g.fillRect(
-        ((t * 0.007 + i * 357) % width) - padX,
-        190 + ((i * 87) % 722) + 14 * Math.sin(i + t * 0.001),
-        4,
-        4,
-      );
-    }
+    this.forest.back(this, s, backdrop(k), t);
     this.terrain.draw(
       g,
       l,
-      textures.root?.naturalWidth ? textures.root : textures["moss-root"],
+      textures["moss-root"]?.naturalWidth
+        ? textures["moss-root"]
+        : textures.root,
       this.view,
     );
+    this.forest.floor(s);
     for (let path of ghost) this.stroke(path, "#c7ffff42", 4);
     drawToys(this, s, build, t);
     for (let o of s.objects) {
@@ -330,23 +376,7 @@ export class Paint {
         this.board(x, y, 170, 0);
       }
       if (type === "tube") {
-        for (let [c, r] of [
-          ["#ffc870", 88],
-          ["#215c7c", 79],
-          ["#72dedc", 71],
-          ["#18415e", 62],
-        ] as const)
-          this.stroke(o.path!, c, r);
-        let [u, v] = o.path![0];
-        this.stroke(
-          [
-            [u - 82, v - 65],
-            [u, v],
-            [u + 82, v - 65],
-          ],
-          "#ffd99e",
-          9,
-        );
+        this.glassTube(o.path!);
       }
       if (type === "moth_jar" && !lit) {
         this.stroke(
@@ -366,8 +396,8 @@ export class Paint {
           "#ffdd98",
         );
         g.setLineDash([]);
-        this.glow(x, y, 137, "#ff69ad");
-        this.image("moth_jar", x, y - 18, 110, 178);
+        this.glow(x, y, 162, "#ff69ad");
+        this.image("moth_jar", x, y - 18, 130, 195);
       }
       if (type === "hook") {
         let gate = s.objects.find((a) => a.id === o.target);
@@ -391,7 +421,7 @@ export class Paint {
             p.part === "lantern_weight" && Math.hypot(p.x - x, p.y - y) < 66,
         );
         const tip = load ? s.coord(load) : o;
-        const bottom = tip.y - (load ? 34 : 0);
+        const bottom = tip.y - (load ? 56 : 0);
         this.stroke(
           [
             [x, y - 80],
@@ -400,7 +430,7 @@ export class Paint {
           "#e1ba76",
           7,
         );
-        this.image("hook", tip.x, bottom - 34, 66, 79);
+        this.image("hook-gold", tip.x, bottom - 36, 44, 92);
       }
       if (type === "gate") {
         const h = o.height ?? 300;
@@ -457,8 +487,10 @@ export class Paint {
         this.image("log", 0, 0, o.width ?? 600, 96);
         g.restore();
       }
-      if (type === "seesaw")
+      if (type === "seesaw") {
+        this.image("cog", x, y + 58, 134, 134);
         this.board(x, y + 10, o.width ?? 360, s.coord(o).angle);
+      }
       if (type === "light" || type === "bloom_switch") {
         this.glow(x, y, 125, "#ef75dc");
         this.image("bloom_switch", x, y, 119, 114);
@@ -497,14 +529,30 @@ export class Paint {
         g.setLineDash([12, 9]);
         g.strokeStyle = "#9bfff2";
         g.lineWidth = 5;
-        g.strokeRect(a.x - 82, a.y - 62, 164, 92);
+        g.beginPath();
+        g.roundRect(a.x - 81, a.y - 62, 162, 94, 22);
+        g.stroke();
         g.setLineDash([]);
-        this.text(a.part.split("_").at(-1)!, a.x, a.y - 5, 31);
+        g.save();
+        g.globalAlpha = 0.6;
+        g.translate(a.x, a.y - 14);
+        g.scale(0.67, 0.67);
+        this.part(
+          {
+            ...a,
+            x: 0,
+            y: ["plank", "lantern_weight", "pulley"].includes(a.part) ? 0 : 52,
+          },
+          0,
+          true,
+        );
+        g.restore();
       }
     for (let p of s.parts) {
       if (s.broken.has(p.id!)) continue;
       let q = s.coord(p);
       if (isToy(p.part) || p.part === "rope") continue;
+      if (p.part === "seesaw") this.image("cog", q.x, q.y + 56, 134, 134);
       if (p.part === "seesaw")
         this.board(
           q.x,
@@ -548,9 +596,16 @@ export class Paint {
           y += (door.y - p.y) * m.hop;
         }
       }
-      if (s.tick < p.start) x -= p.dir * (p.index * 66 + 26);
+
+      if (build || s.tick < p.start) {
+        const edge = p.dir === 1 ? l.spawn.x : 1920 - l.spawn.x;
+        const inset = Math.max(0, 94 + (s.people.length - 1) * 86 - edge);
+        x = clamp(l.spawn.x + p.dir * (inset - p.index * 86), 62, 1858);
+      }
+      if (!p.air) this.forest.shade(x, y + height / 2 - 3, width * 0.44);
       g.save();
-      g.globalAlpha = s.tick < p.start ? 0.67 : Math.min(1, (1 - m.hop) * 3);
+      g.globalAlpha =
+        s.tick < p.start && !build ? 0.67 : Math.min(1, (1 - m.hop) * 3);
       this.glow(
         x,
         y,
@@ -619,7 +674,7 @@ export class Paint {
       dest = beast ? { x: beast.x + 43, y: beast.y - 207 } : target;
     w.x += (dest.x - w.x) * lag(dt);
     w.y += (dest.y - w.y) * lag(dt);
-    this.glow(w.x, w.y, 116);
+    this.glow(w.x, w.y, 148);
 
     if (Math.hypot(w.x - dest.x, w.y - dest.y) > 6) this.lastMotion = now;
     const quiet = now - Math.max(this.lastMotion, this.lastTap);
@@ -628,7 +683,7 @@ export class Paint {
       now - this.lastTap < 360,
       build && quiet % 8500 > 5100 && quiet % 8500 < 7400,
     );
-    this.actor("wick", pose, 0, w.x, w.y + 6 * Math.sin(t * 0.005), 80, 124);
+    this.actor("wick", pose, 0, w.x, w.y + 6 * Math.sin(t * 0.005), 93, 141);
     if (!this.reduced || this.sparks.length < 9)
       this.sparks.push([w.x, w.y + 30, Math.sin(t), 0.7, 18]);
     if (beast)
@@ -644,21 +699,20 @@ export class Paint {
       g.fillRect((a[0] += a[2]), (a[1] += a[3]), a[4] / 6, a[4] / 6);
       return --a[4] > 0;
     });
-    for (let i of [-1, 1]) {
-      g.save();
-      g.translate(960 + i * (817 + padX) + (960 - w.x) * 0.05, 1020 + padY);
-      g.scale(-i, 1);
-      this.image("fern", 0, 0, 562, 241);
-      g.restore();
-    }
+    this.forest.front(s);
     if (s.failure?.closest) {
       const n = s.failure.closest;
       this.glow(n.x, n.y, 144, "#ffc450");
       this.text("↓", n.x, n.y - 88, 72);
     }
     if (preview) {
+      g.save();
+      g.translate(preview.x, preview.y - 50);
+      g.scale(1.12, 1.12);
+      g.translate(-preview.x, -preview.y);
       this.glow(preview.x, preview.y, 140, ok ? "#4effa6" : "#ff2033");
       this.part(preview, 0);
+      g.restore();
     }
     g.restore();
   }

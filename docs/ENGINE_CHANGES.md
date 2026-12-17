@@ -89,3 +89,20 @@ Fixed per-level music paths play continuously. Only paths containing `<NN>` gene
 - See section 11 of GAME_RULES.md for anchor conventions, trigger fields and physics. The same headless Sim drives the workshop, replays and phone. Use unique IDs, define endpoints before a wire, select rope or band and drag between highlighted anchors. Route a rope over a pulley by passing over it. Tap a loose object to toggle a BUILD nudge. Pull a flower back to aim.
 - `npm run sim -- 01-01 "Bridge only"` prints the timeline, losses, bucket totals, unused parts and win rate. The ID can instead be a path. Run `npm run test:levels` for repeated replay, seeded shortcuts (including wires and pushes), and the per-solution 70% tolerance gate in reports/levels.md.
 - For screenshots install Python Playwright (`python3 -m pip install playwright`, then `python3 -m playwright install chromium`), or set CHROME_PATH for an existing browser. `npm run shot -- 01-01` captures the empty BUILD state. Add a quoted solution name to see a built machine, then optionally a time in seconds to advance it. The renderer writes a 1920 × 1080 PNG under reports.
+
+## Batch 4 · Forest depth, lighting and controls
+
+World and level files accept the same optional `scenery` field. A level overrides individual fields from its world. An explicit empty effects list switches off the ambient particle and weather passes. Density ranges from 0 to 3 (default 1). Foreground choices are `canopy`, `ferns`, `roots` and `none`. Grade defaults to the second colour in the world palette. Example with every effect enabled.
+
+```json
+"scenery": {
+  "foreground": "canopy",
+  "effects": ["fireflies", "spores", "mist", "light_shafts", "rain"],
+  "density": 0.8,
+  "grade": "#2ec4b6"
+}
+```
+
+Wick and available tilt input only shift scenery. The touch camera reduces particle count first, then render resolution if frames are still slow. Simulation time and touch coordinates stay in world units. The rack shows counts on brass badges. Drag upward to place, or sideways to scroll long trays. The pause button exposes time controls. The 844 × 390 Chromium touch check exercised placement, pause, reset, undo, possession, movement and log placement. It measured 58.5 animation callbacks per second in a four-second First Light sample. Physical phone performance is still unverified.
+
+Reproduce the comparison with `npm run shot -- 01-01`, `npm run shot -- 01-10 "Plank then fan"`, `npm run shot -- 01-15 "Wake the beast" 1.2`, and `npm run shot -- fx-02` for the Bellows Line test fixture.

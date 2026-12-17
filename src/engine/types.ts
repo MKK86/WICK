@@ -30,7 +30,14 @@ export type Tap = {
   at_s?: number;
 };
 export type Solution = { name: string; parts: Piece[]; taps: Tap[] };
+export type Scenery = {
+  foreground?: "canopy" | "ferns" | "roots" | "none";
+  effects?: ("fireflies" | "spores" | "mist" | "light_shafts" | "rain")[];
+  density?: number;
+  grade?: string;
+};
 export type Level = {
+  scenery?: Scenery;
   nudges?: number;
   id: string;
   title: string;

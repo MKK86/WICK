@@ -31,6 +31,14 @@ atlas(
   "seesaw conveyor trapdoor hollow_log leaf_glider leaf_ferry brittle_branch shadow_moss sticky_sap hatch drawbridge perch",
 );
 tiles.light_button = tiles.button;
+export function partAsset(name: string) {
+  const key: Record<string, string> = {
+    pulley: "sheave",
+    lantern_weight: "lamp",
+    fan: "turbine",
+  };
+  return tiles[name]?.key ?? key[name] ?? name;
+}
 export function sprite(
   p: Paint,
   type: string,

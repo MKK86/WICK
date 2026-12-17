@@ -1,3 +1,5 @@
+import { partAsset } from "./game/toys";
+import { followTilt } from "./game/forest";
 import { lineDistance } from "./engine/toybox";
 import { snap } from "./engine/drop";
 import { anchors, wire, nearestAnchor, cablePiece } from "./engine/connect";
@@ -38,7 +40,7 @@ import type { Piece, Point, XY, Solution, Level, Tap } from "./engine/types";
 const el = (id: string) => document.getElementById(id)!;
 document.body.insertAdjacentHTML(
   "beforeend",
-  '<section id="clock"></section><div id="toast"></div><div id="tools"></div><div id="move"></div><div id="tray"></div><button id="menu">☰</button><div id="knobs"></div><dialog></dialog><div id="rotate">Turn to landscape to play WICK</div>',
+  '<section id="clock"></section><div id="rescued" role="status"></div><div id="title"></div><div id="veil"></div><div id="toast"></div><div id="tools"></div><div id="move"></div><div id="rack"><div id="tray"></div></div><button id="menu" aria-label="Menu">☰</button><div id="knobs"></div><dialog></dialog><div id="rotate">Turn to landscape to play WICK</div>',
 );
 const dialog = document.querySelector("dialog")!;
 let level: Level,
@@ -63,6 +65,7 @@ let level: Level,
   ok = false,
   idx = 0,
   uid = 0;
+let trayPan: { x: number; y: number; left: number } | undefined;
 let cable = "",
   startAnchor: Fixture | undefined,
   via: Fixture | undefined,
@@ -91,7 +94,18 @@ function button(
   primary = false,
 ) {
   let b = document.createElement("button");
-  b.textContent = label;
+  const mark: Record<string, string> = {
+    Ⅱ: "M5 3h5v18H5zm9 0h5v18h-5z",
+    "▶": "M5 3l16 9-16 9z",
+    "◀": "M19 3L3 12l16 9z",
+  };
+  if (mark[label]) {
+    b.ariaLabel = label === "Ⅱ" ? "Pause" : label === "▶" ? "Right" : "Left";
+    b.innerHTML =
+      '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="' +
+      mark[label] +
+      '"/></svg>';
+  } else b.textContent = label;
   b.onclick = fn;
   if (primary) b.className = "primary";
   parent.append(b);
@@ -112,7 +126,7 @@ function choose() {
   }
   menu("W I C K   ·   The Last Ember");
   sound.settings(dialog);
-  sound.play("click");
+
   levels.forEach((l, i) => button(dialog, l.title, () => openLevel(l, i)));
   dialog.append(document.createElement("hr"));
   button(dialog, relaxed ? "Show clocks" : "Relaxed mode", () => {
@@ -123,7 +137,65 @@ function choose() {
   button(dialog, "Resume", () => dialog.close(), true);
 }
 el("menu").onclick = choose;
+function transition(id: string) {
+  const node = el(id);
+  node.classList.remove("show");
+  void node.offsetWidth;
+  node.classList.add("show");
+}
+function updateDots() {
+  const row = el("rescued");
+  if (row.childElementCount !== scene.people.length)
+    row.replaceChildren(...scene.people.map(() => document.createElement("i")));
+  if (row.dataset.home !== String(scene.home)) {
+    row.dataset.home = String(scene.home);
+    row.ariaLabel = scene.home + " of " + scene.people.length + " home";
+    Array.from(row.children).forEach((dot, i) =>
+      dot.classList.toggle("lit", i < scene.home),
+    );
+  }
+}
+window.addEventListener(
+  "pointerdown",
+  (e) => {
+    const b = (e.target as Element).closest("button");
+    if (!b || b.disabled) return;
+    sound.play("click", 1, 1.3, 0.52);
+    if (!b.classList.contains("playback")) return;
+    const r = b.getBoundingClientRect(),
+      ring = document.createElement("span");
+    ring.className = "ripple";
+    ring.style.left = r.x + r.width / 2 + "px";
+    ring.style.top = r.y + r.height / 2 + "px";
+    document.body.append(ring);
+    setTimeout(() => ring.remove(), 550);
+  },
+  true,
+);
 function openLevel(l: Level, index = 0) {
+  el("title").textContent = l.title;
+  if (!capture) {
+    transition("title");
+    transition("veil");
+  }
+  el("rescued").removeAttribute("data-home");
+  // Start over empty space so Wick never hides a chain or its pulley.
+  target = [
+    { x: 430, y: 532 },
+    { x: 965, y: 356 },
+    { x: 1160, y: 500 },
+    { x: 720, y: 440 },
+  ].find((point) =>
+    l.fixed.every(
+      (o) =>
+        !(o.path ?? []).some(
+          ([x, y]) => Math.hypot(x - point.x, y - point.y) < 165,
+        ) &&
+        (!Number.isFinite(o.x) ||
+          Math.abs(o.x - point.x) > (o.type === "root_beast" ? 350 : 136)),
+    ),
+  ) ?? { x: 960, y: 330 };
+
   build = true;
   example = undefined;
   demo = undefined;
@@ -326,6 +398,10 @@ function controls() {
     tray = el("tray"),
     move = el("move");
   document.body.classList.toggle("running", !build);
+  document.body.classList.toggle("paused", paused);
+  tray.inert = !build;
+  el("rack").hidden = !level.tray.length;
+  updateDots();
   for (let h of [tools, move, el("knobs")]) h.replaceChildren();
   if (build) tray.replaceChildren();
   el("menu").hidden = !!demo;
@@ -335,41 +411,47 @@ function controls() {
     return;
   }
   if (build) {
-    button(move, "↶", undo);
+    button(move, "↶", undo).ariaLabel = "Undo";
     offerHints(move);
     for (let row of level.tray) {
       let count =
         row.count - plan.parts.filter((p) => p.part === row.part).length;
-      let b = button(
-        tray,
-        row.part.replace("lantern_", "").replace("glow_", "") + " ×" + count,
-        () => {},
+      const b = button(tray, "", () => {});
+      b.title = row.part.replaceAll("_", " ") + " ×" + count;
+      b.ariaLabel = b.title;
+      b.dataset.part = row.part;
+      b.style.setProperty(
+        "--delay",
+        String(tray.childElementCount * -0.41) + "s",
       );
+      const badge = document.createElement("b");
+      badge.textContent = String(count);
+      b.append(badge);
       const icon = document.createElement("canvas");
-      icon.width = 146;
-      icon.height = 84;
+      icon.width = 176;
+      icon.height = 176;
       const ctx = icon.getContext("2d")!;
-      ctx.scale(0.68, 0.68);
+      ctx.scale(1.16, 1.16);
       if (wire(row.part)) {
-        ctx.strokeStyle = "#ffda91";
+        ctx.strokeStyle = row.part === "rope" ? "#ffda91" : "#59d9cc";
         ctx.lineWidth = 7;
         ctx.beginPath();
-        ctx.arc(103, 60, 37, 0, Math.PI * 2);
+        ctx.ellipse(76, 76, 58, 39, -0.6, 0, Math.PI * 2);
         ctx.stroke();
       } else {
         const renderPart = () =>
           new Paint(ctx).part(
             {
               part: row.part,
-              x: 107,
+              x: 76,
               y: ["plank", "pulley", "lantern_weight"].includes(row.part)
-                ? 61
-                : 108,
+                ? 76
+                : 126,
             },
             0,
+            true,
           );
-        const sprite =
-          textures[row.part] ?? textures["assets/toybox/things.png"];
+        const sprite = textures[partAsset(row.part)];
         if (sprite && !sprite.complete)
           sprite.addEventListener("load", renderPart, { once: true });
         else renderPart();
@@ -387,7 +469,10 @@ function controls() {
           );
           return;
         }
+        if (tray.scrollWidth > tray.clientWidth)
+          trayPan = { x: e.clientX, y: e.clientY, left: tray.scrollLeft };
         sound.play("pick");
+        b.classList.add("held");
         selected = -1;
         drag = { part: row.part, id: "p" + ++uid, ...world(e) };
         origin = undefined;
@@ -395,7 +480,10 @@ function controls() {
         el("knobs").replaceChildren();
       };
     }
-    button(tools, "Play", play, true);
+    const start = button(tools, "", play, true);
+    start.classList.add("playback", "start");
+    start.ariaLabel = "Play";
+    start.title = "Play";
   } else {
     if (scene.owner && !paused) {
       button(move, "Ⅱ", () => {
@@ -438,7 +526,12 @@ function controls() {
         tools.append(timeline);
       }
     }
-    button(tools, "↻", reset, true);
+    const retry = button(tools, "", reset, true);
+    retry.classList.add("playback", "retry");
+    retry.ariaLabel = "Reset";
+    retry.title = "Reset";
+    if (move.firstElementChild)
+      move.firstElementChild.ariaLabel = paused ? "Resume" : "Pause";
   }
 }
 function removePart(index: number) {
@@ -652,6 +745,22 @@ function updateDrag(e: PointerEvent) {
 }
 window.addEventListener("pointermove", (e) => {
   if (!level || dialog.open || demo) return;
+  if (trayPan) {
+    if (
+      Math.abs(e.clientY - trayPan.y) > 22 &&
+      !el("tray").classList.contains("scrolling")
+    )
+      trayPan = undefined;
+    else if (
+      Math.abs(e.clientX - trayPan.x) > 12 ||
+      el("tray").classList.contains("scrolling")
+    ) {
+      el("tray").classList.add("scrolling");
+      el("tray").scrollLeft = trayPan.left + trayPan.x - e.clientX;
+      drag = undefined;
+      return;
+    }
+  }
   if (aiming) {
     const q = world(e);
     aiming.knobs = {
@@ -674,7 +783,24 @@ window.addEventListener("pointermove", (e) => {
   if (!drag) target = world(e);
   else updateDrag(e);
 });
+function settle() {
+  trayPan = undefined;
+  el("tray").classList.remove("scrolling");
+  const b = document.querySelector<HTMLElement>("#tray .held");
+  if (!b) return;
+  b.classList.remove("held");
+  b.animate(
+    [
+      { translate: "0 -11px" },
+      { translate: "0 3px", offset: 0.64 },
+      { translate: "0 0" },
+    ],
+    250,
+  );
+}
+window.addEventListener("pointerup", settle, true);
 window.addEventListener("pointercancel", () => {
+  settle();
   fingers.clear();
   dropTool();
   drag = undefined;
@@ -945,13 +1071,7 @@ function draw(t: number, delta: number) {
     for (let [x, y] of editor.points) paint.text("●", x, y, 34);
     paint.text("⚑", level.spawn.x, level.spawn.y - 97, 54);
   }
-  paint.text("W I C K     •     " + level.title, 960, 78, 46);
-  paint.text(
-    "● ".repeat(scene.home) + "○ ".repeat(level.creatures.length - scene.home),
-    215,
-    116,
-    43,
-  );
+  updateDots();
   if (build && missed) {
     paint.glow(missed.x, missed.y, 125, "#ffab40");
     paint.text("↓", missed.x, missed.y - 82, 72);
@@ -968,11 +1088,16 @@ function draw(t: number, delta: number) {
   if (!capture && !ended && (failMs >= 750 || victoryTicks >= cheerTicks))
     finish();
 }
-fullScreenControl();
+if (!capture) {
+  fullScreenControl();
+  followTilt();
+}
 const touch = matchMedia("(pointer: coarse)").matches;
 const main = el("main");
-const measure = () => viewport(main.clientWidth, main.clientHeight, touch);
+const measure = () =>
+  viewport(main.clientWidth, main.clientHeight, touch && !capture);
 let view = measure();
+let pixelScale = 1;
 new Phaser.Game({
   type: Phaser.CANVAS,
   width: view.pixelsX,
@@ -990,6 +1115,8 @@ new Phaser.Game({
       paint = new Paint(tex.context);
       const resize = () => {
         view = measure();
+        view.pixelsX = Math.round(view.pixelsX * pixelScale);
+        view.pixelsY = Math.round(view.pixelsY * pixelScale);
         if (tex.width !== view.pixelsX || tex.height !== view.pixelsY) {
           this.scale.resize(view.pixelsX, view.pixelsY);
           tex.setSize(view.pixelsX, view.pixelsY);
@@ -1001,6 +1128,11 @@ new Phaser.Game({
         paint.view = view;
       };
       resize();
+      if (touch && !capture)
+        paint.onSlow = () => {
+          pixelScale = 0.76;
+          resize();
+        };
       const observer = new ResizeObserver(resize);
       observer.observe(main);
       this.events.once("shutdown", () => observer.disconnect());
@@ -1019,6 +1151,10 @@ new Phaser.Game({
           }
           controls();
         }
+        const owner = scene.objects.find((o) => o.id === scene.owner);
+        paint.wick = owner
+          ? { x: owner.x + 43, y: owner.y - 207 }
+          : { ...target };
         draw(1200, 0);
         Promise.allSettled(
           [...new Set(Object.values(textures))].map((i) => i.decode()),

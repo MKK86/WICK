@@ -17,7 +17,13 @@ export class Terrain {
     // incomplete draw, especially when arriving from another level on mobile.
     const tile = root?.complete && root.naturalWidth ? root : undefined;
     const geometry =
-      JSON.stringify(level.terrain) + ":" + view.w + ":" + view.h;
+      JSON.stringify(level.terrain) +
+      ":" +
+      view.w +
+      ":" +
+      view.h +
+      ":" +
+      g.canvas.width;
     if (!this.cache || geometry !== this.geometry || this.tile !== tile) {
       this.geometry = geometry;
       this.tile = tile;
@@ -39,7 +45,11 @@ export class Terrain {
         body.closePath();
         ctx.save();
         ctx.clip(body);
-        ctx.fillStyle = "#090b1a";
+        const cliff = ctx.createLinearGradient(0, 760, 0, 1090);
+        cliff.addColorStop(0, "#080917");
+        cliff.addColorStop(0.55, "#060918dc");
+        cliff.addColorStop(1, "#08112666");
+        ctx.fillStyle = cliff;
         ctx.fill(body);
         // Pit sides and walls have inward-facing strands of dark wood.
         points.forEach(([x, y], i) => {
@@ -89,7 +99,7 @@ export class Terrain {
           ctx.beginPath();
           ctx.rect(0, -16, d, 162);
           ctx.clip();
-          const count = Math.max(1, Math.round(d / 570)),
+          const count = Math.max(1, Math.round(d / 850)),
             w = d / count;
           ctx.fillStyle = "#403024";
           ctx.fillRect(0, 0, d, 48);
@@ -106,7 +116,7 @@ export class Terrain {
                 -6,
                 -12,
                 w + 12,
-                Math.min(126, Math.max(76, w * 0.24)),
+                Math.min(156, Math.max(92, w * 0.21)),
               );
               ctx.restore();
             }
@@ -118,8 +128,14 @@ export class Terrain {
             ];
             ctx.fillRect(j, -h, 4, h + 1);
           }
-          ctx.fillStyle = "#ffea8dab";
+          ctx.fillStyle = "#ffea8d55";
           ctx.fillRect(0, -1, d, 2);
+          const shade = ctx.createLinearGradient(0, 15, 0, 130);
+          shade.addColorStop(0, "#05091900");
+          shade.addColorStop(0.8, "#0509198c");
+          shade.addColorStop(1, "#05091911");
+          ctx.fillStyle = shade;
+          ctx.fillRect(0, 15, d, 115);
           ctx.restore();
         });
       }
