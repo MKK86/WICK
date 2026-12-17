@@ -1,6 +1,6 @@
 # Puzzle research: what makes TIM, Lemmings, Angry Birds and Sink or Swim puzzles work
 
-December 2026. Read this before designing or generating any WICK level. Companion files: `docs/TIM_PATTERNS.md` (the pattern library), `docs/LEVEL_FORGE.md` (the generator), `docs/BUILDING_BLOCKS.md` (verified WICK physics).
+December 2026. Read this before designing or generating any WICK level. Companion files: `docs/research/TIM1_PUZZLES.md` (all 87 TIM puzzles, one line each), `docs/research/OTHER_GAMES_NOTES.md` (raw notes), `docs/TIM_PATTERNS.md` (the pattern library), `docs/LEVEL_FORGE.md` (the generator), `docs/BUILDING_BLOCKS.md` (verified WICK physics).
 
 ## Sources
 - **The Incredible Machine (1993):** a full fan walkthrough of all 87 puzzles (sierrahelp.com, by Larry Schneider), plus the first 31 puzzles of The Even More Incredible Machine and the part list of TIM 3.0 (GameFAQs guide). Every puzzle was summarised as goal, fixed parts, parts added, and the trick.
