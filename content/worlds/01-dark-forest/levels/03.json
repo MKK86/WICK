@@ -184,5 +184,6 @@
   "story_clues": [
     "the drawbridge is carved with moth wings"
   ],
-  "music_override": null
+  "music_override": null,
+  "nudges": 0
 }

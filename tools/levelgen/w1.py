@@ -13,7 +13,7 @@ def _():
         [g(0, 875), g(1045, 1920)], [jar(620, 377), burrow()], [{"part": "plank", "count": 1}],
         [S("Bridge and free Pip", [s], [JAR]), S("Bridge only", [s])], [S("No parts"), S("Jar only", [], [JAR])], 1,
         "a mossy forest trail broken by a small dark gap, empty glass jars hanging from twisted branches, giant teal mushrooms behind",
-        ["one hanging jar is cracked and empty, as if something escaped"], tutorial=True, slots=[s], solve=45, machine=20,
+        ["one hanging jar is cracked and empty, as if something escaped"], tutorial=True, slots=[s], solve=45, machine=20, nudges=0,
         hints="Drag the plank into the glowing slot over the gap.", flavour="contraption")
 
 @lv(2)
@@ -27,7 +27,7 @@ def _():
         [S("Roll to the button", [s], [nudge("seed")]), S("Roll and free Pip", [s], [nudge("seed"), JAR])],
         [S("No parts"), S("Plank but no push", [s]), S("Push but no plank", [], [nudge("seed")])], 1,
         "two mossy shelves floating above the forest path, a brass button on the right shelf, a round wooden gate on the path below",
-        ["the button is carved with a tiny seed"], tutorial=True, slots=[s], solve=45, machine=20,
+        ["the button is carved with a tiny seed"], tutorial=True, slots=[s], solve=45, machine=20, nudges=0,
         hints="Place the plank between the shelves, then tap the seed.")
 
 @lv(3)
@@ -40,7 +40,7 @@ def _():
         [g(0, 1000), g(1240, 1920)], fixed, [{"part": "seesaw", "count": 1}],
         [S("Fling into the bucket", [s]), S("Fling and free Pip", [s], [JAR])], [S("No parts")], 1,
         "a deep ravine with a raised wooden drawbridge, a rope running over an old pulley to an empty bucket, fireflies over the drop",
-        ["the drawbridge is carved with moth wings"], tutorial=True, slots=[s], solve=45, machine=20,
+        ["the drawbridge is carved with moth wings"], tutorial=True, slots=[s], solve=45, machine=20, nudges=0,
         hints="Put the seesaw where the first walker will step on it.")
 
 

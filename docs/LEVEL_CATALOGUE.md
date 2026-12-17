@@ -18,7 +18,7 @@ Replaces Batch 1 below (kept for history). Every level after the tutorial has at
 |---|---|---|---|---|---|---|
 | 1 | First Light | tutorial | Planks, moth jar | Plank | Plank across the gap (slot). 🦋 Tap the jar. | Tapping the jar alone |
 | 2 | Roll Along | tutorial | Nudges, rolling seeds, buttons | Plank | Flush plank in the notch, nudge the seed onto the button. | Plank but no push / push but no plank |
-| 3 | Flip | tutorial | Seesaw, bucket, drawbridge | Seesaw | First walker steps on the seesaw and flings the seed into the bucket; the bridge drops. | No parts |
+| 3 | Flip | tutorial | Seesaw, bucket, drawbridge | Seesaw | First walker steps on the seesaw and flings the seed into the bucket; the bridge drops. Nudges are off here (a nudge alone used to roll the seed in). | No parts |
 | 4 | The Drawbridge | contraption | Free placement of a machine | Seesaw, plank, spring, mushroom (decoy) | (a) Seesaw flings the seed into the bucket. (b) Angled spring jumps the ravine. | Plank too short; seesaw too far back |
 | 5 | Snip! | critters | Snip cuts ropes | Plank ×2, fan | (a) Plank bridges Snip's gap so he reaches the rope. (b) Fan blows Snip across. | Snip falls through the gap |
 | 6 | Counting Seeds | balance | Weight adds up (3 seeds) | Funnel, bouncy cap, spring | (a) Funnel catches all three. (b) Cap tilted −55° bounces them back in. | Flat cap; spring |
