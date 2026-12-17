@@ -13,7 +13,12 @@
       "type": "string",
       "minLength": 1
     },
-    "hints": { "type": "string", "minLength": 1, "maxLength": 140, "pattern": "^[^\r\n]*\\S[^\r\n]*$" },
+    "hints": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 140,
+      "pattern": "^[^\r\n]*\\S[^\r\n]*$"
+    },
     "intro_text": {
       "type": "string"
     },
@@ -88,7 +93,50 @@
               "thorns",
               "log",
               "bloom_switch",
-              "light"
+              "light",
+              "seed",
+              "stone",
+              "acorn",
+              "puffball",
+              "dewdrop",
+              "crate",
+              "bucket",
+              "balloon",
+              "windmill",
+              "drive_band",
+              "conveyor",
+              "gear",
+              "trapdoor",
+              "funnel",
+              "sticky_sap",
+              "leaf_glider",
+              "ember_lantern",
+              "fuse_vine",
+              "button",
+              "slingshot_flower",
+              "bouncy_cap",
+              "brittle_branch",
+              "shadow_moss",
+              "music_box",
+              "light_button",
+              "perch",
+              "leaf_ferry",
+              "drawbridge",
+              "hollow_log",
+              "hatch",
+              "snip",
+              "nutkin",
+              "hoot",
+              "shelly",
+              "croak",
+              "wick_light",
+              "plank",
+              "spring",
+              "fan",
+              "lantern_weight",
+              "glow_mushroom",
+              "pulley",
+              "rope"
             ]
           },
           "path": {
@@ -109,7 +157,9 @@
           },
           "range": {
             "type": "array",
-            "items": { "type": "number" },
+            "items": {
+              "type": "number"
+            },
             "minItems": 2,
             "maxItems": 2
           },
@@ -130,6 +180,55 @@
           },
           "y": {
             "type": "number"
+          },
+          "rotation": {
+            "type": "number"
+          },
+          "knobs": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "from": {
+            "type": "string",
+            "minLength": 1
+          },
+          "to": {
+            "type": "string",
+            "minLength": 1
+          },
+          "via": {
+            "type": "string",
+            "minLength": 1
+          },
+          "facing": {
+            "enum": [
+              "left",
+              "right"
+            ]
+          },
+          "load": {
+            "enum": [
+              "seed",
+              "stone",
+              "acorn",
+              "puffball",
+              "dewdrop",
+              "crate"
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 40
+          },
+          "threshold": {
+            "type": "number",
+            "minimum": 0
+          },
+          "cuttable": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -218,7 +317,37 @@
               "lantern_weight",
               "glow_mushroom",
               "pulley",
-              "rope"
+              "rope",
+              "seed",
+              "stone",
+              "acorn",
+              "puffball",
+              "dewdrop",
+              "crate",
+              "bucket",
+              "balloon",
+              "windmill",
+              "drive_band",
+              "conveyor",
+              "gear",
+              "trapdoor",
+              "funnel",
+              "sticky_sap",
+              "leaf_glider",
+              "ember_lantern",
+              "fuse_vine",
+              "button",
+              "slingshot_flower",
+              "bouncy_cap",
+              "brittle_branch",
+              "shadow_moss",
+              "music_box",
+              "light_button",
+              "perch",
+              "leaf_ferry",
+              "seesaw",
+              "bellows",
+              "pressure_plate"
             ]
           },
           "count": {
@@ -263,7 +392,37 @@
               "lantern_weight",
               "glow_mushroom",
               "pulley",
-              "rope"
+              "rope",
+              "seed",
+              "stone",
+              "acorn",
+              "puffball",
+              "dewdrop",
+              "crate",
+              "bucket",
+              "balloon",
+              "windmill",
+              "drive_band",
+              "conveyor",
+              "gear",
+              "trapdoor",
+              "funnel",
+              "sticky_sap",
+              "leaf_glider",
+              "ember_lantern",
+              "fuse_vine",
+              "button",
+              "slingshot_flower",
+              "bouncy_cap",
+              "brittle_branch",
+              "shadow_moss",
+              "music_box",
+              "light_button",
+              "perch",
+              "leaf_ferry",
+              "seesaw",
+              "bellows",
+              "pressure_plate"
             ]
           },
           "x": {
@@ -271,6 +430,71 @@
           },
           "y": {
             "type": "number"
+          },
+          "rotation": {
+            "type": "number"
+          },
+          "knobs": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "from": {
+            "type": "string",
+            "minLength": 1
+          },
+          "to": {
+            "type": "string",
+            "minLength": 1
+          },
+          "via": {
+            "type": "string",
+            "minLength": 1
+          },
+          "facing": {
+            "enum": [
+              "left",
+              "right"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "load": {
+            "enum": [
+              "seed",
+              "stone",
+              "acorn",
+              "puffball",
+              "dewdrop",
+              "crate"
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 40
+          },
+          "threshold": {
+            "type": "number",
+            "minimum": 0
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cuttable": {
+            "type": "boolean"
+          },
+          "width": {
+            "type": "number",
+            "minimum": 0
+          },
+          "height": {
+            "type": "number",
+            "minimum": 0
           }
         },
         "required": [
@@ -324,7 +548,37 @@
                     "lantern_weight",
                     "glow_mushroom",
                     "pulley",
-                    "rope"
+                    "rope",
+                    "seed",
+                    "stone",
+                    "acorn",
+                    "puffball",
+                    "dewdrop",
+                    "crate",
+                    "bucket",
+                    "balloon",
+                    "windmill",
+                    "drive_band",
+                    "conveyor",
+                    "gear",
+                    "trapdoor",
+                    "funnel",
+                    "sticky_sap",
+                    "leaf_glider",
+                    "ember_lantern",
+                    "fuse_vine",
+                    "button",
+                    "slingshot_flower",
+                    "bouncy_cap",
+                    "brittle_branch",
+                    "shadow_moss",
+                    "music_box",
+                    "light_button",
+                    "perch",
+                    "leaf_ferry",
+                    "seesaw",
+                    "bellows",
+                    "pressure_plate"
                   ]
                 },
                 "x": {
@@ -366,6 +620,40 @@
                 "via": {
                   "type": "string",
                   "minLength": 1
+                },
+                "load": {
+                  "enum": [
+                    "seed",
+                    "stone",
+                    "acorn",
+                    "puffball",
+                    "dewdrop",
+                    "crate"
+                  ]
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 40
+                },
+                "threshold": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "target": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "cuttable": {
+                  "type": "boolean"
+                },
+                "width": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "height": {
+                  "type": "number",
+                  "minimum": 0
                 }
               },
               "required": [
@@ -403,7 +691,25 @@
                     "stop",
                     "action",
                     "exit",
-                    "cut"
+                    "cut",
+                    "nudge",
+                    "aim"
+                  ]
+                },
+                "angle": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 180
+                },
+                "power": {
+                  "type": "number",
+                  "minimum": 0.25,
+                  "maximum": 1.5
+                },
+                "direction": {
+                  "enum": [
+                    -1,
+                    1
                   ]
                 }
               },
@@ -456,7 +762,37 @@
                     "lantern_weight",
                     "glow_mushroom",
                     "pulley",
-                    "rope"
+                    "rope",
+                    "seed",
+                    "stone",
+                    "acorn",
+                    "puffball",
+                    "dewdrop",
+                    "crate",
+                    "bucket",
+                    "balloon",
+                    "windmill",
+                    "drive_band",
+                    "conveyor",
+                    "gear",
+                    "trapdoor",
+                    "funnel",
+                    "sticky_sap",
+                    "leaf_glider",
+                    "ember_lantern",
+                    "fuse_vine",
+                    "button",
+                    "slingshot_flower",
+                    "bouncy_cap",
+                    "brittle_branch",
+                    "shadow_moss",
+                    "music_box",
+                    "light_button",
+                    "perch",
+                    "leaf_ferry",
+                    "seesaw",
+                    "bellows",
+                    "pressure_plate"
                   ]
                 },
                 "x": {
@@ -498,6 +834,40 @@
                 "via": {
                   "type": "string",
                   "minLength": 1
+                },
+                "load": {
+                  "enum": [
+                    "seed",
+                    "stone",
+                    "acorn",
+                    "puffball",
+                    "dewdrop",
+                    "crate"
+                  ]
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 40
+                },
+                "threshold": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "target": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "cuttable": {
+                  "type": "boolean"
+                },
+                "width": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "height": {
+                  "type": "number",
+                  "minimum": 0
                 }
               },
               "required": [
@@ -535,7 +905,25 @@
                     "stop",
                     "action",
                     "exit",
-                    "cut"
+                    "cut",
+                    "nudge",
+                    "aim"
+                  ]
+                },
+                "angle": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 180
+                },
+                "power": {
+                  "type": "number",
+                  "minimum": 0.25,
+                  "maximum": 1.5
+                },
+                "direction": {
+                  "enum": [
+                    -1,
+                    1
                   ]
                 }
               },
@@ -597,6 +985,11 @@
         "null",
         "string"
       ]
+    },
+    "nudges": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 50
     }
   },
   "required": [

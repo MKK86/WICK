@@ -1,3 +1,6 @@
+import { anchors, cablePiece, wire } from "../src/engine/connect";
+import { loose } from "../src/parts/loose";
+import { tolerance } from "./design";
 import { fork } from "node:child_process";
 import { availableParallelism } from "node:os";
 import { globSync, mkdirSync, writeFileSync } from "node:fs";
@@ -17,6 +20,7 @@ function replay(l: Level, s: Solution) {
     sim.step();
     sim.events = [];
     if (
+      !sim.toys &&
       sim.people.every((a) => a.waiting || a.home) &&
       (!sim.pip || sim.pip.home) &&
       !sim.approaching &&
@@ -37,6 +41,42 @@ function* search(l: Level) {
     items = l.tray.flatMap((t) => Array.from({ length: t.count }, () => t)),
     taps = [[], ...l.solutions.map((s) => s.taps)];
   const choice = <T>(a: T[]) => a[Math.floor(rand() * a.length)];
+  for (const plan of [{ name: "empty", parts: [], taps: [] }, ...l.solutions]) {
+    const fixed = anchors(l.fixed, plan.parts, "rope");
+    if ((l.nudges ?? 1) > 0)
+      for (const obj of fixed.filter((a) => loose[a.type])) {
+        for (const direction of [-1, 1])
+          yield {
+            ...plan,
+            taps: [
+              ...plan.taps.filter((t) => t.action !== "nudge"),
+              {
+                action: "nudge",
+                target: obj.id,
+                direction,
+                at: "build" as const,
+              },
+            ],
+          };
+      }
+    for (const entry of l.tray.filter((a) => wire(a.part))) {
+      const nodes = anchors(l.fixed, plan.parts, entry.part);
+      for (let i = 0; i < nodes.length; i++)
+        for (let j = i + 1; j < nodes.length; j++) {
+          for (const via of [
+            undefined,
+            ...nodes.filter((a) => a.type === "pulley").map((a) => a.id),
+          ]) {
+            const c = cablePiece(nodes, entry.part, nodes[i], nodes[j], via);
+            if (c)
+              yield {
+                ...plan,
+                parts: [...plan.parts.filter((a) => a.part !== entry.part), c],
+              };
+          }
+        }
+    }
+  }
   for (let s of l.solutions)
     for (let i = 0; i < s.parts.length; i++)
       yield { ...s, parts: s.parts.filter((_, k) => k !== i) };
@@ -74,7 +114,25 @@ function* search(l: Level) {
         p.knobs ??= {};
         p.knobs[key] = +(a + (b - a) * rand()).toFixed(2);
       }
-      if (position(l, parts, p)) parts.push(p);
+      if (wire(p.part)) {
+        const nodes = anchors(l.fixed, parts, p.part);
+        if (nodes.length < 2) continue;
+        const line = cablePiece(
+          nodes,
+          p.part,
+          choice(nodes),
+          choice(nodes),
+          nodes.find((a) => a.type === "pulley")?.id,
+        );
+        if (!line) continue;
+        p = line;
+      }
+      if (position(l, parts, p))
+        parts.push(
+          wire(p.part) || l.tray.some((t) => wire(t.part))
+            ? { ...p, id: "search" + parts.length }
+            : p,
+        );
     }
     yield { parts, taps: choice(taps), name: "search" };
   }
@@ -135,7 +193,15 @@ function testLevel(l: Level) {
       fail(String(e));
     }
   };
-  l.solutions.forEach((s) => attempt(s, true));
+  const rates = l.solutions.map((s) => {
+    attempt(s, true);
+    const rate = tolerance(l, s);
+    if (rate < 70) {
+      failed = true;
+      passed = false;
+    }
+    return s.name + " " + rate + "%";
+  });
   l.must_fail.forEach((s) => attempt(s, false));
   for (let s of search(l)) attempt(s);
   if (!l.solutions.length || best > l.par_parts) {
@@ -163,6 +229,8 @@ function testLevel(l: Level) {
       best +
       " / " +
       l.par_parts +
+      " | " +
+      rates.join(", ") +
       " |",
   };
 }
@@ -215,8 +283,8 @@ async function run() {
       "",
       "## " + world,
       "",
-      "| Level | Replay | Attempts / unique | Best / par |",
-      "|---|---|---|---|",
+      "| Level | Replay | Attempts / unique | Best / par | Tolerance (20 variations each) |",
+      "|---|---|---|---|---|",
     );
     let notes: string[] = [];
     for (let l of levels) {

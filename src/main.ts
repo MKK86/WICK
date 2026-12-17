@@ -1,3 +1,9 @@
+import { lineDistance } from "./engine/toybox";
+import { snap } from "./engine/drop";
+import { anchors, wire, nearestAnchor, cablePiece } from "./engine/connect";
+import { loose } from "./parts/loose";
+import { cableGuide } from "./game/toys";
+import type { Fixture } from "./engine/types";
 import { viewport, toWorld, fullScreenControl } from "./game/viewport";
 import { Workshop } from "./editor/workshop";
 let editor: Workshop | undefined;
@@ -57,6 +63,19 @@ let level: Level,
   ok = false,
   idx = 0,
   uid = 0;
+let cable = "",
+  startAnchor: Fixture | undefined,
+  via: Fixture | undefined,
+  aiming: Fixture | undefined;
+let missed: Piece | undefined,
+  failMs = 0;
+function dropTool() {
+  cable = "";
+  startAnchor = via = aiming = undefined;
+}
+function available() {
+  return anchors(level.fixed, plan.parts, cable);
+}
 let timeout = 0,
   lastIdle = -1,
   lastBreath = -1;
@@ -109,6 +128,7 @@ function openLevel(l: Level, index = 0) {
   example = undefined;
   demo = undefined;
   level = l;
+  missed = undefined;
   sound.enter(l);
   idx = index;
   fails = 0;
@@ -140,6 +160,8 @@ function reset() {
     }
   }
   dialog.close();
+  dropTool();
+  failMs = 0;
   build = true;
   paused = ended = false;
   victoryTicks = 0;
@@ -158,6 +180,8 @@ function play() {
   if (!build) return reset();
   sound.play("play");
   if (plan.parts.some((q) => q.part === "fan")) sound.play("fan");
+  dropTool();
+  missed = undefined;
   example = undefined;
   locked = solve;
   build = false;
@@ -301,7 +325,9 @@ function controls() {
   let tools = el("tools"),
     tray = el("tray"),
     move = el("move");
-  for (let h of [tools, tray, move, el("knobs")]) h.replaceChildren();
+  document.body.classList.toggle("running", !build);
+  for (let h of [tools, move, el("knobs")]) h.replaceChildren();
+  if (build) tray.replaceChildren();
   el("menu").hidden = !!demo;
   if (demo) {
     button(tools, "End preview", stopDemo, true);
@@ -324,7 +350,7 @@ function controls() {
       icon.height = 84;
       const ctx = icon.getContext("2d")!;
       ctx.scale(0.68, 0.68);
-      if (row.part === "rope") {
+      if (wire(row.part)) {
         ctx.strokeStyle = "#ffda91";
         ctx.lineWidth = 7;
         ctx.beginPath();
@@ -342,7 +368,8 @@ function controls() {
             },
             0,
           );
-        const sprite = textures[row.part];
+        const sprite =
+          textures[row.part] ?? textures["assets/toybox/things.png"];
         if (sprite && !sprite.complete)
           sprite.addEventListener("load", renderPart, { once: true });
         else renderPart();
@@ -352,6 +379,14 @@ function controls() {
       b.style.opacity = count ? "1" : ".45";
       b.onpointerdown = (e) => {
         if (!count) return;
+        dropTool();
+        if (wire(row.part)) {
+          cable = row.part;
+          say(
+            "Drag between glowing anchors. Pass over a pulley to route a rope.",
+          );
+          return;
+        }
         sound.play("pick");
         selected = -1;
         drag = { part: row.part, id: "p" + ++uid, ...world(e) };
@@ -385,24 +420,33 @@ function controls() {
         paused = !paused;
         controls();
       });
-      button(move, speed + "×", () => {
-        speed = speed === 1 ? 2 : speed === 2 ? 0.25 : 1;
-        controls();
-      });
-      timeline = document.createElement("input");
-      timeline.type = "range";
-      timeline.min = "0";
-      timeline.max = String(furthest);
-      timeline.value = String(scene.tick);
-      timeline.ariaLabel = "Rewind";
-      timeline.oninput = () => {
-        paused = true;
-      };
-      timeline.onchange = () => seek(+timeline.value);
-      tools.append(timeline);
+      if (paused) {
+        button(move, speed + "×", () => {
+          speed = speed === 1 ? 2 : speed === 2 ? 0.25 : 1;
+          controls();
+        });
+        timeline = document.createElement("input");
+        timeline.type = "range";
+        timeline.min = "0";
+        timeline.max = String(furthest);
+        timeline.value = String(scene.tick);
+        timeline.ariaLabel = "Rewind";
+        timeline.oninput = () => {
+          paused = true;
+        };
+        timeline.onchange = () => seek(+timeline.value);
+        tools.append(timeline);
+      }
     }
     button(tools, "↻", reset, true);
   }
+}
+function removePart(index: number) {
+  const id = plan.parts[index].id;
+  plan.parts = plan.parts.filter(
+    (q) => ![q.id, q.from, q.to, q.via].includes(id),
+  );
+  plan.taps = plan.taps.filter((t) => t.target !== id);
 }
 function knobs(i: number) {
   let p = plan.parts[i],
@@ -458,7 +502,7 @@ function knobs(i: number) {
       k.append(range);
     }
   }
-  if (["fan", "spring"].includes(p.part))
+  if (["fan", "spring", "conveyor", "bellows"].includes(p.part))
     button(k, "Flip", () => {
       remember();
       p.facing = p.facing === "left" ? "right" : "left";
@@ -466,7 +510,7 @@ function knobs(i: number) {
     });
   button(k, "Remove", () => {
     remember();
-    plan.parts.splice(i, 1);
+    removePart(i);
     refresh();
   });
   button(k, "Done", () => k.replaceChildren());
@@ -494,7 +538,17 @@ window.addEventListener("pointerdown", (e) => {
   if (target.x < 0 || target.x > 1920 || target.y < 0 || target.y > 1080)
     return;
   paint.tap();
+  if (editor?.editing && wire(editor.kind.value)) cable = editor.kind.value;
+  if (build && cable) {
+    startAnchor = nearestAnchor(available(), target);
+    if (!startAnchor) {
+      dropTool();
+      say("Connection cancelled.");
+    }
+    return;
+  }
   if (editor?.editing) {
+    dropTool();
     editor.place(target);
     return;
   }
@@ -503,6 +557,19 @@ window.addEventListener("pointerdown", (e) => {
     (28 * view.w) / e.target.getBoundingClientRect().width,
   );
   if (build) {
+    const picked = scene.toys?.nodes.find(
+      (a) =>
+        distance(a, target) < radius &&
+        (loose[a.type] || a.type === "slingshot_flower"),
+    );
+    if (picked?.type === "slingshot_flower") {
+      aiming = picked;
+      return;
+    }
+    if (picked && level.fixed.some((q) => q.id === picked.id)) {
+      markNudge(picked.id);
+      return;
+    }
     selected = plan.parts.findIndex((p) => distance(p, target) < radius);
     if (selected >= 0) {
       origin = target;
@@ -552,29 +619,31 @@ window.addEventListener("pointerdown", (e) => {
       if (!scene.owner) say("Try the weight on the hook.");
       return;
     }
-    for (let p of scene.parts)
-      if (p.cuttable && distance(p, target) < radius)
-        input({ target: p.id!, action: "cut" });
+    const rope = scene.toys?.nodes.find(
+      (a) =>
+        a.type === "rope" &&
+        a.cuttable &&
+        scene.toys!.live(a) &&
+        lineDistance(scene.toys!.cable(a), target) < radius,
+    );
+    if (rope) input({ target: rope.id, action: "cut" });
   }
 });
+function markNudge(id: string) {
+  const taps = plan.taps.filter((a) => a.action === "nudge");
+  const prior = taps.find((t) => t.target === id);
+  if (!prior && taps.length >= (level.nudges ?? 1))
+    return say("Nudge limit reached. Tap the marked object to clear it.");
+  remember();
+  if (prior) plan.taps = plan.taps.filter((t) => t !== prior);
+  else plan.taps.push({ at: "build", target: id, action: "nudge" });
+  refresh();
+}
 function updateDrag(e: PointerEvent) {
   let q = world(e);
   if (!drag) return;
   Object.assign(drag, q);
-  if (level.placement === "slots") {
-    let s = level.slots?.find(
-      (s) => s.part === drag!.part && distance(s, q) < 150,
-    );
-    if (s) Object.assign(drag, s);
-  } else
-    for (let t of level.terrain)
-      t.points.forEach(([x, y], i) => {
-        let [u, v] = t.points[(i + 1) % t.points.length];
-        if (u > x && q.x >= x && q.x <= u) {
-          let h = y + ((v - y) * (q.x - x)) / (u - x);
-          if (Math.abs(h - q.y) < 60) drag!.y = h;
-        }
-      });
+  snap(level, drag);
   ok = position(
     level,
     plan.parts.filter((_, i) => i !== selected),
@@ -583,42 +652,79 @@ function updateDrag(e: PointerEvent) {
 }
 window.addEventListener("pointermove", (e) => {
   if (!level || dialog.open || demo) return;
+  if (aiming) {
+    const q = world(e);
+    aiming.knobs = {
+      ...aiming.knobs,
+      power: clamp(distance(aiming, q) / 240, 0.25, 1.5),
+      angle: clamp(
+        (Math.atan2(q.y - aiming.y, aiming.x - q.x) * 180) / Math.PI,
+        0,
+        180,
+      ),
+    };
+    return;
+  }
+  if (cable && startAnchor)
+    via =
+      nearestAnchor(
+        available().filter((o) => o.type === "pulley"),
+        world(e),
+      ) ?? via;
   if (!drag) target = world(e);
   else updateDrag(e);
 });
 window.addEventListener("pointercancel", () => {
   fingers.clear();
+  dropTool();
   drag = undefined;
   if (scene?.move) action("stop");
 });
 window.addEventListener("pointerup", (e) => {
   fingers.delete(e.pointerId);
   if (scene?.move) action("stop");
+  if (aiming) {
+    const aim = aiming;
+    dropTool();
+    input({
+      target: aim.id,
+      action: "aim",
+      angle: aim.knobs?.angle ?? 45,
+      power: aim.knobs?.power ?? 1,
+    });
+    return;
+  }
+  if (cable && startAnchor) {
+    const link = cablePiece(available(), cable, startAnchor, world(e), via?.id);
+    dropTool();
+    if (!link) return say("Drag to a different anchor.");
+    const id = "p" + ++uid;
+    if (editor?.editing) {
+      editor.link({ ...link, id, type: link.part });
+      return;
+    }
+    if (!position(level, plan.parts, link)) return say("Check the anchors.");
+    remember();
+    plan.parts.push({ ...link, id });
+    refresh();
+    return;
+  }
   if (!drag) return;
   updateDrag(e);
   let p = drag;
   drag = undefined;
-  if (origin && distance(origin, world(e)) < 34) return knobs(selected);
+  if (origin && distance(origin, world(e)) < 34) {
+    if (loose[p.part] && p.id) markNudge(p.id);
+    else knobs(selected);
+    return;
+  }
   if (selected >= 0 && e.clientY >= el("tray").getBoundingClientRect().top) {
     remember();
-    plan.parts.splice(selected, 1);
+    removePart(selected);
     refresh();
     return;
   }
   if (!ok) return say("Choose a matching slot or a clear surface.");
-  if (p.part === "rope") {
-    let list = [
-      ...level.fixed.filter((o) => o.type === "hook"),
-      ...plan.parts.filter((o) =>
-        ["plank", "pulley", "lantern_weight"].includes(o.part),
-      ),
-    ].sort((a, b) => distance(a, p) - distance(b, p));
-    let ends = list.filter((a) => !("part" in a) || a.part !== "pulley");
-    if (ends.length < 2) return say("Place two anchors first.");
-    p.from = ends[0].id;
-    p.to = ends[1].id;
-    p.via = list.find((a) => "part" in a && a.part === "pulley")?.id;
-  }
   remember();
   if (selected >= 0) plan.parts[selected] = p;
   else plan.parts.push(p);
@@ -707,6 +813,15 @@ function finish() {
     dialog.append(line);
   }
   if (!win) {
+    missed = scene.failure?.closest;
+    if (missed) {
+      const clue = document.createElement("p");
+      clue.textContent =
+        "Try adjusting the highlighted " +
+        missed.part.replaceAll("_", " ") +
+        ".";
+      dialog.append(clue);
+    }
     ghost = paths;
     fails++;
     offerHints(dialog);
@@ -728,7 +843,23 @@ function finish() {
 dialog.oncancel = (e) => {
   if (ended) e.preventDefault();
 };
+const capture = import.meta.env.DEV
+  ? (
+      window as Window & {
+        __wickShot?: {
+          level: Level;
+          plan: Solution;
+          seconds?: number;
+          placed: boolean;
+        };
+      }
+    ).__wickShot
+  : undefined;
 function draw(t: number, delta: number) {
+  if (capture) {
+    delta = 0;
+    t = 1200 + (capture.seconds ?? 0) * 1000;
+  }
   if (!level || dialog.open || document.hidden) return;
   if (demo) return drawDemo(t, delta);
   if (build && Math.floor(t / 11000) !== lastIdle) {
@@ -821,7 +952,20 @@ function draw(t: number, delta: number) {
     116,
     43,
   );
-  if (!ended && (scene.status === "fail" || victoryTicks >= cheerTicks))
+  if (build && missed) {
+    paint.glow(missed.x, missed.y, 125, "#ffab40");
+    paint.text("↓", missed.x, missed.y - 82, 72);
+  }
+  if (cable && build)
+    cableGuide(
+      paint,
+      available(),
+      [startAnchor, via, target].flatMap((a) =>
+        a ? [[a.x, a.y] as Point] : [],
+      ),
+    );
+  if (scene.status === "fail") failMs += delta;
+  if (!capture && !ended && (failMs >= 750 || victoryTicks >= cheerTicks))
     finish();
 }
 fullScreenControl();
@@ -860,7 +1004,32 @@ new Phaser.Game({
       const observer = new ResizeObserver(resize);
       observer.observe(main);
       this.events.once("shutdown", () => observer.disconnect());
-      if (levels.length && location.pathname.startsWith("/editor")) {
+      if (capture) {
+        openLevel(capture.level);
+        if (capture.placed) plan = capture.plan;
+        refresh();
+        el("toast").textContent = "";
+        if (capture.seconds !== undefined) {
+          build = false;
+          const until = Math.round(capture.seconds * 120);
+          while (scene.tick < until && scene.status === "run") {
+            paint.motion.capture(scene);
+            scene.step();
+            scene.events = [];
+          }
+          controls();
+        }
+        draw(1200, 0);
+        Promise.allSettled(
+          [...new Set(Object.values(textures))].map((i) => i.decode()),
+        ).then(() => {
+          requestAnimationFrame(() =>
+            requestAnimationFrame(
+              () => (document.body.dataset.captured = "yes"),
+            ),
+          );
+        });
+      } else if (levels.length && location.pathname.startsWith("/editor")) {
         editor = new Workshop(
           levels[
             Number(new URLSearchParams(location.search).get("level")) || 0

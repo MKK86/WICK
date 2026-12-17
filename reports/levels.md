@@ -3,11 +3,11 @@ Seed 9128. Free placement search is bounded. Repeated setups share cached result
 
 ## Test fixtures
 
-| Level | Replay | Attempts / unique | Best / par |
-|---|---|---|---|
-| fx-01 | pass | 2412 / 4 | 1 / 1 |
-| fx-02 | pass | 2441 / 52 | 1 / 1 |
-| fx-03 | pass | 2420 / 15 | 1 / 2 |
+| Level | Replay | Attempts / unique | Best / par | Tolerance (20 variations each) |
+|---|---|---|---|---|
+| fx-01 | pass | 2412 / 4 | 1 / 1 | Rescue Pip 100%, Simple bridge 100% |
+| fx-02 | pass | 2441 / 52 | 1 / 1 | Spring 100%, Fan 100%, Spring and glow 100% |
+| fx-03 | pass | 2420 / 15 | 1 / 2 | Lift and rescue 100%, Lift only 100% |
 
 ~~~
 Review fx-02 {"parts":[{"part":"spring","x":946,"y":780,"knobs":{"tension":1.12,"angle":30}},{"part":"fan","x":1120,"y":780,"knobs":{"tilt":-30,"strength":0.72}}],"taps":[],"name":"subset"}
@@ -30,23 +30,23 @@ Below par on fx-03 — check optional rescue cost.
 
 ## 01-dark-forest
 
-| Level | Replay | Attempts / unique | Best / par |
-|---|---|---|---|
-| 01-01 | pass | 2412 / 4 | 1 / 1 |
-| 01-02 | pass | 2411 / 8 | 1 / 1 |
-| 01-03 | pass | 2411 / 8 | 1 / 1 |
-| 01-04 | pass | 2412 / 4 | 1 / 1 |
-| 01-05 | pass | 2409 / 4 | 1 / 1 |
-| 01-06 | pass | 2410 / 1372 | 1 / 1 |
-| 01-07 | pass | 2408 / 821 | 1 / 1 |
-| 01-08 | pass | 2408 / 1180 | 1 / 1 |
-| 01-09 | pass | 2409 / 846 | 1 / 1 |
-| 01-10 | pass | 2411 / 1351 | 2 / 2 |
-| 01-11 | pass | 2408 / 1302 | 1 / 1 |
-| 01-12 | pass | 2408 / 1343 | 1 / 1 |
-| 01-13 | pass | 2412 / 1016 | 2 / 2 |
-| 01-14 | pass | 2410 / 1024 | 1 / 1 |
-| 01-15 | pass | 2414 / 1285 | 1 / 1 |
+| Level | Replay | Attempts / unique | Best / par | Tolerance (20 variations each) |
+|---|---|---|---|---|
+| 01-01 | pass | 2412 / 4 | 1 / 1 | Bridge and free Pip 100%, Bridge only 100% |
+| 01-02 | pass | 2411 / 8 | 1 / 1 | Bounce 100%, Bounce and free Pip 100% |
+| 01-03 | pass | 2411 / 8 | 1 / 1 | Blow across 100%, Blow across and free Pip 100% |
+| 01-04 | pass | 2412 / 4 | 1 / 1 | Hang the lantern 100%, Hang the lantern and free Pip 100% |
+| 01-05 | pass | 2409 / 4 | 1 / 1 | Light the way 100% |
+| 01-06 | pass | 2410 / 1372 | 1 / 1 | Long plank 100%, Spring hop 100%, Gentle breeze 100%, Plank and Pip 100% |
+| 01-07 | pass | 2408 / 821 | 1 / 1 | Angled spring 95%, Rising wind 100%, Spring and Pip 95% |
+| 01-08 | pass | 2408 / 1180 | 1 / 1 | Spring over 100%, Wind over 100%, Spring over and Pip 100% |
+| 01-09 | pass | 2409 / 846 | 1 / 1 | One big glow 100%, Two small glows 100%, Big glow and Pip 100% |
+| 01-10 | pass | 2411 / 1351 | 2 / 2 | Plank then fan 85%, Plank then spring 100%, Spring then fan 80% |
+| 01-11 | pass | 2408 / 1302 | 1 / 1 | Sturdy bridge 80%, Long bridge 100%, Long bridge and Pip 100% |
+| 01-12 | pass | 2408 / 1343 | 1 / 1 | Weigh the plate 100%, Hang the hook 100%, Plate and Pip 100% |
+| 01-13 | pass | 2412 / 1016 | 2 / 2 | Plate and glow 100%, Hook and glow 100%, Hook, glow and Pip 100% |
+| 01-14 | pass | 2410 / 1024 | 1 / 1 | Hang the hook 100%, Trail of light 95%, Hook and Pip home 100% |
+| 01-15 | pass | 2414 / 1285 | 1 / 1 | Wake the beast 100%, Wake the beast and free Pip 100%, Gate and spring 100%, Gate and fan 85% |
 
 ~~~
 Review 01-06 {"parts":[{"part":"fan","x":753,"y":780,"facing":"right","knobs":{"strength":0.91}},{"part":"plank","x":1148,"y":780,"knobs":{"length":2.37}}],"taps":[],"name":"search"}

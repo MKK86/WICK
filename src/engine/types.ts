@@ -1,33 +1,29 @@
 export type Point = [number, number];
 export type XY = { x: number; y: number };
-export type Piece = XY & {
-  id?: string;
-  part: string;
-  knobs?: Record<string, number>;
-  rotation?: number;
-  facing?: string;
-  fragile?: boolean;
-  from?: string;
-  to?: string;
-  via?: string;
-  cuttable?: boolean;
-};
-export type Fixture = XY & {
-  id: string;
-  type: string;
-  width?: number;
-  height?: number;
-  path?: Point[];
-  chain_length?: number;
-  target?: string;
-  requires?: string;
-  color?: string;
-  landing?: Point;
-  range?: Point;
-  wait?: boolean;
-  auto?: string;
-};
+export type Piece = XY &
+  DeviceOptions & {
+    id?: string;
+    part: string;
+    fragile?: boolean;
+  };
+export type Fixture = XY &
+  DeviceOptions & {
+    id: string;
+    type: string;
+    path?: Point[];
+    chain_length?: number;
+    requires?: string;
+    color?: string;
+    landing?: Point;
+    range?: Point;
+    wait?: boolean;
+    auto?: string;
+  };
 export type Tap = {
+  angle?: number;
+  power?: number;
+  direction?: number;
+  load?: string;
   target: string;
   action?: string;
   at?: "build";
@@ -35,6 +31,7 @@ export type Tap = {
 };
 export type Solution = { name: string; parts: Piece[]; taps: Tap[] };
 export type Level = {
+  nudges?: number;
   id: string;
   title: string;
   intro_text: string;
@@ -56,4 +53,20 @@ export type Level = {
   must_fail: Solution[];
   background: { image?: string | null; scene: string };
   music_override?: string | null;
+};
+
+export type DeviceOptions = {
+  knobs?: Record<string, number>;
+  rotation?: number;
+  facing?: string;
+  target?: string;
+  width?: number;
+  height?: number;
+  from?: string;
+  to?: string;
+  via?: string;
+  threshold?: number;
+  load?: string;
+  count?: number;
+  cuttable?: boolean;
 };

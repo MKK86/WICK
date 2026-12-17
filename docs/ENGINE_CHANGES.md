@@ -83,3 +83,9 @@ Keep designing puzzles at 1920 × 1080. The camera now extends the scenery beyon
 ## Forest music
 
 Fixed per-level music paths play continuously. Only paths containing `<NN>` generate placeholder music. The 90-second forest master is a stereo reconstruction of the original five-beat theme at 80 BPM. The manual score in tools/forest_score.py renders to a new file without sampling the video. The loop wraps the last notes and the room response. Decoded sample length is exactly 3,969,000 stereo frames at 44.1 kHz.
+
+## World 1 v2 · Toybox
+
+- See section 11 of GAME_RULES.md for anchor conventions, trigger fields and physics. The same headless Sim drives the workshop, replays and phone. Use unique IDs, define endpoints before a wire, select rope or band and drag between highlighted anchors. Route a rope over a pulley by passing over it. Tap a loose object to toggle a BUILD nudge. Pull a flower back to aim.
+- `npm run sim -- 01-01 "Bridge only"` prints the timeline, losses, bucket totals, unused parts and win rate. The ID can instead be a path. Run `npm run test:levels` for repeated replay, seeded shortcuts (including wires and pushes), and the per-solution 70% tolerance gate in reports/levels.md.
+- For screenshots install Python Playwright (`python3 -m pip install playwright`, then `python3 -m playwright install chromium`), or set CHROME_PATH for an existing browser. `npm run shot -- 01-01` captures the empty BUILD state. Add a quoted solution name to see a built machine, then optionally a time in seconds to advance it. The renderer writes a 1920 × 1080 PNG under reports.

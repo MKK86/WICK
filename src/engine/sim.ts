@@ -1,3 +1,4 @@
+import { Toybox, isToy, width } from "./toybox";
 import { span } from "../parts/plank";
 import { launch } from "../parts/spring";
 import { wind } from "../parts/fan";
@@ -33,6 +34,23 @@ export const clamp = (n: number, a: number, b: number) =>
   Math.max(a, Math.min(n, b));
 export const distance = (a: XY, b: XY) => Math.hypot(a.x - b.x, a.y - b.y);
 export function position(level: Level, parts: Piece[], p: Piece) {
+  if (["rope", "drive_band"].includes(p.part)) {
+    const all = [...level.fixed, ...parts];
+    if (
+      !p.from ||
+      !p.to ||
+      p.from === p.to ||
+      ![p.from, p.to].every((id) => all.some((a) => a.id === id))
+    )
+      return false;
+    if (
+      p.via &&
+      !all.some(
+        (o) => o.id === p.via && ("part" in o ? o.part : o.type) === "pulley",
+      )
+    )
+      return false;
+  }
   let item = level.tray.find((t) => t.part === p.part);
   if (!item || parts.filter((a) => a.part === p.part).length >= item.count)
     return false;
@@ -41,7 +59,9 @@ export function position(level: Level, parts: Piece[], p: Piece) {
     p.x > 1920 ||
     p.y < 0 ||
     p.y > 1080 ||
-    parts.some((q) => distance(q, p) < 44 && p.part !== "rope")
+    parts.some(
+      (q) => distance(q, p) < 44 && !["rope", "drive_band"].includes(p.part),
+    )
   )
     return false;
   for (let [key, val] of Object.entries(p.knobs ?? {})) {
@@ -59,6 +79,8 @@ export function position(level: Level, parts: Piece[], p: Piece) {
   }
   if (level.placement === "slots")
     return !!level.slots?.some((s) => s.part === p.part && distance(p, s) < 1);
+  if (p.part === "glow_mushroom" && level.tray.some((t) => t.part === "rope"))
+    return true;
   if (["fan", "spring", "glow_mushroom"].includes(p.part))
     return level.terrain.some((t) =>
       t.points.some(
@@ -98,9 +120,32 @@ function walker(l: Level, index: number) {
     mass: weight(c.type),
   };
 }
-type Walker = ReturnType<typeof walker>;
+export type Walker = ReturnType<typeof walker>;
+const yReason = (p: Walker, objects: Fixture[]) =>
+  p.y > 1100
+    ? "fell into the pit"
+    : objects.some((o) => o.type === "thorns" && danger(p, o))
+      ? "hit thorns"
+      : "fell too far";
 export class Sim {
   phy = new Physics();
+  toys?: Toybox;
+  used = new Set<string>();
+  failure?: {
+    index: number;
+    reason: string;
+    x: number;
+    y: number;
+    tick: number;
+    closest?: Piece;
+  };
+  closest(p: XY) {
+    return this.parts
+      .filter((q) => q.part !== "rope")
+      .sort(
+        (a, b) => distance(this.coord(a), p) - distance(this.coord(b), p),
+      )[0];
+  }
   tick = 0;
   status: "run" | "win" | "fail" = "run";
   people: Walker[];
@@ -133,11 +178,27 @@ export class Sim {
       ...a,
       id: a.id ?? "piece" + i,
     }));
+    const enhanced =
+      this.objects.some(
+        (n) =>
+          isToy(n.type) ||
+          [
+            "rope",
+            "plank",
+            "seesaw",
+            "spring",
+            "fan",
+            "lantern_weight",
+            "glow_mushroom",
+            "pulley",
+          ].includes(n.type) ||
+          (n.type === "bellows" && !n.target),
+      ) || this.parts.some((n) => isToy(n.part) || n.part === "rope");
     const ph = this.phy;
     for (const t of level.terrain) ph.terrain(t.points);
     for (let o of this.objects) {
       if (["hook", "gate"].includes(o.type)) ph.box(o.id, o.x, o.y, 4, 4);
-      if (o.type === "seesaw") {
+      if (o.type === "seesaw" && !enhanced) {
         const pivot = ph.world.createBody({ position: vector(o.x, o.y) }),
           board = ph.box(o.id, o.x, o.y + 10, o.width ?? 360, 20, 2);
         ph.world.createJoint(
@@ -169,6 +230,7 @@ export class Sim {
         );
         const body = ph.box(id, p.x, p.y, 49, 60, 3);
         if (hook && loaded(body.getMass())) {
+          this.used.add(id);
           this.trigger(hook);
           const anchor = ph.bodies.get(hook.id)!;
           ph.world.createJoint(
@@ -183,11 +245,18 @@ export class Sim {
         }
       }
     }
-    for (const p of this.parts.filter((p) => p.part === "rope")) {
+    if (enhanced) this.toys = new Toybox(this);
+    for (const p of [
+      ...this.parts.filter((p) => p.part === "rope"),
+      ...this.objects.filter((o) => o.type === "rope"),
+    ]) {
       let a = ph.bodies.get(p.from!),
         b = ph.bodies.get(p.to!),
         wheel = ph.bodies.get(p.via!);
-      if (!a || !b || a === b) continue;
+      if (!a || !b || a === b || (!a.isDynamic() && !b.isDynamic())) continue;
+      // A raised deck has no collision fixture, but its rope anchor stays active.
+      if (a.isStatic()) a = ph.world.createBody({ position: a.getPosition() });
+      if (b.isStatic()) b = ph.world.createBody({ position: b.getPosition() });
       let x = a.getPosition(),
         y = b.getPosition(),
         v = wheel?.getPosition();
@@ -249,6 +318,7 @@ export class Sim {
     this.events.push("jar", "moth_free");
   }
   input(t: Tap) {
+    this.toys?.input(t);
     const o = this.objects.find((f) => f.id === t.target);
     if (o?.type === "moth_jar" && !o.auto) this.release(o);
     if (t.at === "build") return;
@@ -324,9 +394,17 @@ export class Sim {
       ...this.objects.filter((o) =>
         ["burrow", "bloom_switch", "light"].includes(o.type),
       ),
-      ...this.parts.filter((o) =>
-        ["glow_mushroom", "lantern_weight"].includes(o.part),
-      ),
+      ...(this.toys
+        ? this.toys.nodes
+            .filter(
+              (o) =>
+                this.toys!.live(o) &&
+                ["glow_mushroom", "lantern_weight"].includes(o.type),
+            )
+            .map((o) => ({ ...o, ...this.coord(o) }))
+        : this.parts.filter((o) =>
+            ["glow_mushroom", "lantern_weight"].includes(o.part),
+          )),
     ].filter((o) => !p.visited.includes(o.id!));
     const candidates = lights.map((o) => ("part" in o ? this.coord(o) : o));
     const index = nearest(p, candidates)!;
@@ -335,6 +413,7 @@ export class Sim {
     const dest = candidates[index];
     let r = distance(p, dest);
     if (r <= 3) {
+      this.used.add(q.id!);
       p.visited.push(q.id!);
       p.rest = 120;
       p.home = "type" in q && q.type === "burrow";
@@ -365,34 +444,40 @@ export class Sim {
       this.events.push("plank");
       this.trigger(this.log);
     }
-    for (const p of this.parts)
-      if (p.part === "fan" || p.part === "spring")
-        for (const [id, b] of this.phy.bodies) {
-          if (!b.isDynamic() || this.objects.some((o) => o.id === id)) continue;
-          const q = { x: b.getPosition().x * 120, y: b.getPosition().y * 120 },
-            s = p.facing === "left" ? -1 : 1;
-          if (p.part === "fan") {
-            let v = wind(
-              (q.x - p.x) * s,
-              q.y - p.y,
-              p.knobs?.strength ?? 1,
-              p.knobs?.tilt ?? 0,
-              b.getMass(),
-            );
-            if (v) b.applyForceToCenter(vector(v * s * 2, -gravity), true);
-          } else if (distance(p, q) < 75 && b.getLinearVelocity().y >= 0) {
-            let a = launch(
-              p.knobs?.tension ?? 1,
-              p.knobs?.angle ?? 0,
-              b.getMass(),
-              s,
-            );
-            b.setLinearVelocity(vector(a.vx, a.vy));
+    this.toys?.before();
+    if (!this.toys)
+      for (const p of this.parts)
+        if (p.part === "fan" || p.part === "spring")
+          for (const [id, b] of this.phy.bodies) {
+            if (!b.isDynamic() || this.objects.some((o) => o.id === id))
+              continue;
+            const q = {
+                x: b.getPosition().x * 120,
+                y: b.getPosition().y * 120,
+              },
+              s = p.facing === "left" ? -1 : 1;
+            if (p.part === "fan") {
+              let v = wind(
+                (q.x - p.x) * s,
+                q.y - p.y,
+                p.knobs?.strength ?? 1,
+                p.knobs?.tilt ?? 0,
+                b.getMass(),
+              );
+              if (v) b.applyForceToCenter(vector(v * s * 2, -gravity), true);
+            } else if (distance(p, q) < 75 && b.getLinearVelocity().y >= 0) {
+              let a = launch(
+                p.knobs?.tension ?? 1,
+                p.knobs?.angle ?? 0,
+                b.getMass(),
+                s,
+              );
+              b.setLinearVelocity(vector(a.vx, a.vy));
+            }
           }
-        }
     this.phy.step();
     for (const o of this.objects) {
-      if (o.type === "pressure_plate" && !this.active.has(o.id)) {
+      if (!this.toys && o.type === "pressure_plate" && !this.active.has(o.id)) {
         const mass =
           this.parts.filter(
             (p) =>
@@ -400,6 +485,9 @@ export class Sim {
           ).length * 3;
         if (pressed(mass)) {
           this.trigger(o);
+          for (const q of this.parts)
+            if (q.part === "lantern_weight" && distance(this.coord(q), o) <= 50)
+              this.used.add(q.id!);
           this.events.push("plate");
         }
       }
@@ -426,8 +514,18 @@ export class Sim {
               ? "bump"
               : "land";
       }
+      if (key === "lost" && !this.failure)
+        this.failure = {
+          index: p.index,
+          reason: yReason(p, this.objects),
+          x: p.x,
+          y: p.y,
+          tick: this.tick,
+          closest: this.closest(p),
+        };
       this.events.push(key + ":" + p.index);
     };
+    if (this.toys?.walk(p)) return;
     if (this.tick === p.start) emit("spawn");
     if (p.tube) {
       let t = (this.tick - p.entry) / HZ,
@@ -475,6 +573,7 @@ export class Sim {
       )
         blocked = true;
       if (
+        !this.toys &&
         o.type === "pressure_plate" &&
         distance(p, o) < 50 &&
         pressed(p.mass) &&
@@ -487,8 +586,12 @@ export class Sim {
       if (
         o.type === "dark_zone" &&
         inside(p, o) &&
+        !this.toys?.lit(p) &&
         !this.parts.some(
-          (q) => q.part === "glow_mushroom" && lit(p, q, q.knobs?.radius),
+          (q) =>
+            q.part === "glow_mushroom" &&
+            lit(p, q, q.knobs?.radius) &&
+            this.used.add(q.id!),
         )
       )
         stop = true;
@@ -500,7 +603,13 @@ export class Sim {
         p.x >= o.landing[0] - (o.width ?? 600) / 2 - 36 - p.index * 82
       )
         stop = true;
-      if (o.type === "bellows" && distance(o, p) < 37 && p.used !== o.id) {
+      if (
+        o.type === "bellows" &&
+        o.target &&
+        this.objects.some((t) => t.type === "tube" && t.id === o.target) &&
+        distance(o, p) < 37 &&
+        p.used !== o.id
+      ) {
         p.tube = this.objects.find((a) => a.id === o.target)!;
         p.used = o.id;
         p.origin = [p.x, p.y];
@@ -523,7 +632,12 @@ export class Sim {
       }
     }
     let windY: number | undefined;
-    for (const q of this.parts) {
+    if (this.toys && !p.air) p.vx += this.toys.speed(p);
+    for (const q of this.toys
+      ? this.toys.nodes
+          .filter((n) => ["fan", "spring"].includes(n.type))
+          .map((n) => ({ ...n, part: n.type }))
+      : this.parts) {
       let k = q.knobs ?? {},
         sign = q.facing === "left" ? -1 : 1;
       if (
@@ -538,6 +652,7 @@ export class Sim {
         p.used = q.id!;
         p.air = true;
         p.top = p.y;
+        this.used.add(q.id!);
         emit("spring");
         emit("whee");
       }
@@ -555,6 +670,7 @@ export class Sim {
             emit("whee");
             p.used = q.id!;
           }
+          this.used.add(q.id!);
           p.vx = v * sign;
           windY = v * Math.tan(((k.tilt ?? 0) * Math.PI) / 180);
         }
@@ -609,6 +725,7 @@ export class Sim {
     };
     for (let t of this.level.terrain)
       t.points.forEach((v, i) => edge(v, t.points[(i + 1) % t.points.length]));
+    this.toys?.floors(p, edge);
     for (const q of [...this.parts, ...this.objects]) {
       let kind = "part" in q ? q.part : q.type;
       if (kind === "log" && this.progress === 1 && this.log === q) {
@@ -620,10 +737,11 @@ export class Sim {
       if (!["plank", "seesaw"].includes(kind) || this.broken.has(q.id!))
         continue;
       let { x: cx, y: cy, angle } = this.coord(q),
-        w = ("part" in q ? span(q) : (q.width ?? 360)) / 2,
+        w = width({ ...q, type: kind, id: q.id! }) / 2,
         dx = w * Math.cos(angle),
         dy = w * Math.sin(angle);
       if (Math.abs(cx - p.x) < w && Math.abs(cy - p.y) < 35) {
+        this.used.add(q.id!);
         if ("part" in q && q.fragile && p.mass === 3) {
           this.broken.add(q.id!);
           this.phy.world.destroyBody(this.phy.bodies.get(q.id!)!);
@@ -646,7 +764,10 @@ export class Sim {
       if (p.air && floor - p.top > 360.0001) {
         this.status = "fail";
         emit("lost");
-      } else if (p.air) emit("land");
+      } else if (p.air) {
+        this.toys?.landings.push({ x, y: floor });
+        emit("land");
+      }
       y = floor;
       p.air = false;
       p.vy = 0;
@@ -687,6 +808,7 @@ export class Sim {
       [...this.active],
       [...this.broken],
       this.phy.snapshot(),
+      this.toys?.snapshot(),
     ]);
   }
 }

@@ -13,7 +13,9 @@
     "predev": "npm run audio",
     "prebuild": "npm run audio",
     "backgrounds": "node --import tsx tools/generate_backgrounds.ts",
-    "sprites": "node --import tsx tools/generate_sprites.ts"
+    "sprites": "node --import tsx tools/generate_sprites.ts",
+    "sim": "node --import tsx tools/sim.ts",
+    "shot": "node --import tsx tools/shot.ts"
   },
   "keywords": [],
   "author": "",

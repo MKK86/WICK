@@ -1,3 +1,4 @@
+import { anchors, wire } from "./connect";
 import Ajv from "ajv";
 import schema from "../../schemas/level.json";
 import type { Level } from "./types";
@@ -13,14 +14,45 @@ export function check(data: unknown): Level {
     throw Error("Unique object IDs and a burrow required");
   for (const o of data.fixed)
     if (
-      (o.type === "bellows" && !o.target) ||
-      [o.target, o.type === "moth_jar" ? undefined : o.requires, o.auto].some(
-        (x) => x && !ids.has(x),
-      )
+      [
+        o.target,
+        o.type === "moth_jar" ? undefined : o.requires,
+        o.type === "hatch" && o.auto === "play" ? undefined : o.auto,
+      ].some((x) => x && !ids.has(x))
     )
       throw Error("Broken link on " + o.id);
   for (const t of data.tray)
     for (const [a, b] of Object.values(t.knobs ?? {}))
       if (a > b) throw Error("Inverted knob range");
+  for (const plan of [
+    { parts: [], taps: [] },
+    ...data.solutions,
+    ...data.must_fail,
+  ]) {
+    const all = [
+      ...data.fixed,
+      ...plan.parts.map((a, i) => ({
+        ...a,
+        id: a.id ?? "piece" + i,
+        type: a.part,
+      })),
+    ];
+    if (new Set(all.map((a) => a.id)).size !== all.length)
+      throw Error("Duplicate part ID");
+    for (const a of all)
+      if (wire(a.type)) {
+        const allowed = anchors(data.fixed, plan.parts, a.type);
+        if (
+          a.from === a.to ||
+          ![a.from, a.to].every((id) => allowed.some((n) => n.id === id)) ||
+          (a.via && !all.some((n) => n.id === a.via && n.type === "pulley"))
+        )
+          throw Error("Invalid endpoints on " + a.id);
+      }
+    if (
+      plan.taps.filter((t) => t.action === "nudge").length > (data.nudges ?? 1)
+    )
+      throw Error("Too many nudges");
+  }
   return data;
 }

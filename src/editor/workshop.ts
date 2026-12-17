@@ -75,6 +75,12 @@ export class Workshop {
         "Choose a tool, then tap the scene. JSON edits links and ranges.",
       );
   }
+  link(o: Fixture) {
+    this.before();
+    while (this.level.fixed.some((a) => a.id === o.id)) o.id += "_";
+    this.level.fixed.push(o);
+    this.mount(this.level);
+  }
   place(p: XY) {
     const type = this.kind.value,
       l = this.level;
@@ -110,6 +116,8 @@ export class Workshop {
         o.path = this.points;
         this.points = [];
       }
+      if (type === "slingshot_flower" || type === "hatch") o.load = "seed";
+      if (type === "hatch") o.auto = "play";
       if (type === "bellows")
         o.target = l.fixed.find((a) => a.type === "tube")?.id;
       if (type === "hook")

@@ -1,3 +1,5 @@
+import { drawToys, sprite } from "./toys";
+import { isToy } from "../engine/toybox";
 import { viewport } from "./viewport";
 import { accepts } from "../engine/burrow";
 import { Terrain } from "./terrain";
@@ -143,6 +145,9 @@ export class Paint {
   sparks: number[][] = [];
   wick = { x: 492, y: 490 };
   constructor(public g: CanvasRenderingContext2D) {}
+  texture(k: string) {
+    return textures[k];
+  }
   image(k: string, x: number, y: number, w: number, h: number) {
     let im = textures[k];
     if (im?.naturalWidth) this.g.drawImage(im, x - w / 2, y - h / 2, w, h);
@@ -198,6 +203,11 @@ export class Paint {
     g.translate(x, y);
     g.rotate(((p.rotation ?? p.knobs?.rotation ?? 0) * Math.PI) / 180);
     if (p.facing === "left") g.scale(-1, 1);
+    if (isToy(p.part) || p.part === "seesaw")
+      sprite(this, p.part, 0, -48, 118, 110);
+    if (p.part === "pressure_plate")
+      this.image("pressure_plate", 0, -35, 160, 40);
+    if (p.part === "bellows") this.image("bellows", 0, -50, 118, 110);
     if (p.part === "plank") this.board(0, 8, span(p), 0);
     if (p.part === "spring") {
       const h = 88 * (p.knobs?.tension ?? 1) ** 0.35;
@@ -306,7 +316,9 @@ export class Paint {
       this.view,
     );
     for (let path of ghost) this.stroke(path, "#c7ffff42", 4);
+    drawToys(this, s, build, t);
     for (let o of s.objects) {
+      if (s.broken.has(o.id)) continue;
       let { x, y, type, id } = o,
         lit = s.active.has(id);
       if (type === "burrow") {
@@ -492,14 +504,15 @@ export class Paint {
     for (let p of s.parts) {
       if (s.broken.has(p.id!)) continue;
       let q = s.coord(p);
-      if (p.part === "rope" && s.ropes.has(p.id!)) {
-        let pts: Point[] = [];
-        for (let id of [p.from, p.via, p.to]) {
-          let b = s.phy.bodies.get(id!);
-          if (b) pts.push([b.getPosition().x * 120, b.getPosition().y * 120]);
-        }
-        this.stroke(pts, "#fed38b", 8);
-      } else if (p.part === "plank")
+      if (isToy(p.part) || p.part === "rope") continue;
+      if (p.part === "seesaw")
+        this.board(
+          q.x,
+          q.y,
+          p.knobs?.length ? 120 * p.knobs.length : 360,
+          q.angle,
+        );
+      else if (p.part === "plank")
         this.board(q.x, q.y + 3, span(p), q.angle, 30);
       else this.part({ ...p, ...q }, build ? 0 : t);
     }
@@ -512,7 +525,15 @@ export class Paint {
         build,
         build ? t / 1000 : tick / 120,
       );
-      if (m.hop >= 1) continue;
+      if (m.hop >= 1 || s.toys?.transit.has("@" + p.index)) continue;
+      const miss =
+        s.failure?.index === p.index || (p.air && p.vy > 260 && p.y > 850);
+      if (miss) {
+        m.lean += 0.2 * Math.sin(t * 0.035);
+        m.pose = p.type === "bumble" ? "fall" : "bump";
+        m.y = Math.min(995, m.y);
+        this.text("!", m.x, m.y - 112, 66, "#ffb4be");
+      }
       const big = p.type === "bumble",
         height = big ? 126 : 91,
         width = big ? 138 : 102;
@@ -556,6 +577,25 @@ export class Paint {
         m.blink,
       );
       g.restore();
+      if (miss && s.failure) {
+        g.save();
+        g.translate(x + 8 * m.dir, y + 4);
+        g.fillStyle =
+          p.color === "teal"
+            ? "#adffea"
+            : p.color === "purple"
+              ? "#daaeff"
+              : "#ffbed4";
+        g.strokeStyle = "#40193c99";
+        g.lineWidth = 2;
+        for (const side of [-1, 1]) {
+          g.beginPath();
+          g.ellipse(side * 10, 3, 9, 15, side * 0.4, 0, Math.PI * 2);
+          g.fill();
+          g.stroke();
+        }
+        g.restore();
+      }
       if (p.waiting) this.text("?", x, p.y - height - 8, 43);
     }
     if (s.pip && (!s.pip.home || s.tick + victoryTicks - s.pip.homeTick < 45)) {
@@ -610,6 +650,11 @@ export class Paint {
       g.scale(-i, 1);
       this.image("fern", 0, 0, 562, 241);
       g.restore();
+    }
+    if (s.failure?.closest) {
+      const n = s.failure.closest;
+      this.glow(n.x, n.y, 144, "#ffc450");
+      this.text("↓", n.x, n.y - 88, 72);
     }
     if (preview) {
       this.glow(preview.x, preview.y, 140, ok ? "#4effa6" : "#ff2033");

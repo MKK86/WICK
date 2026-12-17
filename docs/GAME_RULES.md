@@ -131,3 +131,49 @@ minimum 1000 for any win
 - **Level editor:** the same tool used to build official levels; later opened to players with sharing, ratings and moderation (report button, name filter, creator must solve their level before publishing).
 - **Glimmer Grove:** WICK+ subscribers' rescues plant real trees (monthly server job via a tree-planting API; see STORY.md).
 - **Business model:** free World 1; €4.99 full game; optional WICK+ subscription (new worlds, archive, challenges, cosmetics, Grove).
+
+## 11. Toybox calibration for World 1 v2
+
+The numbers here describe the executable rules for authors. Positions and speeds use world units and seconds. Positive x points right and positive y goes down. Angles in JSON are degrees. A cell is 120 units. Planck runs 120 steps/s, gravity +1200, with 8 velocity and 3 position iterations. Walkers use velocity first, then position, also at 120 Hz. A one-cell fall from rest takes 54 ticks. A drop over 360 from takeoff loses a walker. Speed is 120, default spawn spacing 180 ticks. Sleepwalkers weigh 1 and Bumble weighs 3. Pip moves 3 units/tick and rests 120 ticks per light.
+
+Use `fixed[].type` for prebuilt objects and `tray[].part` and `solutions[].parts[].part` for player pieces. Give connections and endpoints distinct IDs. Supply x and y even for a wire (its selectable midpoint). Place endpoints before connections. Use centers for loose bodies, feet for walking critters, the bottom plate for a bucket, the mouth for a launcher, the left/start end for a fuse and the midpoint of the top surface for a deck. Set `width` in units or `knobs.length` in cells. Width takes priority. Default deck length 2 cells, plank 1, seesaw 3. Facing defaults right.
+
+| Loose body | Mass | Radius | Restitution | Damping |
+|---|---:|---:|---:|---:|
+| seed | 1 | 21 | .28 | .16 |
+| stone | 3 | 30 | .04 | 1.30 |
+| acorn | 1 | 22 | .19 | .30 |
+| puffball | 1 | 27 | .38 | .35 |
+| dewdrop | 1 | 21 | .08 | .28 |
+| crate | 2 | 40 (square half-side) | 0 | .35 |
+
+Round objects have friction .62, the upright crate .34, terrain .8. Walkers push crates at 120. A lantern_weight is 49 × 60, mass 3. A weight placed within 66 of a hook hangs with 78 units of slack. Use a separate explicit rope for cut puzzles, with the weight away from the hook. A BUILD nudge sets vx to +240 (direction −1 gives −240) and vy to zero. Set top-level `nudges` to limit the count, default 1, zero disables.
+
+### Launches and forces
+
+- Flower (`slingshot_flower`) fires `load` at tick zero. Set angle A (0–180, default 45 measured up from right), power P (.25–1.5, default 1). Velocity is (960 P cos A, −960 P sin A). Before first contact the displacement at tick n is (vx t, vy t + 600 t (t + 1/120)), t = n/120. Preview samples every 5 ticks. Damping resumes at impact.
+- Spring with tension P, angle A and passenger mass M gives vx = facing × P × (232.38 + 5 A) / M, vy = −929.516 × P × cos A / M. Defaults 1 and 0°. A bouncy_cap reflects once per passenger per cap, using at least 520 downward speed and restitution .9 about its rotated normal. Default cap width 150.
+- Seesaw mass 2, thickness 20, travel ±.44 radians about the initial angle. Pivot offset is `knobs.pivot` × half length. For incoming mass M and downward speed V (minimum 0), opposite mass Q launches at speed S = min(1180, (590 + 125 M + .38 V) / √Q). Velocity (±.56 S, −S) points away from the pivot.
+- Fan with strength P and tilt A reaches 0 ≤ forward x < 600 P within |dy − x tan A| < 72 + .32 x. Velocity (facing × 440 P, 440 P tan A). Fans and gusts move mass below 3. Bellows or Hoot gust gives (facing × 660, −370) from −45 to <650 ahead and within 165 vertically. A gust spins a windmill for 240 ticks. A bellows targeting a tube retains its scripted flight.
+- Hard contact means relative speed ≥440. A brittle_branch also breaks at combined mass ≥3. Hard hits pop balloons and puffballs and detach roped ember lanterns. Puff radius 240, horizontal speed 530 away, vy = min(−190, 530 dy / distance). A leaf_glider limits downward velocity to 105 in the 360 units below it. A funnel mouth captures within 95 horizontally and from −70 to +10 vertically, ejecting 55 below at (180 sin A, 180 cos A).
+- Balloon mass 1, damping 1.7, upward force 1200 × (1 + 2.35 × lift) in world units. Default lift 1 raises a load of mass 2. A rope uses the initial separation or `knobs.length` in cells. A `via` pulley preserves the sum of both legs at ratio 1. A suspended glow_mushroom weighs 1.
+
+### Signals, timing and critters
+
+- Use `target` for a device ID. A button toggles on the leading contact. Pressure plate threshold defaults to 3, light_button and perch to 1. Effective default switch width 144 and vertical tolerance 26. The first walker on a perch waits until the others are home or >35 beyond its target. A signal to the perch drops its floor. A gate blocks within 25 horizontally and defaults to height 300.
+- Bucket mouth width 108, capture depth 85. Its base weighs 1 and `threshold` counts collected mass only (default 1). A full bucket lowers a linked drawbridge and pays out 120 rope units. Pulling an endpoint down >40 also operates a gate, trapdoor or drawbridge. Cutting a bridge rope lowers it. Set `cuttable:true` for player cuts. Snip and fire also cut unmarked rope.
+- A hatch with `auto:"play"` or a signal drops `count` copies of `load` every 36 ticks starting immediately (defaults 1 seed, vx alternating ±54, vy 10). A hollow_log takes ceil(120 × distance / 420) ticks to its `landing:[x,y]`. A leaf_ferry travels horizontally to landing x, its rope endpoint or +480. It travels out in 300 ticks, holds 60, then returns over 300. Two simultaneous riders or a cut line sink it at 360/s.
+- A drive_band joins nutkin, gear, windmill and conveyor shafts. Each gear reverses sign. Powered belt speed is ±264, added to walking speed. Sticky_sap arrests rolling objects with |vx| <500. Dew wets sap, an ember or the current flame tip within 70. An ember spills beyond .7 radians tilt or 36 fall. Flame radius 52, cuts rope within 30. A fuse_vine burns at 180/s (1.5/tick) along rotation, then activates its target or cuts a target rope.
+- Pip lights within 140 while travelling. A lantern weight lights 180, glow_mushroom defaults to 240 (radius knob in cells), light, balloon and the possessed character default to 240. Shadow moss tests light at its center. Cursor motion is cosmetic so recorded solutions stay deterministic.
+- Snip walks at 105 and cuts within 38 of jaws 30 ahead. Nutkin runs toward a visible acorn at distance >40 and ≤480. Hoot fires once on illumination. Shelly walks at 44, hides on touch or an impact >300, rolls initially at 185 with mass 3, and resumes mass 1 when untouched after >75 ticks below speed 12. Croak weighs 2 and jumps (±290, −710) on landings within 240, cooldown 180 ticks. A music_box hit freezes critters within 480 for 600 ticks.
+
+Example fixed connection and BUILD inputs, in separate arrays in the level and solution respectively.
+
+```json
+{"type":"rope","id":"line","x":920,"y":415,"from":"pail","via":"wheel","to":"bridge","cuttable":true}
+```
+```json
+[{"at":"build","action":"nudge","target":"seed1","direction":1},{"at":"build","action":"aim","target":"flower","angle":48,"power":1.1}]
+```
+
+Run `npm run sim -- 01-01 "Bridge only"` or substitute a JSON file path. Check `reports/levels.md` for 20 seeded trials per solution. Each release varies by up to 60 on each axis before normal snap, with knob jitter up to 2.5% of the range in .05 increments. At least 14 must win.

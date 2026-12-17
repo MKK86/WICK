@@ -16,3 +16,5 @@ html,body{overscroll-behavior:none}
 @media(orientation:portrait){#fullscreen{z-index:21;top:60%;left:50%;right:auto;transform:translateX(-50%);white-space:nowrap}}
 @media(max-width:720px) and (orientation:landscape){#fullscreen{font-size:14px;padding:0 6px}}
 @media(max-height:360px) and (orientation:landscape){#tray button{padding:0 4px}#tray{padding:2px}}
+#tray{transition:transform .32s ease,opacity .28s}
+.running #tray{transform:translate(-50%,130%);opacity:0;pointer-events:none;visibility:hidden;transition:transform .32s ease,opacity .28s,visibility 0s .32s}
