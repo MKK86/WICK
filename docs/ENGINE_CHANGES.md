@@ -150,3 +150,9 @@ Run `node --import tsx tools/levelgen/randplay.ts content/_forge/first-five/01.j
 | Two Rivers | 6/500 | 20/20 | The first crossing opens and the second stays raised |
 
 No random run remained unresolved at the cutoff. Each tray entry also had zero wins in 100 single-piece attempts. These are sample results. Human difficulty and ordering are pending the phone playtest.
+
+### Forge 0.6.1 • Retrofitting a pulley
+
+In BUILD a straight rope between a marked bucket and a marked drawbridge can now go over a pulley without removing either endpoint. Drag a pulley into alignment above the bucket. A teal preview shows the new rope path before release. If an aligned pulley is already installed, tap it. Both gestures require one unambiguous direct rope at that position and an unused pulley. Undo restores the previous setup.
+
+The saved plan puts the pulley before its rope and records the existing `via` field. The simulation still runs direct ropes as drawn. In The Seed Mill the swinging bucket catches one seed and misses the other. The failure message now explains how to steady it. The replay tests cover both endpoint orders, a fixed pulley and a misplaced pulley.

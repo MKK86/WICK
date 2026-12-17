@@ -729,11 +729,13 @@ dialog[open] {
 }
 
 /* Keep the routing prompt clear of the upper pulley row. */
+#toast.routing,
 body:has(#tray .connecting) #toast {
   top: 1.5%;
   max-width: 62vw;
   font-size: clamp(12px, 3.2vh, 18px);
 }
+body:has(#toast.routing:not(:empty)) #title,
 body:has(#tray .connecting) #title {
   visibility: hidden;
 }

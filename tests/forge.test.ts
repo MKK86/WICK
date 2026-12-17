@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { Sim, position } from "../src/engine/sim";
-import { anchors } from "../src/engine/connect";
+import { snap } from "../src/engine/drop";
+import { anchors, threadPulley } from "../src/engine/connect";
 import { select, tolerance } from "../tools/design";
 import type { Level, Solution } from "../src/engine/types";
 function run(level: Level, plan: Solution, seconds = 30) {
@@ -94,4 +95,50 @@ test("the trio can wait for possession, then cross after a late ACTION", () => {
   );
   expect(delayed.status).toBe("win");
   expect(delayed.home).toBe(3);
+});
+
+test.each([false, true])(
+  "repair the Seed Mill after the rope is tied (reversed %s)",
+  (reverse) => {
+    const { level, solution } = select("content/_forge/first-five/01.json");
+    const attempt = structuredClone(
+      level.must_fail.find((p) => p.name === "Unsupported pail")!,
+    );
+    const rope = attempt.parts.find((p) => p.part === "rope")!;
+    if (reverse) [rope.from, rope.to] = [rope.to, rope.from];
+    const swinging = run(level, attempt);
+    expect(swinging.status).toBe("fail");
+    if (!reverse) expect(swinging.toys?.loads.get("pail")).toBe(1);
+    const wheel = {
+      ...solution.parts.find((p) => p.part === "pulley")!,
+      x: 1140,
+      y: 240,
+    };
+    snap(level, wheel);
+    attempt.parts.push(wheel);
+    expect(threadPulley(level.fixed, attempt.parts, wheel)).toBe(true);
+    expect(attempt.parts.at(-1)?.via).toBe(wheel.id);
+    for (const [i, p] of attempt.parts.entries())
+      expect(position(level, attempt.parts.slice(0, i), p)).toBe(true);
+    const steady = run(level, attempt);
+    expect(steady.toys?.loads.get("pail")).toBe(2);
+    expect(steady.home).toBe(3);
+    expect(steady.status).toBe("win");
+  },
+);
+
+test("rerouting requires a free, aligned pulley and an unambiguous direct rope", () => {
+  const { level, solution } = select("content/_forge/first-five/02.json");
+  const parts = structuredClone(solution.parts);
+  const rope = parts.find((p) => p.part === "rope")!;
+  const fixed = level.fixed.find((o) => o.id === rope.via)!;
+  delete rope.via;
+  expect(threadPulley(level.fixed, parts, { ...fixed, x: fixed.x + 140 })).toBe(
+    false,
+  );
+  expect(threadPulley(level.fixed, parts, { ...fixed, y: 840 })).toBe(false);
+  expect(threadPulley(level.fixed, [...parts, { ...rope }], fixed)).toBe(false);
+  expect(threadPulley(level.fixed, parts, fixed)).toBe(true);
+  expect(threadPulley(level.fixed, [...parts, rope], fixed)).toBe(false);
+  expect(run(level, { ...solution, parts }).status).toBe("win");
 });

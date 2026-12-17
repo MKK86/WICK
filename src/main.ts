@@ -3,7 +3,15 @@ import { partAsset } from "./game/toys";
 import { followTilt } from "./game/forest";
 import { lineDistance } from "./engine/toybox";
 import { snap } from "./engine/drop";
-import { anchors, wire, nearestAnchor, cablePiece } from "./engine/connect";
+import {
+  anchors,
+  wire,
+  nearestAnchor,
+  cablePiece,
+  directHoists,
+  pulleyRoute,
+  threadPulley,
+} from "./engine/connect";
 import { loose } from "./parts/loose";
 import { cableGuide, fitting } from "./game/toys";
 import type { Fixture } from "./engine/types";
@@ -94,10 +102,31 @@ function sheave(o: Fixture) {
     cable === "rope" && o.type === "pulley" && level.fixed.some((f) => f.eyelet)
   );
 }
+function hoistTip(rope: Piece) {
+  const wheels = [...level.fixed, ...plan.parts];
+  if (
+    wheels.some((w) => pulleyRoute(level.fixed, plan.parts, w)?.rope === rope)
+  )
+    return "Tap the pulley above the bucket to route the rope.";
+  if (level.tray.some((t) => t.part === "pulley"))
+    return "Drag the pulley above the bucket to route the rope.";
+  return "Route the rope over a pulley to steady it.";
+}
+function thread(wheel: Fixture | Piece) {
+  if (!pulleyRoute(level.fixed, plan.parts, wheel)) return false;
+  remember();
+  threadPulley(level.fixed, plan.parts, wheel);
+  paint.burst(wheel.x, wheel.y);
+  sound.play("drop");
+  say("Rope routed over the pulley.", true);
+  refresh();
+  return true;
+}
 let timeout = 0,
   lastIdle = -1,
   lastBreath = -1;
-function say(text: string) {
+function say(text: string, routing = false) {
+  el("toast").classList.toggle("routing", routing);
   clearTimeout(timeout);
   el("toast").textContent = text;
   timeout = window.setTimeout(() => (el("toast").textContent = ""), 4000);
@@ -237,6 +266,7 @@ function undo() {
   if (build && history.length) {
     dropTool();
     plan = history.pop()!;
+    say("");
     refresh();
   }
 }
@@ -269,6 +299,7 @@ function refresh() {
 function play() {
   if (!build) return reset();
   sound.play("play");
+  say("");
   if (plan.parts.some((q) => q.part === "fan")) sound.play("fan");
   dropTool();
   missed = undefined;
@@ -699,6 +730,12 @@ window.addEventListener("pointerdown", (e) => {
     (28 * view.w) / e.target.getBoundingClientRect().width,
   );
   if (build) {
+    const fixedWheel = nearestAnchor(
+      level.fixed.filter((o) => o.type === "pulley"),
+      target,
+      radius,
+    );
+    if (fixedWheel && thread(fixedWheel)) return;
     const picked = scene.toys?.nodes.find(
       (a) =>
         distance(a, target) < radius &&
@@ -914,9 +951,13 @@ window.addEventListener("pointerup", (e) => {
     }
     if (!position(level, plan.parts, link)) return say("Check the anchors.");
     remember();
-    plan.parts.push({ ...link, id });
+    const placed = { ...link, id };
+    plan.parts.push(placed);
     sound.play("drop");
-    say("");
+    const direct = directHoists(level.fixed, plan.parts).find(
+      (h) => h.rope === placed,
+    );
+    say(direct ? "A straight rope lets the bucket swing." : "", true);
     refresh();
     return;
   }
@@ -925,6 +966,7 @@ window.addEventListener("pointerup", (e) => {
   let p = drag;
   drag = undefined;
   if (origin && distance(origin, world(e)) < 34) {
+    if (thread(plan.parts[selected])) return;
     if (loose[p.part] && p.id) markNudge(p.id);
     else knobs(selected);
     return;
@@ -939,6 +981,8 @@ window.addEventListener("pointerup", (e) => {
   remember();
   if (selected >= 0) plan.parts[selected] = p;
   else plan.parts.push(p);
+  if (threadPulley(level.fixed, plan.parts, p))
+    say("Rope routed over the pulley.", true);
   paint.burst(p.x, p.y);
   sound.play(p.part);
   sound.play("drop");
@@ -1036,17 +1080,24 @@ function finish() {
       const open = scene.objects.filter(
         (o) => o.type === "drawbridge" && scene.active.has(o.id),
       );
-      clue.textContent = open.length
-        ? "Watch the crossing where the first walker fell."
-        : loaded.length
-          ? "The bucket filled. Check its link to the bridge."
-          : buckets.some((o) => scene.coord(o).y > o.y + 120)
-            ? "The bucket fell before it could catch the load."
-            : buckets.length
-              ? "Watch where the seeds land. The bucket needs its full load."
-              : scene.objects.some((o) => o.type === "brittle_branch")
-                ? "Watch which way the seed rolls. Did the branch break?"
-                : "Trace the moving parts back to their power source.";
+      const swinging = directHoists(level.fixed, plan.parts).find(
+        ({ bucket }) =>
+          !loaded.some((o) => o.id === bucket.id) &&
+          scene.coord(bucket).y > bucket.y + 120,
+      );
+      clue.textContent = swinging
+        ? "The bucket swung away. " + hoistTip(swinging.rope)
+        : open.length
+          ? "Watch the crossing where the first walker fell."
+          : loaded.length
+            ? "The bucket filled. Check its link to the bridge."
+            : buckets.some((o) => scene.coord(o).y > o.y + 120)
+              ? "The bucket fell before it could catch the load."
+              : buckets.length
+                ? "Watch where the seeds land. The bucket needs its full load."
+                : scene.objects.some((o) => o.type === "brittle_branch")
+                  ? "Watch which way the seed rolls. Did the branch break?"
+                  : "Trace the moving parts back to their power source.";
       dialog.append(clue);
     }
     if (missed) {
@@ -1184,6 +1235,22 @@ function draw(t: number, delta: number) {
   if (build && missed) {
     paint.glow(missed.x, missed.y, 125, "#ffab40");
     paint.text("↓", missed.x, missed.y - 82, 72);
+  }
+  if (build && ok && drag?.part === "pulley") {
+    const route = pulleyRoute(level.fixed, plan.parts, drag);
+    if (route) {
+      const ring = fitting(route.bridge, true);
+      paint.glow(drag.x, drag.y, 100, "#80ffeb");
+      paint.stroke(
+        [
+          [route.bucket.x, route.bucket.y],
+          [drag.x, drag.y],
+          [ring.x, ring.y],
+        ],
+        "#80ffeb",
+        7,
+      );
+    }
   }
   if (cable && build)
     cableGuide(
