@@ -15,6 +15,9 @@
 
 ## The pipeline
 
+> **Agreed with Codex (`PUZZLE_DESIGN_PLAYTEST.md`):** start with **one small puzzle family** (one dependency chain, many seeded layouts), not every block at once. Every candidate starts from a one-sentence discovery ("I realised I could …"). Add Codex's causality check (remove one link, replay: something must change) and failure quality (a loss, a useful wait, a stall and a timeout are different results). Keep candidates outside the live level folders.
+
+
 1. **Block library** (`docs/BUILDING_BLOCKS.md`): small proven links with an input and an output, each with working numbers. Examples:
    - drop onto seesaw end → fling object to (x, y)
    - object into bucket → rope (via pulley) → drawbridge / gate / trapdoor

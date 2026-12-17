@@ -1,6 +1,6 @@
 # WICK — Level Design Principles
 
-> **Read first:** `PUZZLE_RESEARCH.md` (lessons from TIM, Lemmings, Angry Birds, Sink or Swim) and `TIM_PATTERNS.md` (pattern library and 30 puzzle seeds). They override older rules here where they disagree.
+> **Read first:** `PUZZLE_RESEARCH.md` (lessons from TIM, Lemmings, Angry Birds, Sink or Swim) `TIM_PATTERNS.md` (pattern library and 30 puzzle seeds) and `PUZZLE_DESIGN_PLAYTEST.md` (Codex: discovery-first design, causality and failure checks, phone playtesting). They override older rules here where they disagree.
 
 Claude reads this before writing any batch of levels, together with `TOYBOX.md`, `LEVEL_CATALOGUE.md` and `IDEA_BANK.md`. **Every batch must bring in at least one idea or twist the catalogue hasn't used yet**, taken from the idea bank or the toybox, and the catalogue records which.
 
