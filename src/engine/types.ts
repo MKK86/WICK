@@ -9,6 +9,8 @@ export type Piece = XY &
 export type Fixture = XY &
   DeviceOptions & {
     id: string;
+    dynamic?: boolean;
+    holds?: number;
     type: string;
     path?: Point[];
     chain_length?: number;
@@ -22,6 +24,7 @@ export type Fixture = XY &
 export type Tap = {
   angle?: number;
   power?: number;
+  aimAt?: string;
   direction?: number;
   load?: string;
   target: string;
@@ -37,6 +40,15 @@ export type Scenery = {
   grade?: string;
 };
 export type Level = {
+  flavour?:
+    | "contraption"
+    | "timing"
+    | "launch"
+    | "balance"
+    | "light"
+    | "critters"
+    | "detour"
+    | "escape";
   scenery?: Scenery;
   nudges?: number;
   id: string;

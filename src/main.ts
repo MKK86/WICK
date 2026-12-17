@@ -1,3 +1,4 @@
+import { seatPlank } from "./parts/plank";
 import { partAsset } from "./game/toys";
 import { followTilt } from "./game/forest";
 import { lineDistance } from "./engine/toybox";
@@ -133,7 +134,9 @@ function choose() {
     relaxed = !relaxed;
     dialog.close();
   });
-  button(dialog, "Workshop", () => location.assign("/editor"));
+  button(dialog, "Workshop", () =>
+    location.assign(location.protocol === "file:" ? "?workshop=1" : "/editor"),
+  );
   button(dialog, "Resume", () => dialog.close(), true);
 }
 el("menu").onclick = choose;
@@ -560,8 +563,17 @@ function knobs(i: number) {
     let update = (v: number) => {
       sound.play("tick");
       p.knobs ??= {};
+      const oldReach =
+        p.part === "plank"
+          ? Math.abs(
+              Math.sin(((p.knobs.rotation ?? p.rotation ?? 0) * Math.PI) / 180),
+            ) *
+            (p.knobs.length ?? 1) *
+            60
+          : 0;
       p.knobs[key] = v;
-      tag.textContent = key + " " + v;
+      if (p.part === "plank") seatPlank(level, p, Math.max(60, oldReach + 9));
+      tag.textContent = key + " " + p.knobs[key];
       scene = new Sim(level, plan);
     };
     tag.textContent = key;
@@ -1165,7 +1177,11 @@ new Phaser.Game({
             ),
           );
         });
-      } else if (levels.length && location.pathname.startsWith("/editor")) {
+      } else if (
+        levels.length &&
+        (location.pathname.startsWith("/editor") ||
+          new URLSearchParams(location.search).has("workshop"))
+      ) {
         editor = new Workshop(
           levels[
             Number(new URLSearchParams(location.search).get("level")) || 0

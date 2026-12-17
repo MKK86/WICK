@@ -84,17 +84,16 @@ export function drawToys(p: Paint, s: Sim, build: boolean, t: number) {
     if (!box.live(o) || box.transit.has(k) || wire(type)) continue;
     const { x, y, angle } = box.at(o),
       fixed = s.objects.some((n) => n.id === k);
+    if (fixed && type === "plank") {
+      p.board(x, y, width(o), angle, 18);
+      continue;
+    }
     if (!isToy(type)) {
       if (
         fixed &&
-        [
-          "plank",
-          "glow_mushroom",
-          "spring",
-          "fan",
-          "lantern_weight",
-          "pulley",
-        ].includes(type)
+        ["glow_mushroom", "spring", "fan", "lantern_weight", "pulley"].includes(
+          type,
+        )
       )
         p.part({ ...o, part: type, x, y }, t);
       continue;

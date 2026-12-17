@@ -9,6 +9,7 @@ const files = import.meta.glob<string>("/assets/**/*.ogg", {
   import: "default",
 });
 export class Mixer {
+  constructor(private readonly sources: Record<string, string> = files) {}
   music = 0.55;
   effects = 0.65;
   mute = false;
@@ -38,7 +39,7 @@ export class Mixer {
         : m.gain * (m.ambient ? this.effects : this.music);
   }
   track(path: string, volume: number, duration: number, ambient = false) {
-    const url = files["/" + path];
+    const url = this.sources["/" + path];
     if (!url) console.warn("Missing audio", path);
     for (const [, track] of this.tracks)
       if (track.ambient === ambient && track.path === path && !track.retiring)
@@ -83,7 +84,7 @@ export class Mixer {
     const m = w.music,
       file = m.per_level_tracks.replace("<NN>", l.id.split("-").at(-1)!);
     this.track(
-      l.music_override || (files["/" + file] ? file : m.track),
+      l.music_override || (this.sources["/" + file] ? file : m.track),
       m.volume,
       this.current === l.world ? m.level_crossfade_ms : m.crossfade_ms,
     );
@@ -97,7 +98,7 @@ export class Mixer {
     let def = bank[key as keyof typeof bank];
     if (!def) return;
     let file = def.files[Math.floor(this.random() * def.files.length)],
-      url = files["/" + file];
+      url = this.sources["/" + file];
     if (!url) return console.warn("Missing sound", file);
     let a = new Audio(url);
     a.volume = Math.min(1, def.volume * this.effects * volume);

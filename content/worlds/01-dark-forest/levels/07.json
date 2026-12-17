@@ -166,7 +166,7 @@
           "action": "aim",
           "target": "flower",
           "angle": 60,
-          "power": 1.35
+          "aimAt": "branch"
         }
       ]
     },
@@ -179,7 +179,7 @@
           "action": "aim",
           "target": "flower",
           "angle": 65,
-          "power": 1.4
+          "aimAt": "branch"
         }
       ]
     },
@@ -192,7 +192,7 @@
           "action": "aim",
           "target": "flower",
           "angle": 60,
-          "power": 1.35
+          "aimAt": "branch"
         },
         {
           "target": "moth_jar",

@@ -524,7 +524,14 @@ export class Paint {
     }
     if (build && l.placement === "slots")
       for (let a of l.slots ?? []) {
-        if (s.parts.some((p) => distance2(a, p) < 3)) continue;
+        if (
+          s.parts.some(
+            (p) =>
+              p.part === a.part &&
+              distance2(a, p) < (a.part === "plank" ? 19 : 3),
+          )
+        )
+          continue;
         this.glow(a.x, a.y, 103, "#29ecde");
         g.setLineDash([12, 9]);
         g.strokeStyle = "#9bfff2";

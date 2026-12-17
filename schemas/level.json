@@ -229,6 +229,13 @@
           },
           "cuttable": {
             "type": "boolean"
+          },
+          "dynamic": {
+            "type": "boolean"
+          },
+          "holds": {
+            "type": "integer",
+            "minimum": 1
           }
         },
         "required": [
@@ -701,6 +708,10 @@
                   "minimum": 0,
                   "maximum": 180
                 },
+                "aimAt": {
+                  "type": "string",
+                  "minLength": 1
+                },
                 "power": {
                   "type": "number",
                   "minimum": 0.25,
@@ -915,6 +926,10 @@
                   "minimum": 0,
                   "maximum": 180
                 },
+                "aimAt": {
+                  "type": "string",
+                  "minLength": 1
+                },
                 "power": {
                   "type": "number",
                   "minimum": 0.25,
@@ -1026,6 +1041,18 @@
           "pattern": "^#[0-9a-fA-F]{6}$"
         }
       }
+    },
+    "flavour": {
+      "enum": [
+        "contraption",
+        "timing",
+        "launch",
+        "balance",
+        "light",
+        "critters",
+        "detour",
+        "escape"
+      ]
     }
   },
   "required": [

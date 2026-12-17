@@ -18,7 +18,7 @@ import { glide } from "../parts/leaf_glider";
 import { spilled } from "../parts/ember_lantern";
 import { burnDistance } from "../parts/fuse_vine";
 import { toggle } from "../parts/button";
-import { shot } from "../parts/slingshot_flower";
+import { shot, powerTo } from "../parts/slingshot_flower";
 import { reflect } from "../parts/bouncy_cap";
 import { snaps } from "../parts/brittle_branch";
 import { solid } from "../parts/shadow_moss";
@@ -44,6 +44,25 @@ const surfaces = [
   "conveyor",
   "leaf_ferry",
 ];
+const contactTypes = new Set([
+  ...surfaces,
+  "button",
+  "pressure_plate",
+  "light_button",
+  "bucket",
+  "moth_jar",
+  "music_box",
+  "seesaw",
+  "bellows",
+  "sticky_sap",
+  "fan",
+  "leaf_glider",
+  "funnel",
+  "hollow_log",
+  "spring",
+  "bouncy_cap",
+  "slingshot_flower",
+]);
 export const mechanisms = [
   ...surfaces,
   "bucket",
@@ -136,6 +155,8 @@ export class Toybox {
   landings: XY[] = [];
   transit = new Map<string, { exit: XY; end: number }>();
   holders = new Map<string, number>();
+  // Each completed round trip releases one more walker in spawn order.
+  returns = new Map<string, number>();
   riders = new Map<number, string>();
   serial = 0;
   constructor(public s: Sim) {
@@ -145,6 +166,8 @@ export class Toybox {
     ];
     for (const o of this.nodes) this.create(o);
     s.phy.world.on("begin-contact", (contact) => {
+      if (contact.getFixtureA().isSensor() || contact.getFixtureB().isSensor())
+        return;
       const a = contact.getFixtureA().getBody(),
         b = contact.getFixtureB().getBody();
       const speed =
@@ -204,7 +227,15 @@ export class Toybox {
         ),
       );
     } else if (t === "plank" && !b)
-      b = ph.box(k, o.x, o.y + 9, width(o), 18, 0, (a * 180) / Math.PI);
+      b = ph.box(
+        k,
+        o.x,
+        o.y + 9,
+        width(o),
+        18,
+        o.dynamic ? 1 : 0,
+        (a * 180) / Math.PI,
+      );
     else if (t === "lantern_weight" && !b) b = ph.box(k, o.x, o.y, 49, 60, 3);
     else if (t === "bucket" || t === "ember_lantern" || t === "balloon") {
       b = ph.box(
@@ -303,7 +334,9 @@ export class Toybox {
       n.knobs = {
         ...n.knobs,
         angle: Math.min(180, Math.max(0, t.angle ?? 45)),
-        power: Math.min(1.5, Math.max(0.25, t.power ?? 1)),
+        power: t.aimAt
+          ? powerTo(n, this.node(t.aimAt)!, t.angle ?? 45)
+          : Math.min(1.5, Math.max(0.25, t.power ?? 1)),
       };
       return;
     }
@@ -339,7 +372,11 @@ export class Toybox {
       this.s.active.delete(o.target);
   }
   launch(h: Hit, vx: number, vy: number, source: Fixture) {
-    if (h.body) h.body.setLinearVelocity(vector(vx, vy));
+    if (h.body) {
+      if (source.type === "slingshot_flower" && loose[this.node(h.id)!.type])
+        h.body.setLinearDamping(0);
+      h.body.setLinearVelocity(vector(vx, vy));
+    }
     if (h.walker)
       Object.assign(h.walker, {
         vx,
@@ -795,7 +832,8 @@ export class Toybox {
       if (this.live(n) && critters.includes(n.type)) this.critter(n, hits);
     this.landings = [];
     this.motors();
-    for (const n of this.nodes) if (this.live(n)) this.contact(n, hits);
+    for (const n of this.nodes)
+      if (contactTypes.has(n.type) && this.live(n)) this.contact(n, hits);
     this.impacts.clear();
     [this.last, this.next] = [this.next, this.last];
   }
@@ -1033,7 +1071,10 @@ export class Toybox {
     b.setLinearVelocity(vector((x - this.at(o).x) * 120, 0));
     for (const h of passengers)
       if (age < 300) this.riders.set(h.walker!.index, id);
-    if (age >= 660) this.times.delete(id);
+    if (age >= 660) {
+      this.times.delete(id);
+      this.returns.set(id, (this.returns.get(id) ?? 0) + 1);
+    }
   }
   walk(p: Walker) {
     if (this.transit.has("@" + p.index)) return true;
@@ -1074,6 +1115,13 @@ export class Toybox {
         Math.abs(p.x - o.x) < 42 &&
         Math.abs(p.y - o.y) < 25
       ) {
+        if (o.holds && o.target) {
+          const allowed =
+            this.s.people.length - o.holds + (this.returns.get(o.target) ?? 0);
+          if (p.index < allowed) continue;
+          p.waiting = true;
+          return true;
+        }
         if (!this.holders.has(o.id)) this.holders.set(o.id, p.index);
         if (this.holders.get(o.id) !== p.index) continue;
         const gate = this.node(o.target);
@@ -1140,6 +1188,7 @@ export class Toybox {
       [...this.transit],
       [...this.riders],
       [...this.holders],
+      [...this.returns],
       [...this.signals],
       [...this.last],
     ];

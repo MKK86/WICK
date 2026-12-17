@@ -2,13 +2,13 @@ import { test, expect } from "vitest";
 import { check } from "../src/engine/schema";
 import { Sim, position, empty } from "../src/engine/sim";
 import { levels } from "../src/game/content";
-import wall from "../content/worlds/01-dark-forest/levels/08.json";
-import gate from "../content/worlds/01-dark-forest/levels/04.json";
+import wall from "../content/_fixtures/v1/08.json";
+import gate from "../content/_fixtures/v1/04.json";
 test("campaign loads the authored forest, never fixtures", () => {
-  expect(levels[0].title).toBe("First Light");
+  expect(levels[0].id).toBe("01-01");
   expect(
     levels.filter((l) => l.id.startsWith("01-")).length,
-  ).toBeGreaterThanOrEqual(15);
+  ).toBeGreaterThanOrEqual(20);
   expect(levels.some((l) => l.id.startsWith("fx-"))).toBe(false);
 });
 test.each([-1, 1])(

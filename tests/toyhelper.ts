@@ -1,7 +1,7 @@
 import { Sim, empty } from "../src/engine/sim";
 import type { Fixture, Solution } from "../src/engine/types";
 import { check } from "../src/engine/schema";
-import first from "../content/worlds/01-dark-forest/levels/01.json";
+import first from "../content/_fixtures/v1/01.json";
 export function box(fixed: Fixture[], plan: Solution = empty()) {
   return new Sim(
     {

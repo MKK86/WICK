@@ -1,0 +1,171 @@
+{
+  "id": "fx-v1-01",
+  "world": "01-dark-forest",
+  "title": "First Light",
+  "intro_text": "Bridge the gap. Tap the chain to free the moth.",
+  "tutorial": true,
+  "difficulty": 1,
+  "teaches": [
+    "plank"
+  ],
+  "terrain": [
+    {
+      "type": "ground",
+      "points": [
+        [
+          0,
+          780
+        ],
+        [
+          875,
+          780
+        ],
+        [
+          875,
+          1080
+        ],
+        [
+          0,
+          1080
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          1045,
+          780
+        ],
+        [
+          1920,
+          780
+        ],
+        [
+          1920,
+          1080
+        ],
+        [
+          1045,
+          1080
+        ]
+      ]
+    }
+  ],
+  "fixed": [
+    {
+      "type": "moth_jar",
+      "id": "moth_jar",
+      "x": 620,
+      "y": 377
+    },
+    {
+      "type": "burrow",
+      "id": "burrow",
+      "x": 1730,
+      "y": 780
+    }
+  ],
+  "creatures": [
+    {
+      "type": "sleepwalker",
+      "color": "pink"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "teal"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "purple"
+    }
+  ],
+  "spawn": {
+    "x": 195,
+    "y": 780,
+    "direction": "right",
+    "interval_s": 1.1
+  },
+  "tray": [
+    {
+      "part": "plank",
+      "count": 1
+    }
+  ],
+  "slots": [
+    {
+      "part": "plank",
+      "x": 960,
+      "y": 780,
+      "knobs": {
+        "length": 2
+      }
+    }
+  ],
+  "placement": "slots",
+  "par_parts": 1,
+  "target_times": {
+    "solve_s": 45,
+    "machine_s": 20
+  },
+  "solutions": [
+    {
+      "name": "Bridge and free Pip",
+      "parts": [
+        {
+          "part": "plank",
+          "x": 960,
+          "y": 780,
+          "knobs": {
+            "length": 2
+          }
+        }
+      ],
+      "taps": [
+        {
+          "target": "moth_jar",
+          "at": "build"
+        }
+      ]
+    },
+    {
+      "name": "Bridge only",
+      "parts": [
+        {
+          "part": "plank",
+          "x": 960,
+          "y": 780,
+          "knobs": {
+            "length": 2
+          }
+        }
+      ],
+      "taps": []
+    }
+  ],
+  "must_fail": [
+    {
+      "name": "No parts",
+      "parts": [],
+      "taps": []
+    },
+    {
+      "name": "Jar only",
+      "parts": [],
+      "taps": [
+        {
+          "target": "moth_jar",
+          "at": "build"
+        }
+      ]
+    }
+  ],
+  "background": {
+    "image": "assets/backgrounds/01-dark-forest/01.png",
+    "scene": "a mossy forest trail broken by a small dark gap, empty glass jars hanging from twisted branches, giant teal mushrooms behind"
+  },
+  "story_clues": [
+    "one hanging jar is cracked and empty, as if something escaped"
+  ],
+  "music_override": null
+}

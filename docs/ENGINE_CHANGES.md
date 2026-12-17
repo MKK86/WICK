@@ -106,3 +106,24 @@ World and level files accept the same optional `scenery` field. A level override
 Wick and available tilt input only shift scenery. The touch camera reduces particle count first, then render resolution if frames are still slow. Simulation time and touch coordinates stay in world units. The rack shows counts on brass badges. Drag upward to place, or sideways to scroll long trays. The pause button exposes time controls. The 844 × 390 Chromium touch check exercised placement, pause, reset, undo, possession, movement and log placement. It measured 58.5 animation callbacks per second in a four-second First Light sample. Physical phone performance is still unverified.
 
 Reproduce the comparison with `npm run shot -- 01-01`, `npm run shot -- 01-10 "Plank then fan"`, `npm run shot -- 01-15 "Wake the beast" 1.2`, and `npm run shot -- fx-02` for the Bellows Line test fixture.
+
+## Batch 5 · World 1 v2
+
+- Plank coordinates still describe the unrotated top edge. A board is 18 units thick and rotates about its centre. Dragging seats the lowest supported corner on a branch, including a slope. Rotations within ±5° settle flat. A plank longer than a gap rests on the banks. To recess a flush insert, put support lips one thickness below both edges. A length overshoot of up to 0.05 cells will fit this recess.
+- A fixed plank normally stays anchored. Set `"dynamic": true` to give it mass 1 and attach a balloon by rope. A perch with `"holds": 2` and a leaf ferry ID in `target` holds the last two of three walkers, releasing one per completed ferry round trip. Omit the field for normal perch behaviour.
+- Flowers fire both preloaded and collected projectiles with zero linear damping until a solid impact. Crossing a sensor has no effect on drag. The level 7 lob replays now use `"aimAt": "branch"` in place of the old drag-dependent power. This optional replay field takes an object ID. The simulator derives the ordinary launch power from the specified angle, starting positions and 120 Hz gravity. An unreachable shot fails validation. It does not steer the projectile. Touch aiming and recorded player solutions still use angle and power.
+- Optional level `flavour` accepts contraption, timing, launch, balance, light, critters, detour or escape. The level generator preserves this value. Archived test layouts live in `content/_fixtures/v1/` and stay out of the game.
+- All 20 forest backdrops were regenerated from the v2 scene descriptions. The existing renderer supplies moving foreground cutouts, parallax, light and weather. Level 3 (Flip) can also be solved below par by nudging the seed to the right in BUILD. The replay report flags this tutorial shortcut for design review.
+
+### Android playtest build
+
+The Android build uses the original fullscreen WebView activity and icon from WICK 0.4. The packager checks that input APK by SHA-256, replaces its game assets and emits an unsigned APK. Version 0.5 uses application ID `ee.wick.lanternlight` so it installs alongside 0.4. Each app keeps separate local saves. Keep the playtest key outside the repo and use the same key for future updates.
+
+```sh
+WICK_ANDROID=1 npm run build
+python3 tools/build_android.py /path/to/WICK-0.4.apk /tmp/wick-unsigned.apk
+apksigner sign --ks /path/to/playtest.p12 --out WICK-0.5.apk /tmp/wick-unsigned.apk
+apksigner verify --verbose WICK-0.5.apk
+```
+
+The output path for the unsigned package must be unused. Normal browser builds still use ES modules. Android builds use a local script with relative assets and open the Workshop via the packaged index page.

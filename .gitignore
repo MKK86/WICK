@@ -8,3 +8,10 @@ assets/**/*.ogg
 
 # Real (non-placeholder) music committed on purpose
 !assets/music/01-dark-forest/world.ogg
+
+# Local Android builds and signing material
+*.apk
+*.idsig
+*.jks
+*.p12
+*.keystore

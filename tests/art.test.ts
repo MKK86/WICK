@@ -21,7 +21,7 @@ test("every first-world scene has a distinct 16:9 backdrop", () => {
     expect(ids.has(digest)).toBe(false);
     ids.add(digest);
   }
-  expect(ids.size).toBeGreaterThanOrEqual(15);
+  expect(ids.size).toBeGreaterThanOrEqual(20);
 });
 
 test("environment and part cutouts have alpha channels", () => {

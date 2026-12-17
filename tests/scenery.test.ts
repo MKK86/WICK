@@ -1,7 +1,7 @@
 import { test, expect } from "vitest";
 import { scenery } from "../src/game/forest";
 import { check } from "../src/engine/schema";
-import first from "../content/worlds/01-dark-forest/levels/01.json";
+import first from "../content/_fixtures/v1/01.json";
 import { Sim, empty } from "../src/engine/sim";
 test("scenery overrides individual world defaults and accepts no effects", () => {
   const level = check({ ...first, scenery: { effects: [], density: 0 } });

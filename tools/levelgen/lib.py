@@ -14,7 +14,7 @@ def P(part, x, y, **kw):
     return d
 def S(name, parts=(), taps=()): return {"name": name, "parts": list(parts), "taps": list(taps)}
 def nudge(t, d=1): return {"at": "build", "action": "nudge", "target": t, "direction": d}
-def aim(t, a, p): return {"at": "build", "action": "aim", "target": t, "angle": a, "power": p}
+def aim(t, a, p): return {"at": "build", "action": "aim", "target": t, "angle": a, ("aimAt" if isinstance(p,str) else "power"): p}
 JAR = {"target": "moth_jar", "at": "build"}
 def tap(t, action=None, at="build", at_s=None):
     d = {"target": t, "at": at}
@@ -34,6 +34,7 @@ def level(out, n, title, intro, diff, teaches, terrain, fixed, tray, sols, fails
     d = {"id": f"01-{n:02d}", "world": "01-dark-forest", "title": title, "intro_text": intro,
          "tutorial": tutorial, "difficulty": diff, "teaches": teaches, "terrain": terrain, "fixed": fixed,
          "creatures": creatures, "spawn": sp or spawn(), "tray": tray}
+    if flavour is not None: d["flavour"] = flavour
     if hints: d["hints"] = hints
     if nudges is not None: d["nudges"] = nudges
     if slots: d["slots"] = slots

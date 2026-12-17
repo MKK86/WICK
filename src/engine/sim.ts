@@ -1,5 +1,5 @@
 import { Toybox, isToy, width } from "./toybox";
-import { span } from "../parts/plank";
+import { span, seatPlank, thickness } from "../parts/plank";
 import { launch } from "../parts/spring";
 import { wind } from "../parts/fan";
 import { attached } from "../parts/lantern_weight";
@@ -33,6 +33,12 @@ export const empty = (): Solution => ({
 export const clamp = (n: number, a: number, b: number) =>
   Math.max(a, Math.min(n, b));
 export const distance = (a: XY, b: XY) => Math.hypot(a.x - b.x, a.y - b.y);
+function slotMatches(level: Level, p: Piece, s: Piece) {
+  if (p.part !== "plank") return distance(p, s) < 1;
+  const placed = { ...s };
+  seatPlank(level, placed, 0);
+  return distance(p, s) < 1 || distance(p, placed) < 1;
+}
 export function position(level: Level, parts: Piece[], p: Piece) {
   if (["rope", "drive_band"].includes(p.part)) {
     const all = [...level.fixed, ...parts];
@@ -71,14 +77,18 @@ export function position(level: Level, parts: Piece[], p: Piece) {
       level.placement === "slots" &&
       level.slots?.some(
         (s) =>
-          s.part === p.part && distance(p, s) < 1 && s.knobs?.[key] === val,
+          s.part === p.part &&
+          slotMatches(level, p, s) &&
+          s.knobs?.[key] === val,
       )
     )
       continue;
     if (!r || val < r[0] || val > r[1]) return false;
   }
   if (level.placement === "slots")
-    return !!level.slots?.some((s) => s.part === p.part && distance(p, s) < 1);
+    return !!level.slots?.some(
+      (s) => s.part === p.part && slotMatches(level, p, s),
+    );
   if (p.part === "glow_mushroom" && level.tray.some((t) => t.part === "rope"))
     return true;
   if (["fan", "spring", "glow_mushroom"].includes(p.part))
@@ -178,6 +188,7 @@ export class Sim {
       ...a,
       id: a.id ?? "piece" + i,
     }));
+    for (const p of this.parts) if (p.part === "plank") seatPlank(level, p, 0);
     const enhanced =
       this.objects.some(
         (n) =>
@@ -217,9 +228,9 @@ export class Sim {
         ph.box(
           id,
           p.x,
-          p.y + 9,
+          p.y + thickness / 2,
           span(p),
-          18,
+          thickness,
           1,
           p.knobs?.rotation ?? p.rotation,
         );

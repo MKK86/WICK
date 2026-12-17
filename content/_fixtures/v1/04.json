@@ -1,0 +1,157 @@
+{
+  "id": "fx-v1-04",
+  "world": "01-dark-forest",
+  "title": "Lantern Gate",
+  "intro_text": "Old gates still listen to a heavy lantern.",
+  "tutorial": true,
+  "difficulty": 2,
+  "teaches": [
+    "lantern_weight",
+    "hook",
+    "gate"
+  ],
+  "terrain": [
+    {
+      "type": "ground",
+      "points": [
+        [
+          0,
+          780
+        ],
+        [
+          1920,
+          780
+        ],
+        [
+          1920,
+          1080
+        ],
+        [
+          0,
+          1080
+        ]
+      ]
+    }
+  ],
+  "fixed": [
+    {
+      "type": "gate",
+      "id": "gate",
+      "x": 1200,
+      "y": 780,
+      "height": 330
+    },
+    {
+      "type": "hook",
+      "id": "hook",
+      "x": 1000,
+      "y": 420,
+      "target": "gate"
+    },
+    {
+      "type": "moth_jar",
+      "id": "moth_jar",
+      "x": 600,
+      "y": 350
+    },
+    {
+      "type": "burrow",
+      "id": "burrow",
+      "x": 1750,
+      "y": 780
+    }
+  ],
+  "creatures": [
+    {
+      "type": "sleepwalker",
+      "color": "pink"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "teal"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "purple"
+    }
+  ],
+  "spawn": {
+    "x": 195,
+    "y": 780,
+    "direction": "right",
+    "interval_s": 1.1
+  },
+  "tray": [
+    {
+      "part": "lantern_weight",
+      "count": 1
+    }
+  ],
+  "slots": [
+    {
+      "part": "lantern_weight",
+      "x": 1000,
+      "y": 420
+    }
+  ],
+  "placement": "slots",
+  "par_parts": 1,
+  "target_times": {
+    "solve_s": 45,
+    "machine_s": 20
+  },
+  "solutions": [
+    {
+      "name": "Hang the lantern",
+      "parts": [
+        {
+          "part": "lantern_weight",
+          "x": 1000,
+          "y": 420
+        }
+      ],
+      "taps": []
+    },
+    {
+      "name": "Hang the lantern and free Pip",
+      "parts": [
+        {
+          "part": "lantern_weight",
+          "x": 1000,
+          "y": 420
+        }
+      ],
+      "taps": [
+        {
+          "target": "moth_jar",
+          "at": "build"
+        }
+      ]
+    }
+  ],
+  "must_fail": [
+    {
+      "name": "No parts",
+      "parts": [],
+      "taps": []
+    },
+    {
+      "name": "Jar only",
+      "parts": [],
+      "taps": [
+        {
+          "target": "moth_jar",
+          "at": "build"
+        }
+      ]
+    }
+  ],
+  "background": {
+    "image": "assets/backgrounds/01-dark-forest/04.png",
+    "scene": "an old wooden gate woven into giant roots, a rusty hook dangling from a branch above it, warm burrow light beyond"
+  },
+  "story_clues": [
+    "a moth-shaped crest carved into the gate"
+  ],
+  "music_override": null
+}

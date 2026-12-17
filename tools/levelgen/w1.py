@@ -131,8 +131,8 @@ def _():
         terr, fixed, tray, SOL7, FAIL7, 0,
         "a forest glade with a cracked branch holding a gate shut, a big mossy boulder floating between roots, a slingshot flower near the path",
         ["the cracked branch has old claw marks"], hints="A high lob clears the rock.", nudges=0)
-SOL7 = [S("High lob", [], [aim("flower", 60, 1.35)]), S("Steep lob", [], [aim("flower", 65, 1.4)]),
-        S("Lob and free Pip", [], [aim("flower", 60, 1.35), JAR])] + [S("Hop the gate", [P("spring", 1180, F, tension=1.0, angle=5)])]
+SOL7 = [S("High lob", [], [aim("flower", 60, "branch")]), S("Steep lob", [], [aim("flower", 65, "branch")]),
+        S("Lob and free Pip", [], [aim("flower", 60, "branch"), JAR])] + [S("Hop the gate", [P("spring", 1180, F, tension=1.0, angle=5)])]
 FAIL7 = [S("No parts"), S("Straight shot", [], [aim("flower", 20, 1.2)]), S("Too soft", [], [aim("flower", 60, 1.0)]), S("Spring too hard", [P("spring", 1250, F, tension=1.2, angle=0)])]
 
 @lv(8)

@@ -1,7 +1,10 @@
 import { test, expect, vi } from "vitest";
-import { levels } from "../src/game/content";
+import one from "../content/_fixtures/v1/01.json";
+import two from "../content/_fixtures/v1/02.json";
+import three from "../content/_fixtures/03.json";
 import { Wallet, nudge, preview, settings } from "../src/game/hints";
 import { check } from "../src/engine/schema";
+const levels = [one, two, three].map(check);
 test("one optional line overrides the solution-derived clue", () => {
   const level = levels[0];
   expect(nudge(level)).toContain("plank");
@@ -13,7 +16,7 @@ test("one optional line overrides the solution-derived clue", () => {
   expect(settings(levels[1].solutions[0].parts[0])).toContain("angle 20");
 });
 test("ghost replays the author's build taps and timed inputs without changing the level", () => {
-  for (const level of levels.slice(0, 15)) {
+  for (const level of levels) {
     const original = structuredClone(level.solutions);
     const s = preview(level);
     while (s.tick < 18000 && s.status === "run") s.step();

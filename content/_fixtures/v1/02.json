@@ -1,0 +1,164 @@
+{
+  "id": "fx-v1-02",
+  "world": "01-dark-forest",
+  "title": "Spring Step",
+  "intro_text": "Some gaps are too wide to walk. Try a little bounce.",
+  "tutorial": true,
+  "difficulty": 1,
+  "teaches": [
+    "spring"
+  ],
+  "terrain": [
+    {
+      "type": "ground",
+      "points": [
+        [
+          0,
+          780
+        ],
+        [
+          850,
+          780
+        ],
+        [
+          850,
+          1080
+        ],
+        [
+          0,
+          1080
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          1150,
+          780
+        ],
+        [
+          1920,
+          780
+        ],
+        [
+          1920,
+          1080
+        ],
+        [
+          1150,
+          1080
+        ]
+      ]
+    }
+  ],
+  "fixed": [
+    {
+      "type": "moth_jar",
+      "id": "moth_jar",
+      "x": 1400,
+      "y": 330
+    },
+    {
+      "type": "burrow",
+      "id": "burrow",
+      "x": 1750,
+      "y": 780
+    }
+  ],
+  "creatures": [
+    {
+      "type": "sleepwalker",
+      "color": "pink"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "teal"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "purple"
+    }
+  ],
+  "spawn": {
+    "x": 195,
+    "y": 780,
+    "direction": "right",
+    "interval_s": 1.1
+  },
+  "tray": [
+    {
+      "part": "spring",
+      "count": 1
+    }
+  ],
+  "slots": [
+    {
+      "part": "spring",
+      "x": 780,
+      "y": 780,
+      "knobs": {
+        "tension": 1,
+        "angle": 20
+      }
+    }
+  ],
+  "placement": "slots",
+  "par_parts": 1,
+  "target_times": {
+    "solve_s": 45,
+    "machine_s": 20
+  },
+  "solutions": [
+    {
+      "name": "Bounce",
+      "parts": [
+        {
+          "part": "spring",
+          "x": 780,
+          "y": 780,
+          "knobs": {
+            "tension": 1,
+            "angle": 20
+          }
+        }
+      ],
+      "taps": []
+    },
+    {
+      "name": "Bounce and free Pip",
+      "parts": [
+        {
+          "part": "spring",
+          "x": 780,
+          "y": 780,
+          "knobs": {
+            "tension": 1,
+            "angle": 20
+          }
+        }
+      ],
+      "taps": [
+        {
+          "target": "moth_jar",
+          "at": "build"
+        }
+      ]
+    }
+  ],
+  "must_fail": [
+    {
+      "name": "No parts",
+      "parts": [],
+      "taps": []
+    }
+  ],
+  "background": {
+    "image": "assets/backgrounds/01-dark-forest/02.png",
+    "scene": "a wider ravine between two mossy root ledges, fireflies drifting over the drop, pink mushrooms on the far side"
+  },
+  "story_clues": [
+    "a tiny carved lantern symbol on a root"
+  ],
+  "music_override": null
+}

@@ -1,3 +1,4 @@
+import { powerTo } from "../parts/slingshot_flower";
 import { anchors, wire } from "./connect";
 import Ajv from "ajv";
 import schema from "../../schemas/level.json";
@@ -21,6 +22,17 @@ export function check(data: unknown): Level {
       ].some((x) => x && !ids.has(x))
     )
       throw Error("Broken link on " + o.id);
+  for (const o of data.fixed) {
+    if (
+      o.holds &&
+      (o.type !== "perch" ||
+        o.holds >= data.creatures.length ||
+        !data.fixed.some((f) => f.id === o.target && f.type === "leaf_ferry"))
+    )
+      throw Error("A holding perch needs a ferry target and a lead rider");
+    if (o.dynamic && o.type !== "plank")
+      throw Error("Only planks support dynamic decks");
+  }
   for (const t of data.tray)
     for (const [a, b] of Object.values(t.knobs ?? {}))
       if (a > b) throw Error("Inverted knob range");
@@ -37,6 +49,19 @@ export function check(data: unknown): Level {
         type: a.part,
       })),
     ];
+    for (const tap of plan.taps)
+      if (tap.aimAt) {
+        const flower = all.find((f) => f.id === tap.target);
+        const target = all.find((f) => f.id === tap.aimAt);
+        if (
+          !target ||
+          flower?.type !== "slingshot_flower" ||
+          tap.action !== "aim" ||
+          tap.power !== undefined
+        )
+          throw Error("Expected an aim with a flower and one destination");
+        powerTo(flower, target, tap.angle ?? 45);
+      }
     if (new Set(all.map((a) => a.id)).size !== all.length)
       throw Error("Duplicate part ID");
     for (const a of all)

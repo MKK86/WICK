@@ -1,3 +1,4 @@
+import { seatPlank } from "../parts/plank";
 import type { Piece, Level } from "./types";
 import { surface } from "./terrain";
 // Use the very same magnetic targets for finger releases and tolerance replays.
@@ -7,7 +8,10 @@ export function snap(level: Level, p: Piece) {
     const slot = level.slots
       ?.filter((a) => a.part === p.part && d(a) < 150)
       .sort((a, b) => d(a) - d(b))[0];
-    if (slot) Object.assign(p, slot);
+    if (slot) {
+      Object.assign(p, structuredClone(slot));
+      if (p.part === "plank") seatPlank(level, p, 0);
+    }
     return;
   }
   if (p.part === "lantern_weight") {
@@ -48,23 +52,7 @@ export function snap(level: Level, p: Piece) {
       return b[0] > a[0] ? [{ a, b }] : [];
     }),
   );
-  if (
-    p.part === "plank" &&
-    Math.abs(p.knobs?.rotation ?? p.rotation ?? 0) < 3
-  ) {
-    for (const { b } of edges)
-      for (const { a } of edges)
-        if (
-          a[0] > b[0] &&
-          a[1] === b[1] &&
-          Math.abs(p.y - b[1]) <= 60 &&
-          Math.abs(p.x - (a[0] + b[0]) / 2) <= 60
-        ) {
-          p.x = (a[0] + b[0]) / 2;
-          p.y = b[1];
-          return;
-        }
-  }
+  if (p.part === "plank") return seatPlank(level, p);
   if (["spring", "fan", "glow_mushroom"].includes(p.part)) {
     const near = edges
       .map(({ a, b }) => {
