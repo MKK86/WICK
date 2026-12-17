@@ -1,0 +1,244 @@
+{
+  "id": "forge-04",
+  "world": "01-dark-forest",
+  "title": "Borrowed Wind",
+  "intro_text": "Wake Hoot. Break the branch holding up the bridge.",
+  "tutorial": false,
+  "difficulty": 5,
+  "teaches": [
+    "glow_mushroom",
+    "gear",
+    "drive_band"
+  ],
+  "terrain": [
+    {
+      "type": "ground",
+      "points": [
+        [
+          0,
+          780
+        ],
+        [
+          970,
+          780
+        ],
+        [
+          970,
+          1080
+        ],
+        [
+          0,
+          1080
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          1420,
+          780
+        ],
+        [
+          1920,
+          780
+        ],
+        [
+          1920,
+          1080
+        ],
+        [
+          1420,
+          1080
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          115,
+          340
+        ],
+        [
+          470,
+          340
+        ],
+        [
+          470,
+          380
+        ],
+        [
+          115,
+          380
+        ]
+      ]
+    }
+  ],
+  "fixed": [
+    {
+      "type": "hoot",
+      "id": "hoot",
+      "x": 350,
+      "y": 340
+    },
+    {
+      "type": "windmill",
+      "id": "rotor",
+      "x": 750,
+      "y": 274
+    },
+    {
+      "type": "conveyor",
+      "id": "deck",
+      "x": 1370,
+      "y": 275,
+      "width": 520
+    },
+    {
+      "type": "seed",
+      "id": "boulder",
+      "x": 1450,
+      "y": 251
+    },
+    {
+      "type": "brittle_branch",
+      "id": "latch",
+      "x": 960,
+      "y": 554,
+      "width": 350,
+      "target": "bridge"
+    },
+    {
+      "type": "drawbridge",
+      "id": "bridge",
+      "x": 1195,
+      "y": 780,
+      "width": 450
+    },
+    {
+      "type": "moth_jar",
+      "id": "moth_jar",
+      "x": 1690,
+      "y": 475
+    },
+    {
+      "type": "burrow",
+      "id": "burrow",
+      "x": 1790,
+      "y": 780
+    }
+  ],
+  "creatures": [
+    {
+      "type": "sleepwalker",
+      "color": "pink"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "teal"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "purple"
+    }
+  ],
+  "spawn": {
+    "x": 150,
+    "y": 780,
+    "direction": "right",
+    "interval_s": 1.1
+  },
+  "tray": [
+    {
+      "part": "glow_mushroom",
+      "count": 1
+    },
+    {
+      "part": "gear",
+      "count": 1
+    },
+    {
+      "part": "drive_band",
+      "count": 2
+    }
+  ],
+  "flavour": "light",
+  "hints": "Plant a light by Hoot. His gust spins the windmill briefly. Reverse its drive so the seed falls left.",
+  "nudges": 0,
+  "placement": "free",
+  "par_parts": 4,
+  "target_times": {
+    "solve_s": 90,
+    "machine_s": 25
+  },
+  "solutions": [
+    {
+      "name": "Wind power",
+      "parts": [
+        {
+          "part": "glow_mushroom",
+          "x": 205,
+          "y": 340
+        },
+        {
+          "part": "gear",
+          "x": 885,
+          "y": 440,
+          "id": "reverser"
+        },
+        {
+          "part": "drive_band",
+          "x": 817.5,
+          "y": 357.0,
+          "from": "rotor",
+          "to": "reverser"
+        },
+        {
+          "part": "drive_band",
+          "x": 1127.5,
+          "y": 357.5,
+          "from": "reverser",
+          "to": "deck"
+        }
+      ],
+      "taps": [
+        {
+          "target": "moth_jar",
+          "at": "build"
+        }
+      ]
+    }
+  ],
+  "must_fail": [
+    {
+      "name": "Empty machine",
+      "parts": [],
+      "taps": []
+    },
+    {
+      "name": "Wrong bank",
+      "parts": [
+        {
+          "part": "glow_mushroom",
+          "x": 205,
+          "y": 340
+        },
+        {
+          "part": "drive_band",
+          "x": 1060.0,
+          "y": 274.5,
+          "from": "rotor",
+          "to": "deck"
+        }
+      ],
+      "taps": []
+    }
+  ],
+  "background": {
+    "image": "assets/backgrounds/01-dark-forest/15.png",
+    "scene": "One breath spins a distant belt and breaks a brittle catch."
+  },
+  "story_clues": [],
+  "music_override": null
+}

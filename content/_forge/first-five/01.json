@@ -1,0 +1,273 @@
+{
+  "id": "forge-01",
+  "world": "01-dark-forest",
+  "title": "The Seed Mill",
+  "intro_text": "Two seeds will lower the bridge. Can you catch both?",
+  "tutorial": false,
+  "difficulty": 2,
+  "teaches": [
+    "pulley",
+    "drive_band",
+    "rope"
+  ],
+  "terrain": [
+    {
+      "type": "ground",
+      "points": [
+        [
+          0,
+          780
+        ],
+        [
+          940,
+          780
+        ],
+        [
+          940,
+          1080
+        ],
+        [
+          0,
+          1080
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          1460,
+          780
+        ],
+        [
+          1920,
+          780
+        ],
+        [
+          1920,
+          1080
+        ],
+        [
+          1460,
+          1080
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          165,
+          300
+        ],
+        [
+          530,
+          300
+        ],
+        [
+          530,
+          338
+        ],
+        [
+          165,
+          338
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          510,
+          260
+        ],
+        [
+          522,
+          260
+        ],
+        [
+          522,
+          300
+        ],
+        [
+          510,
+          300
+        ]
+      ]
+    }
+  ],
+  "fixed": [
+    {
+      "type": "nutkin",
+      "id": "wheelhouse",
+      "x": 260,
+      "y": 274
+    },
+    {
+      "type": "acorn",
+      "id": "lunch",
+      "x": 445,
+      "y": 277
+    },
+    {
+      "type": "hatch",
+      "id": "hopper",
+      "x": 565,
+      "y": 175,
+      "auto": "play",
+      "count": 2,
+      "load": "seed"
+    },
+    {
+      "type": "conveyor",
+      "id": "deck",
+      "x": 730,
+      "y": 350,
+      "width": 450
+    },
+    {
+      "type": "funnel",
+      "id": "mouth",
+      "x": 1080,
+      "y": 505
+    },
+    {
+      "type": "bucket",
+      "id": "pail",
+      "x": 1080,
+      "y": 640,
+      "threshold": 2,
+      "eyelet": true
+    },
+    {
+      "type": "drawbridge",
+      "id": "bridge",
+      "x": 1200,
+      "y": 780,
+      "width": 520,
+      "eyelet": true
+    },
+    {
+      "type": "moth_jar",
+      "id": "moth_jar",
+      "x": 1640,
+      "y": 288
+    },
+    {
+      "type": "burrow",
+      "id": "burrow",
+      "x": 1790,
+      "y": 780
+    }
+  ],
+  "creatures": [
+    {
+      "type": "sleepwalker",
+      "color": "pink"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "teal"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "purple"
+    }
+  ],
+  "spawn": {
+    "x": 150,
+    "y": 780,
+    "direction": "right",
+    "interval_s": 1.1
+  },
+  "tray": [
+    {
+      "part": "pulley",
+      "count": 1
+    },
+    {
+      "part": "drive_band",
+      "count": 1
+    },
+    {
+      "part": "rope",
+      "count": 1
+    }
+  ],
+  "flavour": "contraption",
+  "hints": "Belt the wheel to the conveyor. Place a pulley above the bucket and run the rope through it to the bridge.",
+  "nudges": 0,
+  "placement": "free",
+  "par_parts": 3,
+  "target_times": {
+    "solve_s": 90,
+    "machine_s": 25
+  },
+  "solutions": [
+    {
+      "name": "Harvest",
+      "parts": [
+        {
+          "part": "pulley",
+          "x": 1080,
+          "y": 190,
+          "id": "wheel"
+        },
+        {
+          "part": "drive_band",
+          "x": 495.0,
+          "y": 312.0,
+          "from": "wheelhouse",
+          "to": "deck"
+        },
+        {
+          "part": "rope",
+          "x": 1140.0,
+          "y": 710.0,
+          "from": "pail",
+          "to": "bridge",
+          "via": "wheel"
+        }
+      ],
+      "taps": [
+        {
+          "target": "moth_jar",
+          "at": "build"
+        }
+      ]
+    }
+  ],
+  "must_fail": [
+    {
+      "name": "Empty machine",
+      "parts": [],
+      "taps": []
+    },
+    {
+      "name": "Unsupported pail",
+      "parts": [
+        {
+          "part": "drive_band",
+          "x": 495.0,
+          "y": 312.0,
+          "from": "wheelhouse",
+          "to": "deck"
+        },
+        {
+          "part": "rope",
+          "x": 1140.0,
+          "y": 710.0,
+          "from": "pail",
+          "to": "bridge"
+        }
+      ],
+      "taps": []
+    }
+  ],
+  "background": {
+    "image": "assets/backgrounds/01-dark-forest/01.png",
+    "scene": "A high mill dropping seeds into a suspended brass bucket."
+  },
+  "story_clues": [],
+  "music_override": null
+}

@@ -1,0 +1,263 @@
+{
+  "id": "forge-03",
+  "world": "01-dark-forest",
+  "title": "Little Giants",
+  "intro_text": "Can a sleepy footstep launch a seed?",
+  "tutorial": false,
+  "difficulty": 4,
+  "teaches": [
+    "pulley",
+    "seesaw",
+    "rope"
+  ],
+  "terrain": [
+    {
+      "type": "ground",
+      "points": [
+        [
+          0,
+          780
+        ],
+        [
+          950,
+          780
+        ],
+        [
+          950,
+          1080
+        ],
+        [
+          0,
+          1080
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          1570,
+          780
+        ],
+        [
+          1920,
+          780
+        ],
+        [
+          1920,
+          1080
+        ],
+        [
+          1570,
+          1080
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          757,
+          767
+        ],
+        [
+          779,
+          767
+        ],
+        [
+          779,
+          780
+        ],
+        [
+          757,
+          780
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          220,
+          175
+        ],
+        [
+          610,
+          345
+        ],
+        [
+          610,
+          384
+        ],
+        [
+          220,
+          214
+        ]
+      ]
+    }
+  ],
+  "fixed": [
+    {
+      "type": "funnel",
+      "id": "feeder",
+      "x": 705,
+      "y": 465
+    },
+    {
+      "type": "hatch",
+      "id": "pod",
+      "x": 475,
+      "y": 106,
+      "load": "seed",
+      "count": 1,
+      "auto": "play"
+    },
+    {
+      "type": "funnel",
+      "id": "mouth",
+      "x": 1100,
+      "y": 660
+    },
+    {
+      "type": "bucket",
+      "id": "pail",
+      "x": 1100,
+      "y": 795,
+      "threshold": 1,
+      "eyelet": true
+    },
+    {
+      "type": "drawbridge",
+      "id": "bridge",
+      "x": 1260,
+      "y": 780,
+      "width": 620,
+      "eyelet": true
+    },
+    {
+      "type": "moth_jar",
+      "id": "moth_jar",
+      "x": 1640,
+      "y": 288
+    },
+    {
+      "type": "burrow",
+      "id": "burrow",
+      "x": 1790,
+      "y": 780
+    }
+  ],
+  "creatures": [
+    {
+      "type": "sleepwalker",
+      "color": "pink"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "teal"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "purple"
+    }
+  ],
+  "spawn": {
+    "x": 80,
+    "y": 780,
+    "direction": "right",
+    "interval_s": 1.1
+  },
+  "tray": [
+    {
+      "part": "pulley",
+      "count": 1
+    },
+    {
+      "part": "seesaw",
+      "count": 1
+    },
+    {
+      "part": "rope",
+      "count": 1
+    }
+  ],
+  "flavour": "balance",
+  "hints": "Balance a seesaw under the seed, with room on the left for a walker. Suspend the bucket below the funnel.",
+  "nudges": 0,
+  "placement": "free",
+  "par_parts": 3,
+  "target_times": {
+    "solve_s": 90,
+    "machine_s": 25
+  },
+  "solutions": [
+    {
+      "name": "Footfall",
+      "parts": [
+        {
+          "part": "pulley",
+          "x": 1100,
+          "y": 200,
+          "id": "wheel"
+        },
+        {
+          "part": "seesaw",
+          "x": 610,
+          "y": 780
+        },
+        {
+          "part": "rope",
+          "x": 1180.0,
+          "y": 787.5,
+          "from": "pail",
+          "to": "bridge",
+          "via": "wheel"
+        }
+      ],
+      "taps": [
+        {
+          "target": "moth_jar",
+          "at": "build"
+        }
+      ]
+    }
+  ],
+  "must_fail": [
+    {
+      "name": "Empty machine",
+      "parts": [],
+      "taps": []
+    },
+    {
+      "name": "Wrong side of pivot",
+      "parts": [
+        {
+          "part": "pulley",
+          "x": 1100,
+          "y": 200,
+          "id": "wheel"
+        },
+        {
+          "part": "seesaw",
+          "x": 410,
+          "y": 780
+        },
+        {
+          "part": "rope",
+          "x": 1180.0,
+          "y": 787.5,
+          "from": "pail",
+          "to": "bridge",
+          "via": "wheel"
+        }
+      ],
+      "taps": []
+    }
+  ],
+  "background": {
+    "image": "assets/backgrounds/01-dark-forest/11.png",
+    "scene": "A valley where tiny footsteps make a heavy drawbridge move."
+  },
+  "story_clues": [],
+  "music_override": null
+}

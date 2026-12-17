@@ -65,17 +65,32 @@ export function sprite(
     h,
   );
 }
+// A raised drawbridge rotates around its left edge. Keep its selectable
+// rope fitting on the painted wood, independent of the inactive collider.
+export function fitting(o: Fixture, raised: boolean) {
+  if (o.eyelet && o.type === "drawbridge" && raised)
+    return { ...o, x: o.x - width(o) / 2, y: o.y - width(o) * 0.35 };
+  return o;
+}
 export function drawToys(p: Paint, s: Sim, build: boolean, t: number) {
   const box = s.toys;
   if (!box) return;
   const g = p.g;
   for (const n of box.nodes) {
     if (!box.live(n) || !wire(n.type)) continue;
-    const pts = box.cable(n).map((a) => [a.x, a.y] as Point);
+    const pts = [n.from, n.via, n.to].flatMap((id) => {
+      const end = id && box.node(id);
+      if (!end) return [];
+      const a = fitting({ ...end, ...box.at(end) }, !s.active.has(id));
+      return [[a.x, a.y] as Point];
+    });
     p.stroke(pts, "#28180f", 12);
     p.stroke(pts, n.type === "rope" ? "#ebcd90" : "#59d9cc", 7);
     g.setLineDash([4, 8]);
+    g.lineDashOffset =
+      n.type === "drive_band" ? -s.tick * (box.power.get(n.from!) ?? 0) : 0;
     p.stroke(pts, "#ffe7b6", 3);
+    g.lineDashOffset = 0;
     g.setLineDash([]);
   }
   for (const o of box.nodes) {
@@ -170,7 +185,20 @@ export function drawToys(p: Paint, s: Sim, build: boolean, t: number) {
       }
       if (type === "bucket") {
         const value = box.loads.get(k) ?? 0;
-        if (value) p.text(String(value), 0, -97);
+        if (o.eyelet) {
+          const filled = value >= (o.threshold ?? 1);
+          g.fillStyle = "#05182de8";
+          g.beginPath();
+          g.roundRect(56, -58, 83, 50, 21);
+          g.fill();
+          p.text(
+            value + "/" + (o.threshold ?? 1),
+            98,
+            -22,
+            35,
+            filled ? "#84ffe4" : "#ffe6ad",
+          );
+        } else if (value) p.text(String(value), 0, -97);
       }
       const horizontal = [
         "conveyor",
@@ -204,17 +232,49 @@ export function drawToys(p: Paint, s: Sim, build: boolean, t: number) {
         horizontal ? 82 : size,
       );
     }
+    if (type === "conveyor") {
+      const speed = (box.power.get(k) ?? 0) * (o.facing === "left" ? -1 : 1);
+      const span = width(o) * 0.85;
+      if (speed)
+        for (let offset = 0; offset < span; offset += 80) {
+          const dx = ((offset + s.tick * 2.2) % span) - span / 2;
+          p.text(
+            speed > 0 ? "›" : "‹",
+            Math.sign(speed) * dx,
+            20,
+            47,
+            "#95fff4",
+          );
+        }
+    }
     g.restore();
+    if (
+      o.eyelet ||
+      type === "conveyor" ||
+      type === "gear" ||
+      type === "windmill" ||
+      type === "nutkin"
+    ) {
+      const q = fitting({ ...o, x, y }, !s.active.has(k));
+      const lit = box.power.has(k) || s.active.has(k);
+      g.fillStyle = lit ? "#83ffe8" : "#271909";
+      g.strokeStyle = "#ffe0a2";
+      g.lineWidth = 5;
+      g.beginPath();
+      g.arc(q.x, q.y, 14, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
+    }
     if (box.nudged.has(k) && build) p.text("➜", x, y - 58, 48, "#ffdf95");
   }
 }
 export function cableGuide(p: Paint, nodes: Fixture[], pts: Point[]) {
   for (const a of nodes) {
-    p.glow(a.x, a.y, 60, "#2affe7");
+    p.glow(a.x, a.y, 86, a.type === "pulley" ? "#ffc661" : "#2affe7");
     p.g.strokeStyle = "#fff3ac";
     p.g.lineWidth = 5;
     p.g.beginPath();
-    p.g.arc(a.x, a.y, 17, 0, Math.PI * 2);
+    p.g.arc(a.x, a.y, 37, 0, Math.PI * 2);
     p.g.stroke();
   }
   p.stroke(pts, "#ffdc92", 9);

@@ -1,0 +1,396 @@
+{
+  "id": "forge-05",
+  "world": "01-dark-forest",
+  "title": "Two Rivers",
+  "intro_text": "One wheel. Two bridges. Send the seeds apart.",
+  "tutorial": false,
+  "difficulty": 6,
+  "teaches": [
+    "gear",
+    "drive_band"
+  ],
+  "terrain": [
+    {
+      "type": "ground",
+      "points": [
+        [
+          0,
+          780
+        ],
+        [
+          510,
+          780
+        ],
+        [
+          510,
+          1080
+        ],
+        [
+          0,
+          1080
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          850,
+          780
+        ],
+        [
+          1170,
+          780
+        ],
+        [
+          1170,
+          1080
+        ],
+        [
+          850,
+          1080
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          1510,
+          780
+        ],
+        [
+          1920,
+          780
+        ],
+        [
+          1920,
+          1080
+        ],
+        [
+          1510,
+          1080
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          791,
+          270
+        ],
+        [
+          1156,
+          270
+        ],
+        [
+          1156,
+          308
+        ],
+        [
+          791,
+          308
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          1136,
+          230
+        ],
+        [
+          1148,
+          230
+        ],
+        [
+          1148,
+          270
+        ],
+        [
+          1136,
+          270
+        ]
+      ]
+    }
+  ],
+  "fixed": [
+    {
+      "type": "nutkin",
+      "id": "wheelhouse",
+      "x": 886,
+      "y": 244
+    },
+    {
+      "type": "acorn",
+      "id": "lunch",
+      "x": 1071,
+      "y": 247
+    },
+    {
+      "type": "conveyor",
+      "id": "west",
+      "x": 850,
+      "y": 430,
+      "width": 320
+    },
+    {
+      "type": "conveyor",
+      "id": "east",
+      "x": 1170,
+      "y": 430,
+      "width": 320
+    },
+    {
+      "type": "seed",
+      "id": "a",
+      "x": 910,
+      "y": 407
+    },
+    {
+      "type": "seed",
+      "id": "b",
+      "x": 1110,
+      "y": 407
+    },
+    {
+      "type": "funnel",
+      "id": "left",
+      "x": 592,
+      "y": 568
+    },
+    {
+      "type": "funnel",
+      "id": "right",
+      "x": 1428,
+      "y": 568
+    },
+    {
+      "type": "bucket",
+      "id": "pailA",
+      "x": 592,
+      "y": 730,
+      "threshold": 1,
+      "eyelet": true
+    },
+    {
+      "type": "drawbridge",
+      "id": "bridgeA",
+      "x": 680,
+      "y": 780,
+      "width": 340,
+      "eyelet": true
+    },
+    {
+      "type": "pulley",
+      "id": "wheelA",
+      "x": 592,
+      "y": 180
+    },
+    {
+      "type": "rope",
+      "id": "cordA",
+      "x": 636.0,
+      "y": 450,
+      "from": "pailA",
+      "to": "bridgeA",
+      "via": "wheelA"
+    },
+    {
+      "type": "bucket",
+      "id": "pailB",
+      "x": 1428,
+      "y": 730,
+      "threshold": 1,
+      "eyelet": true
+    },
+    {
+      "type": "drawbridge",
+      "id": "bridgeB",
+      "x": 1340,
+      "y": 780,
+      "width": 340,
+      "eyelet": true
+    },
+    {
+      "type": "pulley",
+      "id": "wheelB",
+      "x": 1428,
+      "y": 180
+    },
+    {
+      "type": "rope",
+      "id": "cordB",
+      "x": 1384.0,
+      "y": 450,
+      "from": "pailB",
+      "to": "bridgeB",
+      "via": "wheelB"
+    },
+    {
+      "type": "moth_jar",
+      "id": "moth_jar",
+      "x": 1675,
+      "y": 265
+    },
+    {
+      "type": "burrow",
+      "id": "burrow",
+      "x": 1790,
+      "y": 780
+    }
+  ],
+  "creatures": [
+    {
+      "type": "sleepwalker",
+      "color": "pink"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "teal"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "purple"
+    }
+  ],
+  "spawn": {
+    "x": 150,
+    "y": 780,
+    "direction": "right",
+    "interval_s": 1
+  },
+  "tray": [
+    {
+      "part": "gear",
+      "count": 1
+    },
+    {
+      "part": "drive_band",
+      "count": 3
+    }
+  ],
+  "flavour": "timing",
+  "hints": "Drive the east belt directly. Send power through a gear to turn the west belt backwards.",
+  "nudges": 0,
+  "placement": "free",
+  "par_parts": 4,
+  "target_times": {
+    "solve_s": 90,
+    "machine_s": 25
+  },
+  "solutions": [
+    {
+      "name": "Split drive",
+      "parts": [
+        {
+          "part": "gear",
+          "x": 370,
+          "y": 370,
+          "id": "reverser"
+        },
+        {
+          "part": "drive_band",
+          "x": 1028.0,
+          "y": 337.0,
+          "from": "wheelhouse",
+          "to": "east"
+        },
+        {
+          "part": "drive_band",
+          "x": 628.0,
+          "y": 307.0,
+          "from": "wheelhouse",
+          "to": "reverser"
+        },
+        {
+          "part": "drive_band",
+          "x": 610.0,
+          "y": 400.0,
+          "from": "reverser",
+          "to": "west"
+        }
+      ],
+      "taps": [
+        {
+          "target": "moth_jar",
+          "at": "build"
+        }
+      ]
+    },
+    {
+      "name": "Relay",
+      "parts": [
+        {
+          "part": "gear",
+          "x": 370,
+          "y": 370,
+          "id": "reverser"
+        },
+        {
+          "part": "drive_band",
+          "x": 1028.0,
+          "y": 337.0,
+          "from": "wheelhouse",
+          "to": "east"
+        },
+        {
+          "part": "drive_band",
+          "x": 770.0,
+          "y": 400.0,
+          "from": "east",
+          "to": "reverser"
+        },
+        {
+          "part": "drive_band",
+          "x": 610.0,
+          "y": 400.0,
+          "from": "reverser",
+          "to": "west"
+        }
+      ],
+      "taps": []
+    }
+  ],
+  "must_fail": [
+    {
+      "name": "Empty machine",
+      "parts": [],
+      "taps": []
+    },
+    {
+      "name": "Only halfway",
+      "parts": [
+        {
+          "part": "gear",
+          "x": 370,
+          "y": 370,
+          "id": "reverser"
+        },
+        {
+          "part": "drive_band",
+          "x": 628.0,
+          "y": 307.0,
+          "from": "wheelhouse",
+          "to": "reverser"
+        },
+        {
+          "part": "drive_band",
+          "x": 610.0,
+          "y": 400.0,
+          "from": "reverser",
+          "to": "west"
+        }
+      ],
+      "taps": []
+    }
+  ],
+  "background": {
+    "image": "assets/backgrounds/01-dark-forest/19.png",
+    "scene": "Two opposing seed mills guarding the island in a moonlit ravine."
+  },
+  "story_clues": [],
+  "music_override": null
+}

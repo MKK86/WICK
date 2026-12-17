@@ -127,3 +127,26 @@ apksigner verify --verbose WICK-0.5.apk
 ```
 
 The output path for the unsigned package must be unused. Normal browser builds still use ES modules. Android builds use a local script with relative assets and open the Workshop via the packaged index page.
+
+## Forge phone playtest 0.6
+
+The five candidate machines live in `content/_forge/first-five/`. A normal build loads the campaign. Run `VITE_FORGE=1 npm run dev` for the five candidates followed by the revised World 1 finale. For Android, set `VITE_FORGE=1` for **both** the offline build and packaging commands above. The separate WICK Forge application ID keeps campaign saves isolated.
+
+- A fixed part with `eyelet: true` opts a machine into marked rope fittings. Mark both endpoints. In this mode a pulley serves as an intermediate guide and a player pulley dropped above a marked bucket within 90 horizontal units aligns with it. Unmarked machines retain the original anchor list.
+- Tap Belt or Rope, then tap the glowing endpoints or drag between them. For a routed rope, include the pulley between the endpoints. Tap a line to remove it. Counts on fitted buckets show collected mass and required mass.
+- The finale enables `wait` on its log and offers the weight and owl routes. Both lead to possession. A delayed ACTION is covered by the regression suite.
+- Run `npm test -- tests/forge.test.ts` for candidate wins, part removal, placement tolerance, explicit losses and late possession. The campaign search still runs separately with `npm run test:levels`.
+
+### Seeded random play
+
+Run `node --import tsx tools/levelgen/randplay.ts content/_forge/first-five/01.json 500` for each candidate. Seed 4242, from zero to the available count of each part, physical parts before links, random anchor pairs and optional pulley routing. The old player skipped cables. Results across versions are therefore not directly comparable. This player does not simulate possession.
+
+| Candidate | Random wins | Intended placement tolerance | Visible near miss |
+| --- | ---: | ---: | --- |
+| The Seed Mill | 5/500 | 20/20 | The swinging bucket misses the harvest |
+| Against the Grain | 8/500 | 20/20 | A direct belt sends the seed away from the funnel |
+| Little Giants | 0/500 | 18/20 | The misplaced seesaw launches a walker instead of the seed |
+| Borrowed Wind | 3/500 | 20/20 | The seed falls on the wrong bank and the catch holds |
+| Two Rivers | 6/500 | 20/20 | The first crossing opens and the second stays raised |
+
+No random run remained unresolved at the cutoff. Each tray entry also had zero wins in 100 single-piece attempts. These are sample results. Human difficulty and ordering are pending the phone playtest.

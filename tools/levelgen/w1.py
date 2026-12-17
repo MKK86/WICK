@@ -355,23 +355,20 @@ BEAST_TAPS = [{"target": "root_beast", "at_s": 0.5, "action": "possess"}, {"targ
 def _():
     fixed = [{"type": "root_beast", "id": "root_beast", "x": 298, "y": F, "target": "log", "requires": "gate", "range": [296, 700]},
              fx("gate", "gate", 595, F, height=446), fx("hook", "hook", 753, 344, target="gate"),
-             {"type": "log", "id": "log", "x": 579, "y": 710, "landing": [1150, F], "width": 606},
+             {"type": "log", "id": "log", "x": 579, "y": 710, "landing": [1150, F], "width": 606, "wait": True},
              fx("hoot", "hoot", 300, 250), fx("seed", "seed", 575, 228),
              fx("pressure_plate", "plate", 860, 510, target="gate", threshold=1),
              fx("moth_jar", "moth_jar", 1513, 316), burrow(1755)]
     terr = [g(0, 886), g(1415, 1920), blk(270, 330, 250, 280), blk(400, 610, 250, 280),
             blk(660, 960, 510, 540), blk(940, 960, 80, 510), blk(780, 792, 440, 510)]
-    tray = [{"part": "lantern_weight", "count": 1}, {"part": "glow_mushroom", "count": 2},
-            {"part": "spring", "count": 1, "knobs": {"tension": [0.8, 1.3], "angle": [0, 40]}},
-            {"part": "fan", "count": 1, "knobs": {"strength": [0.6, 1.0]}}]
-    return level(OUT, 20, "The Root-Beast", "The old beast sleeps behind its gate. Open the gate, wake it, and borrow its strength.", 7, ["root_beast", "possession", "finale"],
+    tray = [{"part": "lantern_weight", "count": 1}, {"part": "glow_mushroom", "count": 2}]
+    return level(OUT, 20, "The Root-Beast", "Open the gate. Press Play, then tap the sleeping beast.", 7, ["root_beast", "possession", "finale"],
         terr, fixed, tray, SOL20, FAIL20, 1,
         "the great Root-Beast asleep behind a tall gate, a fallen log beside it, an owl high above, a deep chasm and the burrow beyond",
         ["claw marks on the log that match the beast's roots", "the owl and the beast sleep facing each other"],
-        hints="Hoot can open the gate for you. Then tap the beast to wake it and carry the log.", sp=spawn(interval=1.1), flavour="contraption")
+        hints="Hang the lantern or wake Hoot with light. Tap the beast, then tap the log.", sp=spawn(interval=1.1), flavour="contraption")
 SOL20 = [S("Owl, then beast", [P("glow_mushroom", 460, 250)], beast(2.0)),
          S("Lantern, then beast", [P("lantern_weight", 753, 344)], BEAST_TAPS),
-         S("Owl, beast and Pip", [P("glow_mushroom", 460, 250), P("glow_mushroom", 1492, F)], [JAR] + beast(2.0)),
-         S("Gate and fan", [P("lantern_weight", 753, 344), P("fan", 840, F, strength=1.0)])]
+         S("Owl, beast and Pip", [P("glow_mushroom", 460, 250), P("glow_mushroom", 1492, F)], [JAR] + beast(2.0))]
 FAIL20 = [S("No parts"), S("Beast still asleep", [P("glow_mushroom", 460, 250)]),
           S("Gate stays shut", [], BEAST_TAPS)]

@@ -19,6 +19,7 @@ export type Fixture = XY &
     landing?: Point;
     range?: Point;
     wait?: boolean;
+    eyelet?: boolean;
     auto?: string;
   };
 export type Tap = {

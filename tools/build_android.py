@@ -3,15 +3,17 @@ Run from the repo root after WICK_ANDROID=1 npm run build. Sign with apksigner.
 """
 import argparse
 import hashlib
+import os
 from pathlib import Path
 import struct
 from zipfile import ZipFile, ZipInfo, ZIP_STORED, ZIP_DEFLATED
 
 BASE_SHA256 = "438204f15b3d6347cebbd606902095c265f65d60701f7b4a14f6f60cc7143a42"
 ORIGINAL = "ee.wick.lanternworks"
-APPLICATION = "ee.wick.lanternlight"
-VERSION = "0.5"
-CODE = 5
+FORGE = os.environ.get("VITE_FORGE") == "1"
+APPLICATION = "ee.wick.forgepreview" if FORGE else "ee.wick.lanternlight"
+VERSION = "0.6" if FORGE else "0.5"
+CODE = 6 if FORGE else 5
 
 
 def manifest(data):
@@ -28,7 +30,7 @@ def manifest(data):
     # Keep the original activity in classes.dex. The application ID is separate
     # so devices with a differently signed version can install both games.
     mapping = {ORIGINAL: APPLICATION, ".Wick": ORIGINAL + ".Wick",
-               "WICK": "WICK " + VERSION, "0.4": VERSION}
+               "WICK": "WICK Forge" if FORGE else "WICK " + VERSION, "0.4": VERSION}
     pool = bytearray(data[8:8 + start])
     for index, value in enumerate(strings):
         text = mapping.get(value, value).encode("utf-16le")

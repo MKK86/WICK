@@ -2,6 +2,8 @@ import type { Fixture, Piece, XY } from "./types";
 export const shaft = ["nutkin", "gear", "windmill", "conveyor"];
 export const wire = (part: string) => ["rope", "drive_band"].includes(part);
 export function anchors(objects: Fixture[], pieces: Piece[], part: string) {
+  // A machine with brass eyelets only accepts rope at its marked fittings.
+  const fitted = part === "rope" && objects.some((o) => o.eyelet);
   return [
     ...objects,
     ...pieces.map((p) => ({ ...p, type: p.part, id: p.id! })),
@@ -10,7 +12,9 @@ export function anchors(objects: Fixture[], pieces: Piece[], part: string) {
       o.id &&
       !wire(o.type) &&
       Number.isFinite(o.x) &&
-      (part === "rope" || shaft.includes(o.type)),
+      (part === "rope"
+        ? !fitted || o.type === "pulley" || ("eyelet" in o && o.eyelet)
+        : shaft.includes(o.type)),
   );
 }
 export function nearestAnchor(nodes: Fixture[], p: XY, r = 84) {

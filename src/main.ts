@@ -5,7 +5,7 @@ import { lineDistance } from "./engine/toybox";
 import { snap } from "./engine/drop";
 import { anchors, wire, nearestAnchor, cablePiece } from "./engine/connect";
 import { loose } from "./parts/loose";
-import { cableGuide } from "./game/toys";
+import { cableGuide, fitting } from "./game/toys";
 import type { Fixture } from "./engine/types";
 import { viewport, toWorld, fullScreenControl } from "./game/viewport";
 import { Workshop } from "./editor/workshop";
@@ -74,11 +74,25 @@ let cable = "",
 let missed: Piece | undefined,
   failMs = 0;
 function dropTool() {
+  document.querySelector("#tray .connecting")?.classList.remove("connecting");
   cable = "";
   startAnchor = via = aiming = undefined;
 }
 function available() {
-  return anchors(level.fixed, plan.parts, cable);
+  return anchors(level.fixed, plan.parts, cable).map((o) => fitting(o, true));
+}
+function chooseAnchor(pt: XY) {
+  const radius = Math.max(
+    84,
+    (28 * view.w) /
+      document.querySelector("#main canvas")!.getBoundingClientRect().width,
+  );
+  return nearestAnchor(available(), pt, radius);
+}
+function sheave(o: Fixture) {
+  return (
+    cable === "rope" && o.type === "pulley" && level.fixed.some((f) => f.eyelet)
+  );
 }
 let timeout = 0,
   lastIdle = -1,
@@ -221,6 +235,7 @@ function remember() {
 }
 function undo() {
   if (build && history.length) {
+    dropTool();
     plan = history.pop()!;
     refresh();
   }
@@ -423,6 +438,21 @@ function controls() {
       b.title = row.part.replaceAll("_", " ") + " ×" + count;
       b.ariaLabel = b.title;
       b.dataset.part = row.part;
+      if (level.tray.some((t) => wire(t.part))) {
+        const caption = document.createElement("small");
+        caption.textContent =
+          (
+            {
+              drive_band: "Belt",
+              glow_mushroom: "Glow",
+              rope: "Rope",
+              gear: "Gear",
+              seesaw: "Seesaw",
+              pulley: "Pulley",
+            } as Record<string, string>
+          )[row.part] ?? row.part;
+        b.append(caption);
+      }
       b.style.setProperty(
         "--delay",
         String(tray.childElementCount * -0.41) + "s",
@@ -467,9 +497,13 @@ function controls() {
         dropTool();
         if (wire(row.part)) {
           cable = row.part;
+          b.classList.add("connecting");
           say(
-            "Drag between glowing anchors. Pass over a pulley to route a rope.",
+            cable === "rope"
+              ? "Tap one ring, then a pulley, then the other ring."
+              : "Tap two glowing shafts to join them.",
           );
+          el("knobs").replaceChildren();
           return;
         }
         if (tray.scrollWidth > tray.clientWidth)
@@ -645,10 +679,13 @@ window.addEventListener("pointerdown", (e) => {
   paint.tap();
   if (editor?.editing && wire(editor.kind.value)) cable = editor.kind.value;
   if (build && cable) {
-    startAnchor = nearestAnchor(available(), target);
-    if (!startAnchor) {
+    const node = chooseAnchor(target);
+    if (!node) {
       dropTool();
       say("Connection cancelled.");
+    } else if (!startAnchor) {
+      if (sheave(node)) say("Start at a brass ring, then go over the pulley.");
+      else startAnchor = node;
     }
     return;
   }
@@ -671,11 +708,30 @@ window.addEventListener("pointerdown", (e) => {
       aiming = picked;
       return;
     }
-    if (picked && level.fixed.some((q) => q.id === picked.id)) {
+    if (
+      picked &&
+      level.nudges !== 0 &&
+      level.fixed.some((q) => q.id === picked.id)
+    ) {
       markNudge(picked.id);
       return;
     }
-    selected = plan.parts.findIndex((p) => distance(p, target) < radius);
+    selected = plan.parts.findIndex(
+      (p) => !wire(p.part) && distance(p, target) < radius,
+    );
+    if (selected < 0)
+      selected = plan.parts.findIndex((p) => {
+        if (!wire(p.part)) return false;
+        const path = [p.from, p.via, p.to].flatMap((id) => {
+          const node = id && scene.toys?.node(id);
+          return node ? [fitting(node, true)] : [];
+        });
+        return lineDistance(path, target) < radius / 2;
+      });
+    if (selected >= 0 && wire(plan.parts[selected].part)) {
+      knobs(selected);
+      return;
+    }
     if (selected >= 0) {
       origin = target;
       drag = structuredClone(plan.parts[selected]);
@@ -833,7 +889,22 @@ window.addEventListener("pointerup", (e) => {
     return;
   }
   if (cable && startAnchor) {
-    const link = cablePiece(available(), cable, startAnchor, world(e), via?.id);
+    const end = chooseAnchor(world(e));
+    if (end && end.id === startAnchor.id) {
+      say(
+        cable === "rope"
+          ? "Tap a pulley to route, or the other ring for a direct line."
+          : "Tap the second shaft.",
+      );
+      return;
+    }
+    if (end && sheave(end)) {
+      via = end;
+      say("Now tap the other ring.");
+      return;
+    }
+    const link =
+      end && cablePiece(available(), cable, startAnchor, end, via?.id);
     dropTool();
     if (!link) return say("Drag to a different anchor.");
     const id = "p" + ++uid;
@@ -844,6 +915,8 @@ window.addEventListener("pointerup", (e) => {
     if (!position(level, plan.parts, link)) return say("Check the anchors.");
     remember();
     plan.parts.push({ ...link, id });
+    sound.play("drop");
+    say("");
     refresh();
     return;
   }
@@ -951,7 +1024,31 @@ function finish() {
     dialog.append(line);
   }
   if (!win) {
-    missed = scene.failure?.closest;
+    missed = level.tray.some((t) => wire(t.part))
+      ? undefined
+      : scene.failure?.closest;
+    if (level.tray.some((t) => wire(t.part))) {
+      const clue = document.createElement("p");
+      const buckets = scene.objects.filter((o) => o.type === "bucket");
+      const loaded = buckets.filter(
+        (o) => (scene.toys?.loads.get(o.id) ?? 0) >= (o.threshold ?? 1),
+      );
+      const open = scene.objects.filter(
+        (o) => o.type === "drawbridge" && scene.active.has(o.id),
+      );
+      clue.textContent = open.length
+        ? "Watch the crossing where the first walker fell."
+        : loaded.length
+          ? "The bucket filled. Check its link to the bridge."
+          : buckets.some((o) => scene.coord(o).y > o.y + 120)
+            ? "The bucket fell before it could catch the load."
+            : buckets.length
+              ? "Watch where the seeds land. The bucket needs its full load."
+              : scene.objects.some((o) => o.type === "brittle_branch")
+                ? "Watch which way the seed rolls. Did the branch break?"
+                : "Trace the moving parts back to their power source.";
+      dialog.append(clue);
+    }
     if (missed) {
       const clue = document.createElement("p");
       clue.textContent =
@@ -1092,7 +1189,7 @@ function draw(t: number, delta: number) {
     cableGuide(
       paint,
       available(),
-      [startAnchor, via, target].flatMap((a) =>
+      [startAnchor, via, startAnchor && target].flatMap((a) =>
         a ? [[a.x, a.y] as Point] : [],
       ),
     );

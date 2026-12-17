@@ -1,0 +1,284 @@
+{
+  "id": "forge-02",
+  "world": "01-dark-forest",
+  "title": "Against the Grain",
+  "intro_text": "The seed needs to travel left. Nutkin runs right.",
+  "tutorial": false,
+  "difficulty": 3,
+  "teaches": [
+    "gear",
+    "drive_band",
+    "rope"
+  ],
+  "terrain": [
+    {
+      "type": "ground",
+      "points": [
+        [
+          0,
+          780
+        ],
+        [
+          800,
+          780
+        ],
+        [
+          800,
+          1080
+        ],
+        [
+          0,
+          1080
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          1330,
+          780
+        ],
+        [
+          1920,
+          780
+        ],
+        [
+          1920,
+          1080
+        ],
+        [
+          1330,
+          1080
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          235,
+          320
+        ],
+        [
+          600,
+          320
+        ],
+        [
+          600,
+          358
+        ],
+        [
+          235,
+          358
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          580,
+          280
+        ],
+        [
+          592,
+          280
+        ],
+        [
+          592,
+          320
+        ],
+        [
+          580,
+          320
+        ]
+      ]
+    }
+  ],
+  "fixed": [
+    {
+      "type": "conveyor",
+      "id": "deck",
+      "x": 1370,
+      "y": 350,
+      "width": 470
+    },
+    {
+      "type": "seed",
+      "id": "cargo",
+      "x": 1510,
+      "y": 327
+    },
+    {
+      "type": "funnel",
+      "id": "mouth",
+      "x": 1015,
+      "y": 502
+    },
+    {
+      "type": "nutkin",
+      "id": "wheelhouse",
+      "x": 330,
+      "y": 294
+    },
+    {
+      "type": "acorn",
+      "id": "lunch",
+      "x": 515,
+      "y": 297
+    },
+    {
+      "type": "bucket",
+      "id": "pail",
+      "x": 1015,
+      "y": 655,
+      "threshold": 1,
+      "eyelet": true
+    },
+    {
+      "type": "drawbridge",
+      "id": "bridge",
+      "x": 1065,
+      "y": 780,
+      "width": 530,
+      "eyelet": true
+    },
+    {
+      "type": "pulley",
+      "id": "wheel",
+      "x": 1015,
+      "y": 180
+    },
+    {
+      "type": "moth_jar",
+      "id": "moth_jar",
+      "x": 1730,
+      "y": 235
+    },
+    {
+      "type": "burrow",
+      "id": "burrow",
+      "x": 1790,
+      "y": 780
+    }
+  ],
+  "creatures": [
+    {
+      "type": "sleepwalker",
+      "color": "pink"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "teal"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "purple"
+    }
+  ],
+  "spawn": {
+    "x": 150,
+    "y": 780,
+    "direction": "right",
+    "interval_s": 1.1
+  },
+  "tray": [
+    {
+      "part": "gear",
+      "count": 1
+    },
+    {
+      "part": "drive_band",
+      "count": 2
+    },
+    {
+      "part": "rope",
+      "count": 1
+    }
+  ],
+  "flavour": "detour",
+  "hints": "A gear reverses the drive. Use a belt on either side of it. Route the bucket rope over the pulley.",
+  "nudges": 0,
+  "placement": "free",
+  "par_parts": 4,
+  "target_times": {
+    "solve_s": 90,
+    "machine_s": 25
+  },
+  "solutions": [
+    {
+      "name": "Reverse",
+      "parts": [
+        {
+          "part": "gear",
+          "x": 660,
+          "y": 430,
+          "id": "reverser"
+        },
+        {
+          "part": "drive_band",
+          "x": 495.0,
+          "y": 362.0,
+          "from": "wheelhouse",
+          "to": "reverser"
+        },
+        {
+          "part": "drive_band",
+          "x": 1015.0,
+          "y": 390.0,
+          "from": "reverser",
+          "to": "deck"
+        },
+        {
+          "part": "rope",
+          "x": 1040.0,
+          "y": 717.5,
+          "from": "pail",
+          "to": "bridge",
+          "via": "wheel"
+        }
+      ],
+      "taps": [
+        {
+          "target": "moth_jar",
+          "at": "build"
+        }
+      ]
+    }
+  ],
+  "must_fail": [
+    {
+      "name": "Empty machine",
+      "parts": [],
+      "taps": []
+    },
+    {
+      "name": "Direct drive",
+      "parts": [
+        {
+          "part": "drive_band",
+          "x": 850.0,
+          "y": 322.0,
+          "from": "wheelhouse",
+          "to": "deck"
+        },
+        {
+          "part": "rope",
+          "x": 1040.0,
+          "y": 717.5,
+          "from": "pail",
+          "to": "bridge",
+          "via": "wheel"
+        }
+      ],
+      "taps": []
+    }
+  ],
+  "background": {
+    "image": "assets/backgrounds/01-dark-forest/07.png",
+    "scene": "A divided mill, with a far bank that sends a seed back upstream."
+  },
+  "story_clues": [],
+  "music_override": null
+}

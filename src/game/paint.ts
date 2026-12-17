@@ -458,8 +458,17 @@ export class Paint {
         );
 
         if (s.owner === id) this.glow(x + 36, y - 200, 170);
-        else if (!build && !s.lift && s.people.some((a) => a.waiting))
-          this.text("↓", x, y - 422 + 15 * Math.sin(t * 0.006), 112);
+        else if (
+          !build &&
+          !s.lift &&
+          (!o.requires || s.active.has(o.requires)) &&
+          s.people.some((a) => a.waiting)
+        ) {
+          const pulse = Math.sin(t * 0.006);
+          this.glow(x + 36, y - 200, 125 + 28 * pulse);
+          this.text("Tap to wake", x, y - 342, 42);
+          this.text("↓", x, y - 230 + 15 * pulse, 104);
+        }
       }
       if (type === "moth_baron_guard") {
         const guard = guardPose(o, s, build);
