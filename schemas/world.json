@@ -106,6 +106,42 @@
         "string",
         "null"
       ]
+    },
+    "scenery": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "foreground": {
+          "enum": [
+            "canopy",
+            "ferns",
+            "roots",
+            "none"
+          ]
+        },
+        "effects": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "fireflies",
+              "spores",
+              "mist",
+              "light_shafts",
+              "rain"
+            ]
+          }
+        },
+        "density": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "grade": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        }
+      }
     }
   },
   "required": [

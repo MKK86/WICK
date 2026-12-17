@@ -31,7 +31,9 @@ export function fullScreenControl() {
     return;
   const enter = document.createElement("button");
   enter.id = "fullscreen";
-  enter.textContent = "⛶ Full screen";
+  enter.textContent = "⛶";
+  enter.ariaLabel = "Full screen";
+  enter.title = "Full screen";
   document.body.append(enter);
   function sync() {
     enter.hidden = !!document.fullscreenElement;
