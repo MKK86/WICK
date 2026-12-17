@@ -1,5 +1,7 @@
 # WICK — Level Design Principles
 
+> **Read first:** `PUZZLE_RESEARCH.md` (lessons from TIM, Lemmings, Angry Birds, Sink or Swim) and `TIM_PATTERNS.md` (pattern library and 30 puzzle seeds). They override older rules here where they disagree.
+
 Claude reads this before writing any batch of levels, together with `TOYBOX.md`, `LEVEL_CATALOGUE.md` and `IDEA_BANK.md`. **Every batch must bring in at least one idea or twist the catalogue hasn't used yet**, taken from the idea bank or the toybox, and the catalogue records which.
 
 **Genre in one line:** The Incredible Machine meets Lemmings. The walkers move entirely on their own once PLAY is pressed, so every solution has to run itself: triggered by the machine or by the walkers themselves.
