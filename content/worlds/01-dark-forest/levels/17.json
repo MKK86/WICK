@@ -1,0 +1,283 @@
+{
+  "id": "01-17",
+  "world": "01-dark-forest",
+  "title": "Burning Bridge",
+  "intro_text": "Step on the button and the fuse is lit. The trapdoor won't wait for the slow ones.",
+  "tutorial": false,
+  "difficulty": 6,
+  "teaches": [
+    "fuse_vine",
+    "dewdrop",
+    "escape"
+  ],
+  "terrain": [
+    {
+      "type": "ground",
+      "points": [
+        [
+          0,
+          780
+        ],
+        [
+          900,
+          780
+        ],
+        [
+          900,
+          1080
+        ],
+        [
+          0,
+          1080
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          1140,
+          780
+        ],
+        [
+          1920,
+          780
+        ],
+        [
+          1920,
+          1080
+        ],
+        [
+          1140,
+          1080
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          150,
+          330
+        ],
+        [
+          1520,
+          330
+        ],
+        [
+          1520,
+          350
+        ],
+        [
+          150,
+          350
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          600,
+          230
+        ],
+        [
+          760,
+          230
+        ],
+        [
+          760,
+          250
+        ],
+        [
+          600,
+          250
+        ]
+      ]
+    }
+  ],
+  "fixed": [
+    {
+      "type": "button",
+      "id": "button",
+      "x": 330,
+      "y": 780,
+      "target": "fuse"
+    },
+    {
+      "type": "fuse_vine",
+      "id": "fuse",
+      "x": 200,
+      "y": 330,
+      "width": 1300,
+      "target": "trope"
+    },
+    {
+      "type": "hook",
+      "id": "thook",
+      "x": 1020,
+      "y": 420
+    },
+    {
+      "type": "trapdoor",
+      "id": "trap",
+      "x": 1020,
+      "y": 780,
+      "width": 240
+    },
+    {
+      "type": "rope",
+      "id": "trope",
+      "x": 1020,
+      "y": 600,
+      "from": "thook",
+      "to": "trap"
+    },
+    {
+      "type": "dewdrop",
+      "id": "dew",
+      "x": 660,
+      "y": 209
+    },
+    {
+      "type": "moth_jar",
+      "id": "moth_jar",
+      "x": 1650,
+      "y": 300
+    },
+    {
+      "type": "burrow",
+      "id": "burrow",
+      "x": 1790,
+      "y": 780
+    }
+  ],
+  "creatures": [
+    {
+      "type": "sleepwalker",
+      "color": "pink"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "teal"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "purple"
+    }
+  ],
+  "spawn": {
+    "x": 195,
+    "y": 780,
+    "direction": "right",
+    "interval_s": 1.5
+  },
+  "tray": [
+    {
+      "part": "plank",
+      "count": 1,
+      "knobs": {
+        "length": [
+          1,
+          3
+        ],
+        "rotation": [
+          -90,
+          90
+        ]
+      }
+    },
+    {
+      "part": "fan",
+      "count": 1,
+      "knobs": {
+        "strength": [
+          0.6,
+          1.2
+        ],
+        "tilt": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "part": "spring",
+      "count": 1,
+      "knobs": {
+        "tension": [
+          0.8,
+          1.2
+        ],
+        "angle": [
+          0,
+          40
+        ]
+      }
+    }
+  ],
+  "hints": "Water beats fire. So does a floor that isn't the trapdoor.",
+  "placement": "free",
+  "par_parts": 0,
+  "target_times": {
+    "solve_s": 90,
+    "machine_s": 25
+  },
+  "solutions": [
+    {
+      "name": "Drip the dew",
+      "parts": [],
+      "taps": [
+        {
+          "at": "build",
+          "action": "nudge",
+          "target": "dew",
+          "direction": 1
+        }
+      ]
+    },
+    {
+      "name": "Plank over the trap",
+      "parts": [
+        {
+          "part": "plank",
+          "x": 1020,
+          "y": 780,
+          "knobs": {
+            "length": 3
+          }
+        }
+      ],
+      "taps": []
+    }
+  ],
+  "must_fail": [
+    {
+      "name": "No parts",
+      "parts": [],
+      "taps": []
+    },
+    {
+      "name": "Fan too gentle",
+      "parts": [
+        {
+          "part": "fan",
+          "x": 700,
+          "y": 780,
+          "knobs": {
+            "strength": 0.6
+          }
+        }
+      ],
+      "taps": []
+    }
+  ],
+  "background": {
+    "image": "assets/backgrounds/01-dark-forest/17.png",
+    "scene": "a long dry vine running along a branch above the path toward the rope that holds a trapdoor shut, a fat dewdrop on a leaf above the vine"
+  },
+  "story_clues": [
+    "a soot line along the branch from an older fire"
+  ],
+  "music_override": null
+}

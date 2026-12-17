@@ -1,13 +1,13 @@
 {
   "id": "01-14",
   "world": "01-dark-forest",
-  "title": "Pip's Errand",
-  "intro_text": "Pip can open the door, if you show it the way.",
+  "title": "Hold Still",
+  "intro_text": "Snip must cut the first rope, and never the second. Music makes him stop and listen.",
   "tutorial": false,
-  "difficulty": 4,
+  "difficulty": 6,
   "teaches": [
-    "moth_lure",
-    "bloom_switch"
+    "music_box",
+    "snip"
   ],
   "terrain": [
     {
@@ -18,6 +18,48 @@
           780
         ],
         [
+          1000,
+          780
+        ],
+        [
+          1000,
+          1080
+        ],
+        [
+          0,
+          1080
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          1300,
+          780
+        ],
+        [
+          1350,
+          780
+        ],
+        [
+          1350,
+          1080
+        ],
+        [
+          1300,
+          1080
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          1550,
+          780
+        ],
+        [
           1920,
           780
         ],
@@ -26,44 +68,92 @@
           1080
         ],
         [
-          0,
+          1550,
           1080
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          150,
+          350
+        ],
+        [
+          1600,
+          350
+        ],
+        [
+          1600,
+          380
+        ],
+        [
+          150,
+          380
         ]
       ]
     }
   ],
   "fixed": [
     {
-      "type": "gate",
-      "id": "gate",
-      "x": 1300,
-      "y": 780,
-      "height": 330
-    },
-    {
-      "type": "bloom_switch",
-      "id": "bloom",
-      "x": 150,
-      "y": 150,
-      "target": "gate"
+      "type": "snip",
+      "id": "snip",
+      "x": 250,
+      "y": 350
     },
     {
       "type": "hook",
-      "id": "hook",
-      "x": 1100,
-      "y": 420,
-      "target": "gate"
+      "id": "hookA",
+      "x": 650,
+      "y": 160
+    },
+    {
+      "type": "drawbridge",
+      "id": "bridge",
+      "x": 1150,
+      "y": 780,
+      "width": 300
+    },
+    {
+      "type": "rope",
+      "id": "ropeA",
+      "x": 900,
+      "y": 470,
+      "from": "hookA",
+      "to": "bridge"
+    },
+    {
+      "type": "hook",
+      "id": "hookB",
+      "x": 1300,
+      "y": 160
+    },
+    {
+      "type": "trapdoor",
+      "id": "trap",
+      "x": 1450,
+      "y": 780,
+      "width": 200
+    },
+    {
+      "type": "rope",
+      "id": "ropeB",
+      "x": 1375,
+      "y": 470,
+      "from": "hookB",
+      "to": "trap"
     },
     {
       "type": "moth_jar",
       "id": "moth_jar",
-      "x": 1300,
-      "y": 250
+      "x": 1750,
+      "y": 320
     },
     {
       "type": "burrow",
       "id": "burrow",
-      "x": 1750,
+      "x": 1800,
       "y": 780
     }
   ],
@@ -85,72 +175,75 @@
     "x": 195,
     "y": 780,
     "direction": "right",
-    "interval_s": 1.1
+    "interval_s": 1.5
   },
   "tray": [
     {
-      "part": "glow_mushroom",
-      "count": 2
+      "part": "music_box",
+      "count": 1
     },
     {
-      "part": "lantern_weight",
-      "count": 1
+      "part": "plank",
+      "count": 1,
+      "knobs": {
+        "length": [
+          1,
+          3
+        ],
+        "rotation": [
+          -90,
+          90
+        ]
+      }
+    },
+    {
+      "part": "fan",
+      "count": 1,
+      "knobs": {
+        "strength": [
+          0.6,
+          1.2
+        ],
+        "tilt": [
+          -30,
+          30
+        ]
+      }
     }
   ],
+  "hints": "Each sleepwalker that bumps the music box restarts the tune.",
   "placement": "free",
   "par_parts": 1,
   "target_times": {
-    "solve_s": 60,
-    "machine_s": 20
+    "solve_s": 90,
+    "machine_s": 25
   },
   "solutions": [
     {
-      "name": "Hang the hook",
+      "name": "Music on the path",
       "parts": [
         {
-          "part": "lantern_weight",
-          "x": 1100,
-          "y": 420
+          "part": "music_box",
+          "x": 900,
+          "y": 780
         }
       ],
       "taps": []
     },
     {
-      "name": "Trail of light",
+      "name": "Wall after the first rope",
       "parts": [
         {
-          "part": "glow_mushroom",
-          "x": 900,
-          "y": 780
-        },
-        {
-          "part": "glow_mushroom",
-          "x": 450,
-          "y": 780
+          "part": "plank",
+          "x": 1050,
+          "y": 230,
+          "knobs": {
+            "length": 1,
+            "rotation": 90
+          }
         }
       ],
-      "taps": [
-        {
-          "target": "moth_jar",
-          "at": "build"
-        }
-      ]
-    },
-    {
-      "name": "Hook and Pip home",
-      "parts": [
-        {
-          "part": "lantern_weight",
-          "x": 1100,
-          "y": 420
-        }
-      ],
-      "taps": [
-        {
-          "target": "moth_jar",
-          "at": "build"
-        }
-      ]
+      "taps": []
     }
   ],
   "must_fail": [
@@ -160,38 +253,38 @@
       "taps": []
     },
     {
-      "name": "Pip flies straight home",
-      "parts": [],
-      "taps": [
-        {
-          "target": "moth_jar",
-          "at": "build"
-        }
-      ]
-    },
-    {
-      "name": "Trail too short",
+      "name": "Music too early",
       "parts": [
         {
-          "part": "glow_mushroom",
-          "x": 900,
+          "part": "music_box",
+          "x": 500,
           "y": 780
         }
       ],
-      "taps": [
+      "taps": []
+    },
+    {
+      "name": "Wall too early",
+      "parts": [
         {
-          "target": "moth_jar",
-          "at": "build"
+          "part": "plank",
+          "x": 650,
+          "y": 230,
+          "knobs": {
+            "length": 1,
+            "rotation": 90
+          }
         }
-      ]
+      ],
+      "taps": []
     }
   ],
   "background": {
     "image": "assets/backgrounds/01-dark-forest/14.png",
-    "scene": "a tall mossy wall with a sleeping flower bud high in the top-left corner, a vine gate on the right, hanging jars between"
+    "scene": "a long branch with a scissor beetle on it, two ropes hanging through it, one holding up a drawbridge, one holding a trapdoor shut"
   },
   "story_clues": [
-    "one jar is labelled with a tiny Baron seal"
+    "a tiny wind-up key lying in the moss"
   ],
   "music_override": null
 }

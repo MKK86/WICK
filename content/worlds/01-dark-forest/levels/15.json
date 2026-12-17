@@ -1,13 +1,13 @@
 {
   "id": "01-15",
   "world": "01-dark-forest",
-  "title": "The Root-Beast",
-  "intro_text": "Something ancient sleeps behind the gate.",
+  "title": "Croak",
+  "intro_text": "Croak jumps when something lands nearby. He always jumps the way he faces.",
   "tutorial": false,
   "difficulty": 5,
   "teaches": [
-    "possession",
-    "root_beast"
+    "croak",
+    "pressure_plate"
   ],
   "terrain": [
     {
@@ -18,11 +18,11 @@
           780
         ],
         [
-          886,
+          1920,
           780
         ],
         [
-          886,
+          1920,
           1080
         ],
         [
@@ -35,73 +35,124 @@
       "type": "ground",
       "points": [
         [
-          1415,
-          780
+          300,
+          400
         ],
         [
-          1920,
-          780
+          440,
+          400
         ],
         [
-          1920,
-          1080
+          440,
+          420
         ],
         [
-          1415,
-          1080
+          300,
+          420
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          500,
+          560
+        ],
+        [
+          760,
+          560
+        ],
+        [
+          760,
+          590
+        ],
+        [
+          500,
+          590
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          556,
+          548
+        ],
+        [
+          566,
+          548
+        ],
+        [
+          566,
+          560
+        ],
+        [
+          556,
+          560
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          780,
+          420
+        ],
+        [
+          1000,
+          420
+        ],
+        [
+          1000,
+          450
+        ],
+        [
+          780,
+          450
         ]
       ]
     }
   ],
   "fixed": [
     {
-      "type": "root_beast",
-      "id": "root_beast",
-      "x": 298,
-      "y": 780,
-      "target": "log",
-      "requires": "gate",
-      "range": [
-        296,
-        700
-      ]
+      "type": "croak",
+      "id": "croak",
+      "x": 600,
+      "y": 560
+    },
+    {
+      "type": "seed",
+      "id": "seed",
+      "x": 360,
+      "y": 379
+    },
+    {
+      "type": "pressure_plate",
+      "id": "plate",
+      "x": 880,
+      "y": 420,
+      "target": "gate",
+      "threshold": 2
     },
     {
       "type": "gate",
       "id": "gate",
-      "x": 595,
-      "y": 780,
-      "height": 446
-    },
-    {
-      "type": "hook",
-      "id": "hook",
-      "x": 753,
-      "y": 344,
-      "target": "gate"
-    },
-    {
-      "type": "log",
-      "id": "log",
-      "x": 579,
-      "y": 710,
-      "landing": [
-        1150,
-        780
-      ],
-      "width": 606
+      "x": 1450,
+      "y": 780
     },
     {
       "type": "moth_jar",
       "id": "moth_jar",
-      "x": 1513,
-      "y": 316,
-      "requires": "glow_mushroom"
+      "x": 1650,
+      "y": 300
     },
     {
       "type": "burrow",
       "id": "burrow",
-      "x": 1755,
+      "x": 1790,
       "y": 780
     }
   ],
@@ -123,16 +174,22 @@
     "x": 195,
     "y": 780,
     "direction": "right",
-    "interval_s": 1.1
+    "interval_s": 1.5
   },
   "tray": [
     {
-      "part": "lantern_weight",
-      "count": 1
-    },
-    {
-      "part": "glow_mushroom",
-      "count": 1
+      "part": "plank",
+      "count": 1,
+      "knobs": {
+        "length": [
+          1,
+          3
+        ],
+        "rotation": [
+          -60,
+          60
+        ]
+      }
     },
     {
       "part": "spring",
@@ -140,7 +197,7 @@
       "knobs": {
         "tension": [
           0.8,
-          1.3
+          1.2
         ],
         "angle": [
           0,
@@ -149,130 +206,40 @@
       }
     },
     {
-      "part": "fan",
-      "count": 1,
-      "knobs": {
-        "strength": [
-          0.6,
-          1.0
-        ]
-      }
+      "part": "glow_mushroom",
+      "count": 1
     }
   ],
+  "hints": "Croak weighs two. Make something land beside him.",
   "placement": "free",
-  "par_parts": 1,
+  "par_parts": 0,
   "target_times": {
     "solve_s": 90,
     "machine_s": 25
   },
   "solutions": [
     {
-      "name": "Wake the beast",
-      "parts": [
-        {
-          "part": "lantern_weight",
-          "x": 753,
-          "y": 344
-        }
-      ],
+      "name": "Drop the seed",
+      "parts": [],
       "taps": [
         {
-          "target": "root_beast",
-          "at_s": 0.5,
-          "action": "possess"
-        },
-        {
-          "target": "root_beast",
-          "at_s": 0.6,
-          "action": "right"
-        },
-        {
-          "target": "root_beast",
-          "at_s": 1.3,
-          "action": "stop"
-        },
-        {
-          "target": "root_beast",
-          "at_s": 1.4,
-          "action": "action"
+          "at": "build",
+          "action": "nudge",
+          "target": "seed",
+          "direction": 1
         }
       ]
     },
     {
-      "name": "Wake the beast and free Pip",
+      "name": "Hop the gate",
       "parts": [
-        {
-          "part": "lantern_weight",
-          "x": 753,
-          "y": 344
-        },
-        {
-          "part": "glow_mushroom",
-          "x": 1492,
-          "y": 780
-        }
-      ],
-      "taps": [
-        {
-          "target": "moth_jar",
-          "at": "build"
-        },
-        {
-          "target": "root_beast",
-          "at_s": 0.5,
-          "action": "possess"
-        },
-        {
-          "target": "root_beast",
-          "at_s": 0.6,
-          "action": "right"
-        },
-        {
-          "target": "root_beast",
-          "at_s": 1.3,
-          "action": "stop"
-        },
-        {
-          "target": "root_beast",
-          "at_s": 1.4,
-          "action": "action"
-        }
-      ]
-    },
-    {
-      "name": "Gate and spring",
-      "parts": [
-        {
-          "part": "lantern_weight",
-          "x": 753,
-          "y": 344
-        },
         {
           "part": "spring",
-          "x": 820,
+          "x": 1280,
           "y": 780,
           "knobs": {
-            "tension": 1.2,
-            "angle": 35
-          }
-        }
-      ],
-      "taps": []
-    },
-    {
-      "name": "Gate and fan",
-      "parts": [
-        {
-          "part": "lantern_weight",
-          "x": 753,
-          "y": 344
-        },
-        {
-          "part": "fan",
-          "x": 840,
-          "y": 780,
-          "knobs": {
-            "strength": 1
+            "tension": 1.0,
+            "angle": 5
           }
         }
       ],
@@ -286,27 +253,16 @@
       "taps": []
     },
     {
-      "name": "Beast still asleep",
+      "name": "Spring too hard",
       "parts": [
         {
           "part": "spring",
-          "x": 820,
+          "x": 1280,
           "y": 780,
           "knobs": {
-            "tension": 1.2,
-            "angle": 35
+            "tension": 1.1,
+            "angle": 5
           }
-        }
-      ],
-      "taps": []
-    },
-    {
-      "name": "Gate open, nobody bridges",
-      "parts": [
-        {
-          "part": "lantern_weight",
-          "x": 753,
-          "y": 344
         }
       ],
       "taps": []
@@ -314,10 +270,10 @@
   ],
   "background": {
     "image": "assets/backgrounds/01-dark-forest/15.png",
-    "scene": "a great chasm in the old forest, a giant moss-covered root creature asleep behind a gate on the left, a fallen log at its feet, the burrow far across"
+    "scene": "a fat frog dozing on a mossy shelf, a stone plate on a higher shelf beside him, a gate on the path below"
   },
   "story_clues": [
-    "glowing runes on the beast's chest that match the lantern symbol"
+    "a frog-shaped dent in the plate's moss"
   ],
   "music_override": null
 }

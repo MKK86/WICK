@@ -91,3 +91,22 @@ Marek's verdict after playing: the game doesn't yet look like the concept art. T
 - [ ] **Small HUD:** creature counter dots top-left that light up and pop as each creature gets home; the title as a gold serif plaque that fades away after a few seconds.
 
 When done, export screenshots of three levels next to the concept images (`npm run shot`) and show them to Marek.
+
+## Batch 5: World 1 v2 follow-ups (found while building levels 1–20)
+
+World 1 v2 is in `content/worlds/01-dark-forest/levels/01–20.json` (branch `claude/world1-v2`). Every solution wins and every `must_fail` fails in the simulator; every solution passes the 70% tolerance check. Please fix these, then re-run `npm run test:levels`.
+
+### Engine bugs
+- [ ] **Snap ignores a rotated plank's size.** `snap()` in `src/engine/drop.ts` puts any part's centre on the surface. An upright plank (rotation 90) then sits half inside the branch and the level fails. Snap rotated planks so their lowest corner rests on the surface. (Level 8's wall solution drops the plank from above to work around it.)
+- [ ] **Tiny rotations break bridge planks.** A plank placed across a gap works at rotation 0 but fails at 0.1°–4°, which is what the tolerance jitter (and a shaky finger) produces. Snap rotations within ±5° to 0, and make a plank across a gap rest on both edges either way. (Level 19 locks the rotation knob to work around it.)
+- [ ] **A plank only slightly longer than its gap falls in.** A 2-cell plank (240) over a 200-wide gap is snapped flush into the gap, overlaps both edges and gets pushed out. It should rest across the edges.
+- [ ] **Slingshot stones keep their damping in flight.** GAME_RULES section 11 says damping is zero until impact. Levels load seeds for now.
+- [ ] **A fixed `plank` is static.** Balloons tied to it can't lift or lower it. Add a dynamic deck (or `dynamic: true` on a fixed plank) so a Balloon Bridge level is possible.
+
+### Tests that still read World 1 v1 content
+- [ ] `edges`, `hints`, `forest-music` and `light_button` tests load v1 level files that no longer exist in that form. Move what they need into `content/_fixtures/` so content changes can't break them.
+- [ ] `art.test.ts` expects a backdrop per level: generate backgrounds **16–20**, and regenerate **1–15** from each level's new `background.scene` text (the scenes changed in v2).
+
+### Features the parked levels need (later, not urgent)
+- [ ] A way to hold back walkers 2 and 3 (for The Ferry): for example a `holds` count on the perch, or a gate that only lets one walker through per opening.
+- [ ] Optional per-level `flavour` field in the level schema (contraption, timing, launch, balance, light, critters, detour, escape) so the catalogue tooling can check the no-two-in-a-row rule.

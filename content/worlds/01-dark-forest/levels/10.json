@@ -1,12 +1,14 @@
 {
   "id": "01-10",
   "world": "01-dark-forest",
-  "title": "Two Gaps",
-  "intro_text": "Two problems. Which part fits which?",
+  "title": "Nutkin's Wheel",
+  "intro_text": "Nutkin will run for an acorn. Any acorn. If he can see it.",
   "tutorial": false,
-  "difficulty": 4,
+  "difficulty": 5,
   "teaches": [
-    "combining"
+    "nutkin",
+    "drive_band",
+    "acorn"
   ],
   "terrain": [
     {
@@ -17,11 +19,11 @@
           780
         ],
         [
-          600,
+          1000,
           780
         ],
         [
-          600,
+          1000,
           1080
         ],
         [
@@ -34,19 +36,19 @@
       "type": "ground",
       "points": [
         [
-          840,
+          1400,
           780
         ],
         [
-          1150,
+          1920,
           780
         ],
         [
-          1150,
+          1920,
           1080
         ],
         [
-          840,
+          1400,
           1080
         ]
       ]
@@ -55,35 +57,132 @@
       "type": "ground",
       "points": [
         [
-          1550,
-          780
+          1040,
+          300
         ],
         [
-          1920,
-          780
+          1300,
+          300
         ],
         [
-          1920,
-          1080
+          1300,
+          330
         ],
         [
-          1550,
-          1080
+          1040,
+          330
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          380,
+          520
+        ],
+        [
+          900,
+          520
+        ],
+        [
+          900,
+          550
+        ],
+        [
+          380,
+          550
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          380,
+          500
+        ],
+        [
+          392,
+          500
+        ],
+        [
+          392,
+          520
+        ],
+        [
+          380,
+          520
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          880,
+          500
+        ],
+        [
+          900,
+          500
+        ],
+        [
+          900,
+          520
+        ],
+        [
+          880,
+          520
         ]
       ]
     }
   ],
   "fixed": [
     {
+      "type": "nutkin",
+      "id": "nutkin",
+      "x": 470,
+      "y": 520
+    },
+    {
+      "type": "gear",
+      "id": "wheel",
+      "x": 470,
+      "y": 300,
+      "target": "bridge"
+    },
+    {
+      "type": "drive_band",
+      "id": "band",
+      "x": 470,
+      "y": 410,
+      "from": "nutkin",
+      "to": "wheel"
+    },
+    {
+      "type": "drawbridge",
+      "id": "bridge",
+      "x": 1200,
+      "y": 780,
+      "width": 400
+    },
+    {
+      "type": "acorn",
+      "id": "acorn",
+      "x": 1100,
+      "y": 278
+    },
+    {
       "type": "moth_jar",
       "id": "moth_jar",
-      "x": 1000,
+      "x": 1700,
       "y": 300
     },
     {
       "type": "burrow",
       "id": "burrow",
-      "x": 1750,
+      "x": 1790,
       "y": 780
     }
   ],
@@ -105,7 +204,7 @@
     "x": 195,
     "y": 780,
     "direction": "right",
-    "interval_s": 1.1
+    "interval_s": 1.5
   },
   "tray": [
     {
@@ -115,6 +214,24 @@
         "length": [
           1,
           3
+        ],
+        "rotation": [
+          -90,
+          90
+        ]
+      }
+    },
+    {
+      "part": "fan",
+      "count": 1,
+      "knobs": {
+        "strength": [
+          0.6,
+          1.2
+        ],
+        "tilt": [
+          -30,
+          30
         ]
       }
     },
@@ -128,91 +245,46 @@
         ],
         "angle": [
           0,
-          30
-        ]
-      }
-    },
-    {
-      "part": "fan",
-      "count": 1,
-      "knobs": {
-        "strength": [
-          0.6,
-          1.0
+          40
         ]
       }
     }
   ],
+  "hints": "Nutkin only runs for an acorn he can see, and not too far away.",
+  "nudges": 0,
   "placement": "free",
-  "par_parts": 2,
+  "par_parts": 1,
   "target_times": {
-    "solve_s": 60,
-    "machine_s": 20
+    "solve_s": 90,
+    "machine_s": 25
   },
   "solutions": [
     {
-      "name": "Plank then fan",
+      "name": "Blow it off",
       "parts": [
         {
-          "part": "plank",
-          "x": 720,
-          "y": 780,
-          "knobs": {
-            "length": 3
-          }
-        },
-        {
           "part": "fan",
-          "x": 1110,
-          "y": 780,
+          "x": 1260,
+          "y": 300,
+          "facing": "left",
           "knobs": {
-            "strength": 0.8
+            "strength": 0.6
           }
         }
       ],
       "taps": []
     },
     {
-      "name": "Plank then spring",
+      "name": "Spring it",
       "parts": [
         {
-          "part": "plank",
-          "x": 720,
-          "y": 780,
-          "knobs": {
-            "length": 3
-          }
-        },
-        {
           "part": "spring",
-          "x": 1080,
-          "y": 780,
+          "x": 1100,
+          "y": 300,
+          "facing": "left",
           "knobs": {
-            "tension": 1.1,
+            "tension": 1.0,
             "angle": 30
-          }
-        }
-      ],
-      "taps": []
-    },
-    {
-      "name": "Spring then fan",
-      "parts": [
-        {
-          "part": "spring",
-          "x": 520,
-          "y": 780,
-          "knobs": {
-            "tension": 1,
-            "angle": 20
-          }
-        },
-        {
-          "part": "fan",
-          "x": 1110,
-          "y": 780,
-          "knobs": {
-            "strength": 0.8
           }
         }
       ],
@@ -226,11 +298,40 @@
       "taps": []
     },
     {
-      "name": "Only one gap",
+      "name": "Fan the wrong way",
+      "parts": [
+        {
+          "part": "fan",
+          "x": 1260,
+          "y": 300,
+          "knobs": {
+            "strength": 1.0
+          }
+        }
+      ],
+      "taps": []
+    },
+    {
+      "name": "Fan too strong",
+      "parts": [
+        {
+          "part": "fan",
+          "x": 1260,
+          "y": 300,
+          "facing": "left",
+          "knobs": {
+            "strength": 1.2
+          }
+        }
+      ],
+      "taps": []
+    },
+    {
+      "name": "Plank bridge",
       "parts": [
         {
           "part": "plank",
-          "x": 720,
+          "x": 1200,
           "y": 780,
           "knobs": {
             "length": 3
@@ -242,10 +343,10 @@
   ],
   "background": {
     "image": "assets/backgrounds/01-dark-forest/10.png",
-    "scene": "two ravines cutting through a mossy plateau, a lone glowing mushroom island between them, mist rising"
+    "scene": "a chasm in the forest floor, a squirrel in a wooden treadwheel on the near side banded to a cog, an acorn on a high branch over the chasm"
   },
   "story_clues": [
-    "a toppled stone statue of a moth in the second ravine"
+    "tiny teeth marks on the treadwheel rim"
   ],
   "music_override": null
 }

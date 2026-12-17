@@ -1,13 +1,14 @@
 {
   "id": "01-11",
   "world": "01-dark-forest",
-  "title": "Meet Bumble",
-  "intro_text": "Bumble is too heavy to bounce.",
+  "title": "Slow Fuse",
+  "intro_text": "The fuse is long and the sleepwalkers are not.",
   "tutorial": false,
-  "difficulty": 3,
+  "difficulty": 5,
   "teaches": [
-    "bumble",
-    "thorns"
+    "ember_lantern",
+    "fuse_vine",
+    "timing"
   ],
   "terrain": [
     {
@@ -18,11 +19,11 @@
           780
         ],
         [
-          820,
+          1000,
           780
         ],
         [
-          820,
+          1000,
           1080
         ],
         [
@@ -35,19 +36,19 @@
       "type": "ground",
       "points": [
         [
-          820,
-          900
+          1300,
+          780
         ],
         [
-          1020,
-          900
+          1920,
+          780
         ],
         [
-          1020,
+          1920,
           1080
         ],
         [
-          820,
+          1300,
           1080
         ]
       ]
@@ -56,43 +57,91 @@
       "type": "ground",
       "points": [
         [
-          1020,
-          780
+          300,
+          450
         ],
         [
-          1920,
-          780
+          480,
+          450
         ],
         [
-          1920,
-          1080
+          480,
+          470
         ],
         [
-          1020,
-          1080
+          300,
+          470
         ]
       ]
     }
   ],
   "fixed": [
     {
-      "type": "thorns",
-      "id": "thorns",
-      "x": 920,
-      "y": 900,
-      "width": 200,
-      "height": 60
+      "type": "hook",
+      "id": "lhook",
+      "x": 560,
+      "y": 420
+    },
+    {
+      "type": "ember_lantern",
+      "id": "ember",
+      "x": 560,
+      "y": 680
+    },
+    {
+      "type": "rope",
+      "id": "lrope",
+      "x": 560,
+      "y": 550,
+      "from": "lhook",
+      "to": "ember"
+    },
+    {
+      "type": "fuse_vine",
+      "id": "fuse",
+      "x": 580,
+      "y": 700,
+      "width": 900,
+      "rotation": -40,
+      "target": "brope"
+    },
+    {
+      "type": "hook",
+      "id": "bhook",
+      "x": 1150,
+      "y": 120
+    },
+    {
+      "type": "drawbridge",
+      "id": "bridge",
+      "x": 1150,
+      "y": 780,
+      "width": 300
+    },
+    {
+      "type": "rope",
+      "id": "brope",
+      "x": 1160,
+      "y": 450,
+      "from": "bhook",
+      "to": "bridge"
+    },
+    {
+      "type": "seed",
+      "id": "seed",
+      "x": 400,
+      "y": 429
     },
     {
       "type": "moth_jar",
       "id": "moth_jar",
-      "x": 1300,
-      "y": 320
+      "x": 1700,
+      "y": 300
     },
     {
       "type": "burrow",
       "id": "burrow",
-      "x": 1750,
+      "x": 1790,
       "y": 780
     }
   ],
@@ -106,14 +155,15 @@
       "color": "teal"
     },
     {
-      "type": "bumble"
+      "type": "sleepwalker",
+      "color": "purple"
     }
   ],
   "spawn": {
     "x": 195,
     "y": 780,
     "direction": "right",
-    "interval_s": 1.1
+    "interval_s": 1.5
   },
   "tray": [
     {
@@ -123,77 +173,66 @@
         "length": [
           1,
           3
+        ],
+        "rotation": [
+          -90,
+          90
         ]
       }
     },
     {
-      "part": "spring",
+      "part": "fan",
       "count": 1,
       "knobs": {
-        "tension": [
-          0.8,
+        "strength": [
+          0.6,
           1.2
         ],
-        "angle": [
-          0,
+        "tilt": [
+          -30,
           30
         ]
       }
+    },
+    {
+      "part": "glow_mushroom",
+      "count": 1
     }
   ],
+  "hints": "The walkers light it themselves, but too late. Light it sooner, or slow them down.",
   "placement": "free",
-  "par_parts": 1,
+  "par_parts": 0,
   "target_times": {
-    "solve_s": 60,
-    "machine_s": 20
+    "solve_s": 90,
+    "machine_s": 25
   },
   "solutions": [
     {
-      "name": "Sturdy bridge",
-      "parts": [
-        {
-          "part": "plank",
-          "x": 920,
-          "y": 780,
-          "knobs": {
-            "length": 2
-          }
-        }
-      ],
-      "taps": []
-    },
-    {
-      "name": "Long bridge",
-      "parts": [
-        {
-          "part": "plank",
-          "x": 920,
-          "y": 780,
-          "knobs": {
-            "length": 3
-          }
-        }
-      ],
-      "taps": []
-    },
-    {
-      "name": "Long bridge and Pip",
-      "parts": [
-        {
-          "part": "plank",
-          "x": 920,
-          "y": 780,
-          "knobs": {
-            "length": 3
-          }
-        }
-      ],
+      "name": "Drop the seed",
+      "parts": [],
       "taps": [
         {
-          "target": "moth_jar",
-          "at": "build"
+          "at": "build",
+          "action": "nudge",
+          "target": "seed",
+          "direction": 1
         }
       ]
+    },
+    {
+      "name": "Blow them across",
+      "parts": [
+        {
+          "part": "fan",
+          "x": 420,
+          "y": 780,
+          "knobs": {
+            "strength": 1.0,
+            "tilt": -20
+          }
+        }
+      ],
+      "taps": []
     }
   ],
   "must_fail": [
@@ -203,15 +242,30 @@
       "taps": []
     },
     {
-      "name": "Spring leaves Bumble behind",
+      "name": "Fan too gentle",
       "parts": [
         {
-          "part": "spring",
-          "x": 700,
+          "part": "fan",
+          "x": 420,
           "y": 780,
           "knobs": {
-            "tension": 1,
-            "angle": 20
+            "strength": 0.6,
+            "tilt": -20
+          }
+        }
+      ],
+      "taps": []
+    },
+    {
+      "name": "Plank wall",
+      "parts": [
+        {
+          "part": "plank",
+          "x": 900,
+          "y": 660,
+          "knobs": {
+            "length": 1,
+            "rotation": 90
           }
         }
       ],
@@ -220,10 +274,10 @@
   ],
   "background": {
     "image": "assets/backgrounds/01-dark-forest/11.png",
-    "scene": "a shallow thorny bramble pit across the path, big soft moss mounds, a sleepy giant snail shell nearby"
+    "scene": "an ember lantern hanging low over the path, a dry vine climbing from it up to the rope of a raised drawbridge over a chasm"
   },
   "story_clues": [
-    "Bumble-sized footprints in the moss"
+    "scorch marks on the bridge rope's knot"
   ],
   "music_override": null
 }

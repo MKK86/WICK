@@ -1,13 +1,14 @@
 {
   "id": "01-08",
   "world": "01-dark-forest",
-  "title": "Over the Wall",
-  "intro_text": "Walls turn them around. Unless they fly.",
+  "title": "Not That One!",
+  "intro_text": "Snip cuts every rope. Only one of them should go.",
   "tutorial": false,
-  "difficulty": 3,
+  "difficulty": 4,
   "teaches": [
-    "spring_angle",
-    "fan_tilt"
+    "snip",
+    "trapdoor",
+    "turn_critters"
   ],
   "terrain": [
     {
@@ -18,11 +19,11 @@
           780
         ],
         [
-          1920,
+          600,
           780
         ],
         [
-          1920,
+          600,
           1080
         ],
         [
@@ -35,35 +36,126 @@
       "type": "ground",
       "points": [
         [
-          1000,
-          560
-        ],
-        [
-          1100,
-          560
+          840,
+          780
         ],
         [
           1100,
           780
         ],
         [
-          1000,
+          1100,
+          1080
+        ],
+        [
+          840,
+          1080
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          1340,
           780
+        ],
+        [
+          1920,
+          780
+        ],
+        [
+          1920,
+          1080
+        ],
+        [
+          1340,
+          1080
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          400,
+          350
+        ],
+        [
+          1500,
+          350
+        ],
+        [
+          1500,
+          380
+        ],
+        [
+          400,
+          380
         ]
       ]
     }
   ],
   "fixed": [
     {
+      "type": "snip",
+      "id": "snip",
+      "x": 1080,
+      "y": 350,
+      "facing": "left"
+    },
+    {
+      "type": "hook",
+      "id": "hookT",
+      "x": 700,
+      "y": 160
+    },
+    {
+      "type": "trapdoor",
+      "id": "trap",
+      "x": 720,
+      "y": 780,
+      "width": 240
+    },
+    {
+      "type": "rope",
+      "id": "ropeT",
+      "x": 710,
+      "y": 450,
+      "from": "hookT",
+      "to": "trap"
+    },
+    {
+      "type": "hook",
+      "id": "hookD",
+      "x": 1250,
+      "y": 160
+    },
+    {
+      "type": "drawbridge",
+      "id": "bridge",
+      "x": 1220,
+      "y": 780,
+      "width": 240
+    },
+    {
+      "type": "rope",
+      "id": "ropeD",
+      "x": 1235,
+      "y": 450,
+      "from": "hookD",
+      "to": "bridge"
+    },
+    {
       "type": "moth_jar",
       "id": "moth_jar",
-      "x": 1400,
-      "y": 300
+      "x": 1600,
+      "y": 330
     },
     {
       "type": "burrow",
       "id": "burrow",
-      "x": 1750,
+      "x": 1790,
       "y": 780
     }
   ],
@@ -85,20 +177,20 @@
     "x": 195,
     "y": 780,
     "direction": "right",
-    "interval_s": 1.1
+    "interval_s": 1.5
   },
   "tray": [
     {
-      "part": "spring",
-      "count": 1,
+      "part": "plank",
+      "count": 2,
       "knobs": {
-        "tension": [
-          0.8,
-          1.3
+        "length": [
+          1,
+          3
         ],
-        "angle": [
-          0,
-          40
+        "rotation": [
+          -90,
+          90
         ]
       }
     },
@@ -108,71 +200,51 @@
       "knobs": {
         "strength": [
           0.6,
-          1.2
-        ],
-        "tilt": [
-          -30,
-          0
+          1.0
         ]
       }
+    },
+    {
+      "part": "seesaw",
+      "count": 1
     }
   ],
+  "hints": "Turn Snip around before it reaches the trapdoor rope.",
   "placement": "free",
   "par_parts": 1,
   "target_times": {
-    "solve_s": 60,
-    "machine_s": 20
+    "solve_s": 90,
+    "machine_s": 25
   },
   "solutions": [
     {
-      "name": "Spring over",
+      "name": "Wall for Snip",
       "parts": [
         {
-          "part": "spring",
+          "part": "plank",
           "x": 860,
-          "y": 780,
+          "y": 220,
           "knobs": {
-            "tension": 1,
-            "angle": 20
+            "length": 1,
+            "rotation": 90
           }
         }
       ],
       "taps": []
     },
     {
-      "name": "Wind over",
+      "name": "Blow Snip right",
       "parts": [
         {
           "part": "fan",
-          "x": 560,
-          "y": 780,
+          "x": 880,
+          "y": 350,
           "knobs": {
-            "strength": 0.95,
-            "tilt": -30
+            "strength": 0.8
           }
         }
       ],
       "taps": []
-    },
-    {
-      "name": "Spring over and Pip",
-      "parts": [
-        {
-          "part": "spring",
-          "x": 860,
-          "y": 780,
-          "knobs": {
-            "tension": 1,
-            "angle": 20
-          }
-        }
-      ],
-      "taps": [
-        {
-          "target": "moth_jar",
-          "at": "build"
-        }
-      ]
     }
   ],
   "must_fail": [
@@ -182,15 +254,14 @@
       "taps": []
     },
     {
-      "name": "Flat wind",
+      "name": "Plank over the trapdoor",
       "parts": [
         {
-          "part": "fan",
-          "x": 560,
+          "part": "plank",
+          "x": 720,
           "y": 780,
           "knobs": {
-            "strength": 0.95,
-            "tilt": 0
+            "length": 3
           }
         }
       ],
@@ -199,10 +270,10 @@
   ],
   "background": {
     "image": "assets/backgrounds/01-dark-forest/08.png",
-    "scene": "a crumbling stone wall overgrown with glowing moss across the forest path, ivy and tiny blue flowers on top"
+    "scene": "a long mossy branch over the path with two ropes hanging through it, one holding a trapdoor in the path, one holding up a drawbridge"
   },
   "story_clues": [
-    "a faded painting of a great lantern on the wall stones"
+    "one rope is tagged with a little skull drawing"
   ],
   "music_override": null
 }

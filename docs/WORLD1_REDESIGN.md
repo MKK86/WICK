@@ -1,5 +1,8 @@
 # World 1 · The Dark Forest — Redesign (v2)
 
+
+> **Built (December 2026).** The final 20 levels, their order and every verified solution are in `docs/LEVEL_CATALOGUE.md` (World 1 v2). Some plans below changed while building: The Ferry, Hold the Door, Bumble's Catapult and Balloon Bridge are parked until the engine supports them (see `CODEX_TASKS.md` Batch 5); Burning Bridge, Tipping Point and a new Long Way Round took their places.
+
 Marek's playtest of v1: **too easy, too many spare parts, nothing like The Incredible Machine.** v2 rebuilds World 1 as real chain-reaction puzzles using the parts and critters in `TOYBOX.md`. The v1 level files stay playable until the engine supports the new parts, then they're replaced.
 
 **Design rules for every level** (full version in `LEVEL_DESIGN_PRINCIPLES.md`, including the required near-miss trap): the goal happens at the end of a chain; levels come half-built; the tray holds what's needed plus 1–2 tempting decoys; at least two working solutions after the tutorials; every level has one new idea or twist.

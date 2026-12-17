@@ -59,6 +59,9 @@ Each level is designed in this order, and the catalogue records all of it:
 7. **Moth star:** how Pip gets home.
 
 ## Other rules
+- **Parts aren't stuck at 0° and 90°.** Planks, fans, caps, springs and conveyors can be rotated to any angle and planks stretched to any length in their range. Use that: tilted planks as ramps and deflectors, tilted fans that lift, angled springs. Give trays rotation knobs wherever an angle opens a second solution, and lock the knob only when a flat placement is the point (a bridge plank).
+- Walkers don't knock ember lanterns over; to light one, hit it (seed, nudge) or drop it.
+- A held plate (`pressure_plate`, `threshold: 1`) plus a small lip is the reliable way to keep a launched seed "pressing" something. A `light_button` lets go as soon as the seed rolls off.
 - Never a plain "put a bridge over the gap" level after the tutorial.
 - Spawn spacing is a design tool: walkers normally leave about 1 second apart, but a level can bunch or spread them.
 - Self-resetting machines are welcome: a mechanism that works once per walker is a natural desync puzzle.

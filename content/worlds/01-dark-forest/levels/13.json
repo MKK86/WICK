@@ -1,13 +1,13 @@
 {
   "id": "01-13",
   "world": "01-dark-forest",
-  "title": "Long Way Round",
-  "intro_text": "A door, then the dark. One part for each.",
+  "title": "Shelly",
+  "intro_text": "Shelly is slow. Startle her and she becomes a very heavy ball.",
   "tutorial": false,
-  "difficulty": 4,
+  "difficulty": 5,
   "teaches": [
-    "combining",
-    "dark_zone"
+    "shelly",
+    "brittle_branch"
   ],
   "terrain": [
     {
@@ -30,48 +30,70 @@
           1080
         ]
       ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          120,
+          300
+        ],
+        [
+          300,
+          300
+        ],
+        [
+          760,
+          380
+        ],
+        [
+          760,
+          410
+        ],
+        [
+          120,
+          410
+        ]
+      ]
     }
   ],
   "fixed": [
     {
-      "type": "pressure_plate",
-      "id": "plate",
-      "x": 600,
-      "y": 780,
-      "target": "gate"
+      "type": "shelly",
+      "id": "shelly",
+      "x": 360,
+      "y": 310
     },
     {
-      "type": "hook",
-      "id": "hook",
-      "x": 900,
-      "y": 400,
+      "type": "seed",
+      "id": "seed",
+      "x": 200,
+      "y": 279
+    },
+    {
+      "type": "brittle_branch",
+      "id": "branch",
+      "x": 1000,
+      "y": 560,
+      "width": 200,
       "target": "gate"
     },
     {
       "type": "gate",
       "id": "gate",
-      "x": 1100,
-      "y": 780,
-      "height": 330
-    },
-    {
-      "type": "dark_zone",
-      "id": "dark",
       "x": 1450,
-      "y": 780,
-      "width": 480,
-      "height": 120
+      "y": 780
     },
     {
       "type": "moth_jar",
       "id": "moth_jar",
-      "x": 1250,
+      "x": 1650,
       "y": 300
     },
     {
       "type": "burrow",
       "id": "burrow",
-      "x": 1800,
+      "x": 1790,
       "y": 780
     }
   ],
@@ -93,77 +115,85 @@
     "x": 195,
     "y": 780,
     "direction": "right",
-    "interval_s": 1.1
+    "interval_s": 1.5
   },
   "tray": [
     {
-      "part": "lantern_weight",
-      "count": 1
+      "part": "plank",
+      "count": 2,
+      "knobs": {
+        "length": [
+          1,
+          3
+        ],
+        "rotation": [
+          -60,
+          60
+        ]
+      }
     },
     {
-      "part": "glow_mushroom",
-      "count": 2
+      "part": "fan",
+      "count": 1,
+      "knobs": {
+        "strength": [
+          0.6,
+          1.2
+        ],
+        "tilt": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "part": "spring",
+      "count": 1,
+      "knobs": {
+        "tension": [
+          0.8,
+          1.2
+        ],
+        "angle": [
+          0,
+          40
+        ]
+      }
     }
   ],
+  "hints": "A startled Shelly weighs three. The cracked branch can't take three.",
   "placement": "free",
-  "par_parts": 2,
+  "par_parts": 0,
   "target_times": {
-    "solve_s": 60,
-    "machine_s": 20
+    "solve_s": 90,
+    "machine_s": 25
   },
   "solutions": [
     {
-      "name": "Plate and glow",
-      "parts": [
-        {
-          "part": "lantern_weight",
-          "x": 600,
-          "y": 745
-        },
-        {
-          "part": "glow_mushroom",
-          "x": 1450,
-          "y": 780
-        }
-      ],
-      "taps": []
-    },
-    {
-      "name": "Hook and glow",
-      "parts": [
-        {
-          "part": "lantern_weight",
-          "x": 900,
-          "y": 400
-        },
-        {
-          "part": "glow_mushroom",
-          "x": 1450,
-          "y": 780
-        }
-      ],
-      "taps": []
-    },
-    {
-      "name": "Hook, glow and Pip",
-      "parts": [
-        {
-          "part": "lantern_weight",
-          "x": 900,
-          "y": 400
-        },
-        {
-          "part": "glow_mushroom",
-          "x": 1450,
-          "y": 780
-        }
-      ],
+      "name": "Startle her",
+      "parts": [],
       "taps": [
         {
-          "target": "moth_jar",
-          "at": "build"
+          "at": "build",
+          "action": "nudge",
+          "target": "seed",
+          "direction": 1
         }
       ]
+    },
+    {
+      "name": "Blow her off",
+      "parts": [
+        {
+          "part": "fan",
+          "x": 460,
+          "y": 328,
+          "knobs": {
+            "strength": 0.8
+          }
+        }
+      ],
+      "taps": []
     }
   ],
   "must_fail": [
@@ -173,23 +203,15 @@
       "taps": []
     },
     {
-      "name": "Door only",
+      "name": "Blow too hard",
       "parts": [
         {
-          "part": "lantern_weight",
-          "x": 600,
-          "y": 745
-        }
-      ],
-      "taps": []
-    },
-    {
-      "name": "Light only",
-      "parts": [
-        {
-          "part": "glow_mushroom",
-          "x": 1450,
-          "y": 780
+          "part": "fan",
+          "x": 540,
+          "y": 342,
+          "knobs": {
+            "strength": 1.2
+          }
         }
       ],
       "taps": []
@@ -197,10 +219,10 @@
   ],
   "background": {
     "image": "assets/backgrounds/01-dark-forest/13.png",
-    "scene": "a root gate leading into a dark hollow tree trunk, the burrow glowing faintly at the far end"
+    "scene": "a snail crawling along a high mossy shelf, a cracked branch sticking out of a trunk lower down, a gate on the path"
   },
   "story_clues": [
-    "inside the hollow trunk, rows of empty jar hooks"
+    "a silver trail across the cracked branch"
   ],
   "music_override": null
 }

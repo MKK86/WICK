@@ -1,0 +1,253 @@
+{
+  "id": "01-16",
+  "world": "01-dark-forest",
+  "title": "The Long Way Round",
+  "intro_text": "The wall goes all the way up. The old hollow log goes all the way through.",
+  "tutorial": false,
+  "difficulty": 6,
+  "teaches": [
+    "hollow_log",
+    "detour"
+  ],
+  "terrain": [
+    {
+      "type": "ground",
+      "points": [
+        [
+          0,
+          780
+        ],
+        [
+          1920,
+          780
+        ],
+        [
+          1920,
+          1080
+        ],
+        [
+          0,
+          1080
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          1080,
+          60
+        ],
+        [
+          1130,
+          60
+        ],
+        [
+          1130,
+          780
+        ],
+        [
+          1080,
+          780
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          300,
+          420
+        ],
+        [
+          760,
+          420
+        ],
+        [
+          760,
+          450
+        ],
+        [
+          300,
+          450
+        ]
+      ]
+    }
+  ],
+  "fixed": [
+    {
+      "type": "hollow_log",
+      "id": "log",
+      "x": 420,
+      "y": 420,
+      "width": 300,
+      "landing": [
+        1500,
+        780
+      ]
+    },
+    {
+      "type": "moth_jar",
+      "id": "moth_jar",
+      "x": 1650,
+      "y": 300
+    },
+    {
+      "type": "burrow",
+      "id": "burrow",
+      "x": 1790,
+      "y": 780
+    }
+  ],
+  "creatures": [
+    {
+      "type": "sleepwalker",
+      "color": "pink"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "teal"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "purple"
+    }
+  ],
+  "spawn": {
+    "x": 195,
+    "y": 780,
+    "direction": "right",
+    "interval_s": 1.5
+  },
+  "tray": [
+    {
+      "part": "spring",
+      "count": 1,
+      "knobs": {
+        "tension": [
+          0.8,
+          1.3
+        ],
+        "angle": [
+          0,
+          40
+        ]
+      }
+    },
+    {
+      "part": "fan",
+      "count": 1,
+      "knobs": {
+        "strength": [
+          0.6,
+          1.2
+        ],
+        "tilt": [
+          -40,
+          40
+        ]
+      }
+    },
+    {
+      "part": "plank",
+      "count": 2,
+      "knobs": {
+        "length": [
+          1,
+          3
+        ],
+        "rotation": [
+          -90,
+          90
+        ]
+      }
+    }
+  ],
+  "hints": "Let them bump the wall. On the way back, send them up to the log.",
+  "placement": "free",
+  "par_parts": 1,
+  "target_times": {
+    "solve_s": 90,
+    "machine_s": 25
+  },
+  "solutions": [
+    {
+      "name": "Spring up",
+      "parts": [
+        {
+          "part": "spring",
+          "x": 880,
+          "y": 780,
+          "facing": "left",
+          "knobs": {
+            "tension": 1.2,
+            "angle": 15
+          }
+        }
+      ],
+      "taps": []
+    },
+    {
+      "name": "Blow them up",
+      "parts": [
+        {
+          "part": "fan",
+          "x": 1020,
+          "y": 780,
+          "facing": "left",
+          "knobs": {
+            "strength": 0.9,
+            "tilt": -40
+          }
+        }
+      ],
+      "taps": []
+    }
+  ],
+  "must_fail": [
+    {
+      "name": "No parts",
+      "parts": [],
+      "taps": []
+    },
+    {
+      "name": "Spring too soft",
+      "parts": [
+        {
+          "part": "spring",
+          "x": 880,
+          "y": 780,
+          "facing": "left",
+          "knobs": {
+            "tension": 1.0,
+            "angle": 15
+          }
+        }
+      ],
+      "taps": []
+    },
+    {
+      "name": "Spring facing the wall",
+      "parts": [
+        {
+          "part": "spring",
+          "x": 880,
+          "y": 780,
+          "knobs": {
+            "tension": 1.2,
+            "angle": 15
+          }
+        }
+      ],
+      "taps": []
+    }
+  ],
+  "background": {
+    "image": "assets/backgrounds/01-dark-forest/16.png",
+    "scene": "a sheer rock wall across the forest floor, a hollow log lying on a high shelf behind the sleepwalkers, its far end poking out beyond the wall"
+  },
+  "story_clues": [
+    "fresh scratch marks inside the hollow log"
+  ],
+  "music_override": null
+}

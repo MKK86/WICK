@@ -1,13 +1,14 @@
 {
   "id": "01-09",
   "world": "01-dark-forest",
-  "title": "Lights Out",
-  "intro_text": "They won't walk into the dark. Give them light.",
+  "title": "Pip's Errand",
+  "intro_text": "Pip flies to the nearest light. Show it the sleeping flower.",
   "tutorial": false,
-  "difficulty": 3,
+  "difficulty": 5,
   "teaches": [
-    "dark_zone",
-    "glow_mushroom"
+    "moth_lure",
+    "bloom_switch",
+    "hatch"
   ],
   "terrain": [
     {
@@ -30,27 +31,124 @@
           1080
         ]
       ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          1640,
+          300
+        ],
+        [
+          1830,
+          300
+        ],
+        [
+          1830,
+          330
+        ],
+        [
+          1640,
+          330
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          500,
+          610
+        ],
+        [
+          900,
+          610
+        ],
+        [
+          900,
+          640
+        ],
+        [
+          500,
+          640
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          886,
+          597
+        ],
+        [
+          900,
+          597
+        ],
+        [
+          900,
+          610
+        ],
+        [
+          886,
+          610
+        ]
+      ]
     }
   ],
   "fixed": [
     {
-      "type": "dark_zone",
-      "id": "dark",
-      "x": 1000,
+      "type": "bloom_switch",
+      "id": "bloom",
+      "x": 200,
+      "y": 150,
+      "target": "hatch"
+    },
+    {
+      "type": "hatch",
+      "id": "hatch",
+      "x": 600,
+      "y": 180,
+      "count": 1,
+      "load": "stone"
+    },
+    {
+      "type": "seesaw",
+      "id": "saw",
+      "x": 700,
+      "y": 600,
+      "width": 360
+    },
+    {
+      "type": "seed",
+      "id": "seed",
+      "x": 840,
+      "y": 560
+    },
+    {
+      "type": "button",
+      "id": "button",
+      "x": 1730,
+      "y": 300,
+      "target": "gate"
+    },
+    {
+      "type": "gate",
+      "id": "gate",
+      "x": 1500,
       "y": 780,
-      "width": 720,
-      "height": 120
+      "height": 330
     },
     {
       "type": "moth_jar",
       "id": "moth_jar",
-      "x": 1500,
-      "y": 320
+      "x": 1300,
+      "y": 250
     },
     {
       "type": "burrow",
       "id": "burrow",
-      "x": 1750,
+      "x": 1790,
       "y": 780
     }
   ],
@@ -72,73 +170,96 @@
     "x": 195,
     "y": 780,
     "direction": "right",
-    "interval_s": 1.1
+    "interval_s": 1.5
   },
   "tray": [
     {
       "part": "glow_mushroom",
-      "count": 2,
+      "count": 2
+    },
+    {
+      "part": "lantern_weight",
+      "count": 1
+    },
+    {
+      "part": "spring",
+      "count": 1,
       "knobs": {
-        "radius": [
-          2,
-          3
+        "tension": [
+          0.8,
+          1.2
+        ],
+        "angle": [
+          0,
+          30
         ]
       }
     }
   ],
+  "hints": "Pip visits the nearest light first. Lead it left, one light at a time.",
   "placement": "free",
   "par_parts": 1,
   "target_times": {
-    "solve_s": 60,
-    "machine_s": 20
+    "solve_s": 90,
+    "machine_s": 25
   },
   "solutions": [
     {
-      "name": "One big glow",
+      "name": "Trail of light",
       "parts": [
         {
           "part": "glow_mushroom",
-          "x": 1000,
-          "y": 780,
-          "knobs": {
-            "radius": 3
-          }
-        }
-      ],
-      "taps": []
-    },
-    {
-      "name": "Two small glows",
-      "parts": [
-        {
-          "part": "glow_mushroom",
-          "x": 880,
-          "y": 780,
-          "knobs": {
-            "radius": 2
-          }
+          "x": 900,
+          "y": 780
         },
         {
           "part": "glow_mushroom",
-          "x": 1120,
-          "y": 780,
-          "knobs": {
-            "radius": 2
-          }
+          "x": 450,
+          "y": 780
+        }
+      ],
+      "taps": [
+        {
+          "target": "moth_jar",
+          "at": "build"
+        }
+      ]
+    },
+    {
+      "name": "Drop the lantern",
+      "parts": [
+        {
+          "part": "lantern_weight",
+          "x": 600,
+          "y": 440
         }
       ],
       "taps": []
+    }
+  ],
+  "must_fail": [
+    {
+      "name": "No parts",
+      "parts": [],
+      "taps": []
     },
     {
-      "name": "Big glow and Pip",
+      "name": "Pip flies home",
+      "parts": [],
+      "taps": [
+        {
+          "target": "moth_jar",
+          "at": "build"
+        }
+      ]
+    },
+    {
+      "name": "Trail too short",
       "parts": [
         {
           "part": "glow_mushroom",
-          "x": 1000,
-          "y": 780,
-          "knobs": {
-            "radius": 3
-          }
+          "x": 900,
+          "y": 780
         }
       ],
       "taps": [
@@ -149,33 +270,12 @@
       ]
     }
   ],
-  "must_fail": [
-    {
-      "name": "No parts",
-      "parts": [],
-      "taps": []
-    },
-    {
-      "name": "Too small",
-      "parts": [
-        {
-          "part": "glow_mushroom",
-          "x": 1000,
-          "y": 780,
-          "knobs": {
-            "radius": 2
-          }
-        }
-      ],
-      "taps": []
-    }
-  ],
   "background": {
     "image": "assets/backgrounds/01-dark-forest/09.png",
-    "scene": "a pitch-black tunnel of tangled roots in the middle of the forest path, faint glowing eyes of tiny critters in the dark"
+    "scene": "a tall mossy wall with a sleeping flower bud high in the top-left corner, a seed hatch above an old seesaw, a button on a shelf, a gate on the path"
   },
   "story_clues": [
-    "empty jar shelves carved into the tunnel walls"
+    "the flower bud glows faintly in the shape of a lantern"
   ],
   "music_override": null
 }
