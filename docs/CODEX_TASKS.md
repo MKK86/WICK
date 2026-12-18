@@ -121,3 +121,25 @@ Read `docs/LEVEL_FORGE.md` first. Goal: the computer generates hundreds of TIM-s
 - [ ] **Stripper:** moves 3–5 parts to the tray (connectors first: rope, drive_band, pulley, seesaw, angled plank), adds 1–2 decoys, writes `solutions` (the original) and `must_fail` (each single part, no parts, near-misses the search found).
 - [ ] **Contact sheet:** `reports/forge/index.html` with a screenshot, scores and a one-line chain description per surviving level, best first.
 - [ ] Output to `content/_forge/<run>/` (never straight into a world). Claude picks levels from there.
+
+## Batch 7: Grid puzzles, snap-to-target slingshot and rising sap
+
+Read `docs/GRID_PUZZLES.md` first. Mockups are in `docs/reference/grid-mockups/`. Goal: a vertical slice of about 15 grid levels that a solver can check, built on the existing engine (no second physics model).
+
+### Phase 1: the slice
+- [ ] **Grid placement:** `placement: "grid"` in the schema. Parts snap to 120-unit cells and to the surface below; rotations snap to 0/45/90. Everything else is rejected in grid mode.
+- [ ] **Snap-to-target slingshot:** tapping a target fixture aims the flower at it with `powerTo`; unreachable targets are never highlighted, and the validator flags them. Show the arc preview.
+- [ ] **Live shots:** during RUN, tapping a target fires the next loaded ammo at it. Record as taps with `at_s`; replays must match exactly.
+- [ ] **Sap flood:** the level-wide `flood` field, the swallowed rule and the drawing from GRID_PUZZLES section 6, plus the "sap rises to here" line in BUILD and the "Sap rising" HUD countdown.
+- [ ] **Raft / float:** a buoyant surface part that rests until the sap reaches it, then carries walkers (section 6). Also add the Float ammo, which becomes a small raft where it lands on sap.
+- [ ] **Heavy ammo:** a mass-3 loose object for seesaws and plates.
+- [ ] **Contraption states:** every contraption in section 7 logs its state changes as events. Add rotating junction, rail cart / sliding block and valve if they don't exist yet; one file and one unit test each.
+- [ ] **Grid solver** (`npm run grid:solve -- <level>`): enumerates legal placements and target shots (live shots on 0.5 s steps), replays with the real simulator, and reports: solvable or not, minimum moves, number of distinct solutions, dead-end first moves, whether order matters, and unused tray items. Parallel on both cores.
+- [ ] **Test fixtures:** rebuild the prototype "Sap Lift" level (section 6) in `content/_fixtures/` plus one fixture per new contraption.
+- [ ] Note every new field and number in `docs/ENGINE_CHANGES.md` and `docs/GAME_RULES.md` section 11, so Claude can design the 15 slice levels.
+
+### Phase 2: after Marek plays the slice
+- [ ] Fire hazard (spreads per cell, burns ropes and thorns, races across sap).
+- [ ] Mirrors and light beams.
+- [ ] Colour-matched doors, plates and burrows.
+- [ ] Share replay as a 9:16 video and a "Can you solve this?" still.
