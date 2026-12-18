@@ -143,3 +143,15 @@ Read `docs/GRID_PUZZLES.md` first. Mockups are in `docs/reference/grid-mockups/`
 - [ ] Mirrors and light beams.
 - [ ] Colour-matched doors, plates and burrows.
 - [ ] Share replay as a 9:16 video and a "Can you solve this?" still.
+
+---
+
+## Batch 8: Five hand-designed levels (paper test)
+
+Read `docs/HAND_DESIGNED_5.md` first. These are Claude's paper designs, built to test whether WICK's puzzle problem is the generator or the mechanics. Do this before more generated levels.
+
+- [ ] Build **Hold the Door**, **Odd One Out**, **Traffic Control** and **The Long Way Round** as candidate levels in `content/_fixtures/` (not in the campaign glob). They use existing parts only.
+- [ ] For each, check every point in its **Verify** list with `npm run sim`. Where the engine behaves differently from the design, change the layout first; add an engine feature only if the layout can't work, and note it in `docs/ENGINE_CHANGES.md`.
+- [ ] Run the shortcut search on each. Report any win that skips the level's discovery, and any win that uses only one part or action.
+- [ ] **One Stone, Two Jobs** waits for Batch 7 (sap, raft, live shots, two-target aim).
+- [ ] Put all four in a playable build so Marek can play them on his phone, then record his verdict per level in `docs/HAND_DESIGNED_5.md`.
