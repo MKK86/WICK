@@ -5,16 +5,29 @@ import { defineConfig } from "vitest/config";
 const android = process.env.WICK_ANDROID === "1";
 export default defineConfig({
   test: { include: ["tests/**/*.test.ts"], isolate: false },
-  plugins: android
-    ? [
-        {
-          name: "wick-offline-script",
-          transformIndexHtml(html) {
-            return html.replace('type="module" crossorigin', "defer");
-          },
+  plugins: [
+    {
+      name: "wick-rescues",
+      transformIndexHtml: {
+        order: "pre",
+        handler(html) {
+          return process.env.VITE_RESCUES === "1"
+            ? html.replace("/src/main.ts", "/src/rescues/main.ts")
+            : html;
         },
-      ]
-    : [],
+      },
+    },
+    ...(android
+      ? [
+          {
+            name: "wick-offline-script",
+            transformIndexHtml(html: string) {
+              return html.replace('type="module" crossorigin', "defer");
+            },
+          },
+        ]
+      : []),
+  ],
   base: android ? "./" : "/",
   build: {
     chunkSizeWarningLimit: 1800,

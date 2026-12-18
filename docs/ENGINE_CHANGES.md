@@ -156,3 +156,13 @@ No random run remained unresolved at the cutoff. Each tray entry also had zero w
 In BUILD a straight rope between a marked bucket and a marked drawbridge can now go over a pulley without removing either endpoint. Drag a pulley into alignment above the bucket. A teal preview shows the new rope path before release. If an aligned pulley is already installed, tap it. Both gestures require one unambiguous direct rope at that position and an unused pulley. Undo restores the previous setup.
 
 The saved plan puts the pulley before its rope and records the existing `via` field. The simulation still runs direct ropes as drawn. In The Seed Mill the swinging bucket catches one seed and misses the other. The failure message now explains how to steady it. The replay tests cover both endpoint orders, a fixed pulley and a misplaced pulley.
+
+## Forge 0.7.1 · Six rescues
+
+Run `VITE_RESCUES=1 npm run dev` for the six experiments. The flag selects an isolated canvas entry at build time. Without it the campaign and earlier Forge entry stay intact. The preview has its own model, schema and input handling. The normal campaign editor, scoring and `randplay.ts` operate on a different level format.
+
+Edit `content/_forge/rescues.json` and check it with `npm run validate`. Positions use a 960 × 540 design surface. Distances are in these units and times in seconds. Screen size affects drawing and pointer mapping only. The six types have fixed counts of objects per scene. Light propagates from source through lamps, scale equilibrium compares total mass, pools exchange water at a bounded rate, drive sign selects conveyor direction, diagonal mirrors reflect axis-aligned rays and the flower uses a bounded pull vector. Water and seed flight use 120 Hz samples. Use `npm test` for the headless examples in `tests/rescues.test.ts`. See [the playtest briefs](research/RESCUE_PLAYTEST.md).
+
+For Android, export both `VITE_RESCUES=1` and `WICK_ANDROID=1` before `npm run build` and keep them set while invoking `python3 tools/build_android.py <original-0.4.apk> <new-unsigned.apk>`. Sign with the same playtest key as 0.6.1. The Forge package updates to versionCode 9. It replaces the prior Forge puzzle selection and stays separate from the campaign app.
+
+On an offline Android build, run `python3 tools/test_rescues_phone.py` with Playwright and Chromium installed. Set `CHROMIUM_PATH` to use an existing executable. The two landscape sizes exercise fast drags immediately followed by Play, both failure and success, retry, undo, help and the final level selector. Version 0.7.1 handles touch releases even when Chromium suppresses a click right after dragging.

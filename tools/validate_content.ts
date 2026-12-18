@@ -9,17 +9,20 @@ const worlds = new Set(
 for (const path of files)
   try {
     let v = read(path);
-    const kind = path.endsWith("/world.json")
-      ? "world"
-      : path.includes("/cutscenes/")
-        ? "cutscene"
-        : path.includes("/music/")
-          ? "music"
-          : path.includes("/audio/")
-            ? "sfx"
-            : path.includes("/text/")
-              ? "text"
-              : "level";
+    const kind =
+      path === "content/_forge/rescues.json"
+        ? "rescues"
+        : path.endsWith("/world.json")
+          ? "world"
+          : path.includes("/cutscenes/")
+            ? "cutscene"
+            : path.includes("/music/")
+              ? "music"
+              : path.includes("/audio/")
+                ? "sfx"
+                : path.includes("/text/")
+                  ? "text"
+                  : "level";
     if (kind === "level") {
       const level = check(v);
       if (!worlds.has(level.world)) throw Error("unknown world");

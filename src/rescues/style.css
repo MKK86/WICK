@@ -1,0 +1,142 @@
+* {
+  box-sizing: border-box;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  margin: 0;
+  background: #030818;
+  color: #fff4d8;
+  font-family: Georgia, serif;
+  overflow: hidden;
+}
+canvas,
+aside {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+header,
+footer,
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  gap: 8px;
+}
+header,
+footer {
+  position: fixed;
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
+  pointer-events: none;
+}
+header {
+  top: 6px;
+}
+footer {
+  bottom: max(7px, env(safe-area-inset-bottom));
+}
+h1,
+h2,
+p {
+  margin: 0;
+  text-shadow:
+    0 2px 6px black,
+    0 1px 3px #010817;
+}
+h1 {
+  font-size: clamp(16px, 3.8vh, 28px);
+  color: #ffdc9d;
+  letter-spacing: 1.6px;
+}
+h2 {
+  font: 500 clamp(15px, 3.65vh, 26px)/1.4 system-ui;
+}
+button {
+  pointer-events: auto;
+  color: #ffdfa7;
+  min-width: 56px;
+  min-height: 56px;
+  border-radius: 32px;
+  border: 1.8px solid #d6a461;
+  background: linear-gradient(#153340eb, #04101ef2);
+  box-shadow:
+    inset 0 0 0 3px #0e1a22,
+    inset 0 0 0 4px #a977435e,
+    0 4px 13px #0008;
+  font: 600 24px Georgia;
+  cursor: pointer;
+}
+button:active,
+button[aria-pressed="true"] {
+  color: white;
+  background: #026868;
+}
+button:disabled {
+  opacity: 0.42;
+}
+#play {
+  min-width: 99px;
+  background: radial-gradient(#057e83, #034454);
+  color: #d6fff5;
+  font: 700 clamp(17px, 4.4vh, 24px) system-ui;
+  box-shadow:
+    inset 0 0 13px #55ffe390,
+    0 0 20px #51fff436;
+}
+p {
+  padding: 7px 16px;
+  border-radius: 22px;
+  background: #041020db;
+  color: #ffe9bb;
+  font: 500 clamp(14px, 3.5vh, 22px)/1.28 system-ui;
+}
+p:empty {
+  visibility: hidden;
+}
+p[data-phase="won"] {
+  color: #87fff3;
+}
+p[data-phase="lost"] {
+  color: #ffb8a4;
+}
+dialog {
+  background: linear-gradient(145deg, #102c38fa, #061022fa);
+  color: #ffd792;
+  border: 1px solid #cd9c60;
+  border-radius: 22px;
+  max-height: 97dvh;
+  width: min(560px, 92vw);
+  padding: 10px 18px;
+  overflow: auto;
+  touch-action: pan-y;
+}
+dialog::backdrop {
+  background: #010718ae;
+}
+section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 12px 0;
+}
+section button,
+#audio {
+  font-size: clamp(15px, 4.5vh, 20px);
+  padding: 4px 12px;
+}
+aside {
+  display: none;
+}
+@media (orientation: portrait) {
+  aside {
+    display: grid;
+    place-items: center;
+    background: #081226;
+    font-size: 21px;
+  }
+}

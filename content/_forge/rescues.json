@@ -1,0 +1,115 @@
+[
+  {
+    "kind": "relay",
+    "name": "First Spark",
+    "bg": "02",
+    "goal": "Wake all three with Wick’s light",
+    "gesture": "Drag the lanterns. Watch where the light jumps.",
+    "hint": "An unlit lamp needs a lit neighbour inside its ring.",
+    "success": "Three little lights awake!",
+    "source": [139, 250],
+    "lamps": [
+      [315, 402],
+      [590, 402]
+    ],
+    "reach": 250,
+    "friends": [
+      [333, 160],
+      [538, 166],
+      [772, 178]
+    ]
+  },
+  {
+    "kind": "scale",
+    "name": "Feather Freight",
+    "bg": "05",
+    "goal": "Level the lift with the golden line",
+    "gesture": "Drag cargo onto the right pan. Tap to load or unload.",
+    "hint": "Count the dots. Each little passenger weighs one.",
+    "success": "A perfect landing!",
+    "weights": [1, 2, 3],
+    "cargo": ["acorn", "crate", "stone"],
+    "load": 3,
+    "pivot": [480, 162],
+    "arm": 262,
+    "drop": 123
+  },
+  {
+    "kind": "tide",
+    "name": "Raincatchers",
+    "bg": "10",
+    "goal": "Keep both nests above the flood",
+    "gesture": "Tap valves to open or close them. Watch the flow.",
+    "hint": "One outlet drains both pools if water can get through.",
+    "success": "High and dry!",
+    "wheels": [
+      [178, 179],
+      [480, 349],
+      [783, 349]
+    ],
+    "open": [true, false, false],
+    "rain": [43, 39],
+    "inlet": 54,
+    "drain": 145,
+    "transfer": 65,
+    "depth": [95, 103],
+    "limit": 172
+  },
+  {
+    "kind": "drive",
+    "name": "The Bottling Line",
+    "bg": "13",
+    "goal": "Send the trio to the leafy nest",
+    "gesture": "Drag a belt from a spinning cog to the roller.",
+    "hint": "Follow the top of each wheel. Which way does it pull?",
+    "success": "No jars tonight!",
+    "motors": [
+      [325, 167],
+      [467, 167]
+    ],
+    "rotation": [1, -1],
+    "roller": [587, 365],
+    "nest": 160,
+    "press": 794,
+    "start": [372, 475, 578],
+    "speed": 177
+  },
+  {
+    "kind": "prism",
+    "name": "Moon Thread",
+    "bg": "16",
+    "goal": "Shine one beam through all three cocoons",
+    "gesture": "Tap a mirror to turn it. Follow the light.",
+    "hint": "Start at Wick and follow each bend, one at a time.",
+    "success": "The cocoons bloom!",
+    "source": [99, 350],
+    "mirrors": [
+      [279, 350],
+      [279, 149],
+      [655, 149],
+      [655, 350]
+    ],
+    "slope": [1, -1, -1, -1],
+    "friends": [
+      [279, 249],
+      [471, 149],
+      [816, 350]
+    ]
+  },
+  {
+    "kind": "launch",
+    "name": "Crack the Crown",
+    "bg": "20",
+    "goal": "Break the amber lock above the cage",
+    "gesture": "Pull the seed back and release to shoot.",
+    "hint": "Aim over the thorns. The pale dots show your last shot.",
+    "success": "The cage flies open!",
+    "sling": [207, 326],
+    "gravity": 638,
+    "power": 6,
+    "stretch": 119,
+    "shield": [459, 222, 70, 236],
+    "lock": [755, 189],
+    "radius": 41
+  }
+]
