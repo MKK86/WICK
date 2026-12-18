@@ -3,9 +3,17 @@ import { partAsset } from "./game/toys";
 import { followTilt } from "./game/forest";
 import { lineDistance } from "./engine/toybox";
 import { snap } from "./engine/drop";
-import { anchors, wire, nearestAnchor, cablePiece } from "./engine/connect";
+import {
+  anchors,
+  wire,
+  nearestAnchor,
+  cablePiece,
+  directHoists,
+  pulleyRoute,
+  threadPulley,
+} from "./engine/connect";
 import { loose } from "./parts/loose";
-import { cableGuide } from "./game/toys";
+import { cableGuide, fitting } from "./game/toys";
 import type { Fixture } from "./engine/types";
 import { viewport, toWorld, fullScreenControl } from "./game/viewport";
 import { Workshop } from "./editor/workshop";
@@ -71,19 +79,58 @@ let cable = "",
   startAnchor: Fixture | undefined,
   via: Fixture | undefined,
   aiming: Fixture | undefined;
+let aimPointer: number | undefined, aimOrigin: XY | undefined;
 let missed: Piece | undefined,
   failMs = 0;
+let previousAim: Fixture["knobs"];
 function dropTool() {
+  document.querySelector("#tray .connecting")?.classList.remove("connecting");
+  if (aiming?.manual) aiming.knobs = previousAim;
+  aimOrigin = aimPointer = undefined;
   cable = "";
   startAnchor = via = aiming = undefined;
 }
 function available() {
-  return anchors(level.fixed, plan.parts, cable);
+  return anchors(level.fixed, plan.parts, cable).map((o) => fitting(o, true));
+}
+function chooseAnchor(pt: XY) {
+  const radius = Math.max(
+    84,
+    (28 * view.w) /
+      document.querySelector("#main canvas")!.getBoundingClientRect().width,
+  );
+  return nearestAnchor(available(), pt, radius);
+}
+function sheave(o: Fixture) {
+  return (
+    cable === "rope" && o.type === "pulley" && level.fixed.some((f) => f.eyelet)
+  );
+}
+function hoistTip(rope: Piece) {
+  const wheels = [...level.fixed, ...plan.parts];
+  if (
+    wheels.some((w) => pulleyRoute(level.fixed, plan.parts, w)?.rope === rope)
+  )
+    return "Tap the pulley above the bucket to route the rope.";
+  if (level.tray.some((t) => t.part === "pulley"))
+    return "Drag the pulley above the bucket to route the rope.";
+  return "Route the rope over a pulley to steady it.";
+}
+function thread(wheel: Fixture | Piece) {
+  if (!pulleyRoute(level.fixed, plan.parts, wheel)) return false;
+  remember();
+  threadPulley(level.fixed, plan.parts, wheel);
+  paint.burst(wheel.x, wheel.y);
+  sound.play("drop");
+  say("Rope routed over the pulley.", true);
+  refresh();
+  return true;
 }
 let timeout = 0,
   lastIdle = -1,
   lastBreath = -1;
-function say(text: string) {
+function say(text: string, routing = false) {
+  el("toast").classList.toggle("routing", routing);
   clearTimeout(timeout);
   el("toast").textContent = text;
   timeout = window.setTimeout(() => (el("toast").textContent = ""), 4000);
@@ -203,6 +250,7 @@ function openLevel(l: Level, index = 0) {
   example = undefined;
   demo = undefined;
   level = l;
+  el("clock").classList.toggle("sap", !!level.flood);
   missed = undefined;
   sound.enter(l);
   idx = index;
@@ -214,14 +262,16 @@ function openLevel(l: Level, index = 0) {
   plan = empty();
   ghost = [];
   reset();
-  say(l.intro_text);
+  say(l.intro_text, !!l.flood);
 }
 function remember() {
   history.push(structuredClone(plan));
 }
 function undo() {
   if (build && history.length) {
+    dropTool();
     plan = history.pop()!;
+    say("");
     refresh();
   }
 }
@@ -249,11 +299,17 @@ function reset() {
 }
 function refresh() {
   scene = new Sim(level, plan);
+  if (build) scene.toys?.motors(true);
   controls();
 }
 function play() {
   if (!build) return reset();
+  const emptySling = scene.objects.find(
+    (o) => o.manual === "build" && !scene.toys?.armed.has(o.id),
+  );
+  if (emptySling) return say("Pull the flower back to aim first.", true);
   sound.play("play");
+  say("");
   if (plan.parts.some((q) => q.part === "fan")) sound.play("fan");
   dropTool();
   missed = undefined;
@@ -269,6 +325,10 @@ function input(t: Tap) {
   sound.play("tap");
   if (build) {
     remember();
+    if (t.action === "aim")
+      plan.taps = plan.taps.filter(
+        (a) => a.action !== "aim" || a.target !== t.target,
+      );
     plan.taps.push({ ...t, at: "build" });
     refresh();
     return;
@@ -423,6 +483,21 @@ function controls() {
       b.title = row.part.replaceAll("_", " ") + " ×" + count;
       b.ariaLabel = b.title;
       b.dataset.part = row.part;
+      if (level.tray.some((t) => wire(t.part))) {
+        const caption = document.createElement("small");
+        caption.textContent =
+          (
+            {
+              drive_band: "Belt",
+              glow_mushroom: "Glow",
+              rope: "Rope",
+              gear: "Gear",
+              seesaw: "Seesaw",
+              pulley: "Pulley",
+            } as Record<string, string>
+          )[row.part] ?? row.part;
+        b.append(caption);
+      }
       b.style.setProperty(
         "--delay",
         String(tray.childElementCount * -0.41) + "s",
@@ -467,9 +542,13 @@ function controls() {
         dropTool();
         if (wire(row.part)) {
           cable = row.part;
+          b.classList.add("connecting");
           say(
-            "Drag between glowing anchors. Pass over a pulley to route a rope.",
+            cable === "rope"
+              ? "Tap one ring, then a pulley, then the other ring."
+              : "Tap two glowing shafts to join them.",
           );
+          el("knobs").replaceChildren();
           return;
         }
         if (tray.scrollWidth > tray.clientWidth)
@@ -632,7 +711,9 @@ const fingers = new Set<number>();
 window.addEventListener("pointerdown", (e) => {
   if (!level || dialog.open || demo) return;
   fingers.add(e.pointerId);
+  if (aimPointer !== undefined) return;
   if (fingers.size === 2 && build) {
+    dropTool();
     drag = undefined;
     undo();
     return;
@@ -645,10 +726,13 @@ window.addEventListener("pointerdown", (e) => {
   paint.tap();
   if (editor?.editing && wire(editor.kind.value)) cable = editor.kind.value;
   if (build && cable) {
-    startAnchor = nearestAnchor(available(), target);
-    if (!startAnchor) {
+    const node = chooseAnchor(target);
+    if (!node) {
       dropTool();
       say("Connection cancelled.");
+    } else if (!startAnchor) {
+      if (sheave(node)) say("Start at a brass ring, then go over the pulley.");
+      else startAnchor = node;
     }
     return;
   }
@@ -661,7 +745,28 @@ window.addEventListener("pointerdown", (e) => {
     63,
     (28 * view.w) / e.target.getBoundingClientRect().width,
   );
+  const sling = scene.toys?.nodes.find(
+    (a) => a.manual && distance(a, target) < radius + 20,
+  );
+  if (sling && !paused && !ended && !scene.toys!.fired.has(sling.id)) {
+    if (build !== (sling.manual === "build"))
+      return say("Pull this flower during the ride.", true);
+    aimPointer = e.pointerId;
+    aimOrigin = target;
+    previousAim = sling.knobs;
+    target = { x: sling.x + 100, y: sling.y - 135 };
+    aiming = sling;
+    e.target.setPointerCapture(e.pointerId);
+    say("");
+    return;
+  }
   if (build) {
+    const fixedWheel = nearestAnchor(
+      level.fixed.filter((o) => o.type === "pulley"),
+      target,
+      radius,
+    );
+    if (fixedWheel && thread(fixedWheel)) return;
     const picked = scene.toys?.nodes.find(
       (a) =>
         distance(a, target) < radius &&
@@ -671,11 +776,30 @@ window.addEventListener("pointerdown", (e) => {
       aiming = picked;
       return;
     }
-    if (picked && level.fixed.some((q) => q.id === picked.id)) {
+    if (
+      picked &&
+      level.nudges !== 0 &&
+      level.fixed.some((q) => q.id === picked.id)
+    ) {
       markNudge(picked.id);
       return;
     }
-    selected = plan.parts.findIndex((p) => distance(p, target) < radius);
+    selected = plan.parts.findIndex(
+      (p) => !wire(p.part) && distance(p, target) < radius,
+    );
+    if (selected < 0)
+      selected = plan.parts.findIndex((p) => {
+        if (!wire(p.part)) return false;
+        const path = [p.from, p.via, p.to].flatMap((id) => {
+          const node = id && scene.toys?.node(id);
+          return node ? [fitting(node, true)] : [];
+        });
+        return lineDistance(path, target) < radius / 2;
+      });
+    if (selected >= 0 && wire(plan.parts[selected].part)) {
+      knobs(selected);
+      return;
+    }
     if (selected >= 0) {
       origin = target;
       drag = structuredClone(plan.parts[selected]);
@@ -690,7 +814,13 @@ window.addEventListener("pointerdown", (e) => {
       target.y >= o.y - (o.chain_length ?? o.y) - radius,
   );
   if (obj) {
-    if (obj.auto) return say("The tube will shake this jar loose.");
+    if (obj.auto)
+      return say(
+        scene.objects.some((o) => o.id === obj.auto && o.manual)
+          ? "Break the glass with a shot."
+          : "The tube will shake this jar loose.",
+        true,
+      );
     if (obj.requires && !plan.parts.some((p) => p.part === obj.requires))
       return say("Plant the glow-mushroom first.");
     input({ target: obj.id });
@@ -719,6 +849,7 @@ window.addEventListener("pointerdown", (e) => {
         target.y > o.y - 540 &&
         target.y < o.y + 50,
     );
+    if (beast?.fragileSleep) return say("Keep the giant asleep.", true);
     if (beast) {
       input({ target: beast.id, action: "possess" });
       if (!scene.owner) say("Try the weight on the hook.");
@@ -774,12 +905,15 @@ window.addEventListener("pointermove", (e) => {
     }
   }
   if (aiming) {
+    if (aimPointer !== undefined && e.pointerId !== aimPointer) return;
     const q = world(e);
+    const anchor = aimOrigin ?? aiming;
     aiming.knobs = {
       ...aiming.knobs,
-      power: clamp(distance(aiming, q) / 240, 0.25, 1.5),
+      power: clamp(distance(anchor, q) / 240, 0.25, 1.5),
       angle: clamp(
-        (Math.atan2(q.y - aiming.y, aiming.x - q.x) * 180) / Math.PI,
+        (Math.atan2(Math.max(0, q.y - anchor.y), anchor.x - q.x) * 180) /
+          Math.PI,
         0,
         180,
       ),
@@ -822,18 +956,46 @@ window.addEventListener("pointerup", (e) => {
   fingers.delete(e.pointerId);
   if (scene?.move) action("stop");
   if (aiming) {
-    const aim = aiming;
+    if (aimPointer !== undefined && e.pointerId !== aimPointer) return;
+    const aim = { ...aiming };
+    if (
+      aimOrigin &&
+      (distance(aimOrigin, world(e)) < 34 || aim.knobs === previousAim)
+    ) {
+      dropTool();
+      return say(
+        build
+          ? "Pull back and down. Release to set the arc."
+          : "Pull back and down. Release to fire.",
+        true,
+      );
+    }
     dropTool();
     input({
       target: aim.id,
-      action: "aim",
+      action: aim.manual === "live" ? "fire" : "aim",
       angle: aim.knobs?.angle ?? 45,
       power: aim.knobs?.power ?? 1,
     });
     return;
   }
   if (cable && startAnchor) {
-    const link = cablePiece(available(), cable, startAnchor, world(e), via?.id);
+    const end = chooseAnchor(world(e));
+    if (end && end.id === startAnchor.id) {
+      say(
+        cable === "rope"
+          ? "Tap a pulley to route, or the other ring for a direct line."
+          : "Tap the second shaft.",
+      );
+      return;
+    }
+    if (end && sheave(end)) {
+      via = end;
+      say("Now tap the other ring.");
+      return;
+    }
+    const link =
+      end && cablePiece(available(), cable, startAnchor, end, via?.id);
     dropTool();
     if (!link) return say("Drag to a different anchor.");
     const id = "p" + ++uid;
@@ -843,7 +1005,13 @@ window.addEventListener("pointerup", (e) => {
     }
     if (!position(level, plan.parts, link)) return say("Check the anchors.");
     remember();
-    plan.parts.push({ ...link, id });
+    const placed = { ...link, id };
+    plan.parts.push(placed);
+    sound.play("drop");
+    const direct = directHoists(level.fixed, plan.parts).find(
+      (h) => h.rope === placed,
+    );
+    say(direct ? "A straight rope lets the bucket swing." : "", true);
     refresh();
     return;
   }
@@ -852,6 +1020,7 @@ window.addEventListener("pointerup", (e) => {
   let p = drag;
   drag = undefined;
   if (origin && distance(origin, world(e)) < 34) {
+    if (thread(plan.parts[selected])) return;
     if (loose[p.part] && p.id) markNudge(p.id);
     else knobs(selected);
     return;
@@ -866,6 +1035,8 @@ window.addEventListener("pointerup", (e) => {
   remember();
   if (selected >= 0) plan.parts[selected] = p;
   else plan.parts.push(p);
+  if (threadPulley(level.fixed, plan.parts, p))
+    say("Rope routed over the pulley.", true);
   paint.burst(p.x, p.y);
   sound.play(p.part);
   sound.play("drop");
@@ -950,8 +1121,59 @@ function finish() {
       (win && hinted ? "  ·  Hinted win" : "");
     dialog.append(line);
   }
-  if (!win) {
-    missed = scene.failure?.closest;
+  if (!win && level.flood && scene.failure) {
+    const reason = document.createElement("p");
+    reason.textContent = scene.failure.reason + ".";
+    const pail = scene.objects.find((o) => o.type === "bucket");
+    if (pail && scene.failure.reason.includes("sap")) {
+      const load = scene.toys?.loads.get(pail.id) ?? 0;
+      reason.textContent +=
+        load < (pail.threshold ?? 1)
+          ? " Bucket load " + load + " / " + (pail.threshold ?? 1) + "."
+          : " The bucket filled. Check the gate rope.";
+    }
+    if (
+      !scene.pip &&
+      scene.objects.some((o) => o.type === "moth_jar" && o.auto)
+    )
+      reason.textContent += " Pip is still trapped.";
+    dialog.append(reason);
+    ghost = paths;
+    fails++;
+    offerHints(dialog);
+  } else if (!win) {
+    missed = level.tray.some((t) => wire(t.part))
+      ? undefined
+      : scene.failure?.closest;
+    if (level.tray.some((t) => wire(t.part))) {
+      const clue = document.createElement("p");
+      const buckets = scene.objects.filter((o) => o.type === "bucket");
+      const loaded = buckets.filter(
+        (o) => (scene.toys?.loads.get(o.id) ?? 0) >= (o.threshold ?? 1),
+      );
+      const open = scene.objects.filter(
+        (o) => o.type === "drawbridge" && scene.active.has(o.id),
+      );
+      const swinging = directHoists(level.fixed, plan.parts).find(
+        ({ bucket }) =>
+          !loaded.some((o) => o.id === bucket.id) &&
+          scene.coord(bucket).y > bucket.y + 120,
+      );
+      clue.textContent = swinging
+        ? "The bucket swung away. " + hoistTip(swinging.rope)
+        : open.length
+          ? "Watch the crossing where the first walker fell."
+          : loaded.length
+            ? "The bucket filled. Check its link to the bridge."
+            : buckets.some((o) => scene.coord(o).y > o.y + 120)
+              ? "The bucket fell before it could catch the load."
+              : buckets.length
+                ? "Watch where the seeds land. The bucket needs its full load."
+                : scene.objects.some((o) => o.type === "brittle_branch")
+                  ? "Watch which way the seed rolls. Did the branch break?"
+                  : "Trace the moving parts back to their power source.";
+      dialog.append(clue);
+    }
     if (missed) {
       const clue = document.createElement("p");
       clue.textContent =
@@ -1009,13 +1231,24 @@ function draw(t: number, delta: number) {
     sound.play("breath", lastBreath % scene.people.length, 1, 0.55);
   }
   solve += delta / 1000;
-  el("clock").textContent = relaxed
-    ? ""
-    : (build
-        ? "Solve " + solve.toFixed(1)
-        : "Run " + (scene.tick / 120).toFixed(1)) + "s";
+  const left = level.flood ? level.flood.delay_s - scene.tick / 120 : 0;
+  el("clock").textContent = level.flood
+    ? scene.drainAt !== undefined
+      ? "Draining"
+      : left > 0
+        ? "Sap in " + Math.ceil(left) + "s"
+        : "Sap rising"
+    : relaxed
+      ? ""
+      : (build
+          ? "Solve " + solve.toFixed(1)
+          : "Run " + (scene.tick / 120).toFixed(1)) + "s";
   if (!build && !paused && !ended) {
-    acc += Math.min(delta, 150) * 0.12 * speed;
+    acc +=
+      Math.min(delta, 150) *
+      0.12 *
+      speed *
+      (aiming?.manual === "live" ? 0.22 : 1);
     const priorOwner = scene.owner;
     while (acc >= 1 && scene.status === "run") {
       paint.motion.capture(scene);
@@ -1071,6 +1304,7 @@ function draw(t: number, delta: number) {
     victoryTicks,
     build || paused || scene.status !== "run" ? 1 : acc,
   );
+  if (aiming?.manual && aiming.knobs !== previousAim) paint.pull(aiming);
   if (build && example) {
     paint.g.save();
     paint.g.globalAlpha = 0.54 + 0.21 * Math.sin(t * 0.004);
@@ -1088,11 +1322,27 @@ function draw(t: number, delta: number) {
     paint.glow(missed.x, missed.y, 125, "#ffab40");
     paint.text("↓", missed.x, missed.y - 82, 72);
   }
+  if (build && ok && drag?.part === "pulley") {
+    const route = pulleyRoute(level.fixed, plan.parts, drag);
+    if (route) {
+      const ring = fitting(route.bridge, true);
+      paint.glow(drag.x, drag.y, 100, "#80ffeb");
+      paint.stroke(
+        [
+          [route.bucket.x, route.bucket.y],
+          [drag.x, drag.y],
+          [ring.x, ring.y],
+        ],
+        "#80ffeb",
+        7,
+      );
+    }
+  }
   if (cable && build)
     cableGuide(
       paint,
       available(),
-      [startAnchor, via, target].flatMap((a) =>
+      [startAnchor, via, startAnchor && target].flatMap((a) =>
         a ? [[a.x, a.y] as Point] : [],
       ),
     );

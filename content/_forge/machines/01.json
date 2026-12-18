@@ -1,0 +1,308 @@
+{
+  "id": "machine-01",
+  "world": "01-dark-forest",
+  "title": "Four for the Lock",
+  "intro_text": "Pull back the flower. The lock needs four weights.",
+  "hints": "The stone weighs three. The seed weighs one. Watch the belt direction and keep the bucket under the funnel.",
+  "terrain": [
+    {
+      "type": "ground",
+      "points": [
+        [
+          0,
+          780
+        ],
+        [
+          1920,
+          780
+        ],
+        [
+          1920,
+          1080
+        ],
+        [
+          0,
+          1080
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          1060,
+          240
+        ],
+        [
+          1430,
+          240
+        ],
+        [
+          1430,
+          278
+        ],
+        [
+          1060,
+          278
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          1410,
+          192
+        ],
+        [
+          1430,
+          192
+        ],
+        [
+          1430,
+          240
+        ],
+        [
+          1410,
+          240
+        ]
+      ]
+    }
+  ],
+  "fixed": [
+    {
+      "type": "slingshot_flower",
+      "id": "sling",
+      "x": 330,
+      "y": 540,
+      "manual": "build",
+      "load": "stone"
+    },
+    {
+      "type": "nutkin",
+      "id": "motor",
+      "x": 1160,
+      "y": 210
+    },
+    {
+      "type": "acorn",
+      "id": "lunch",
+      "x": 1340,
+      "y": 216
+    },
+    {
+      "type": "conveyor",
+      "id": "belt",
+      "x": 1390,
+      "y": 380,
+      "width": 480
+    },
+    {
+      "type": "seed",
+      "id": "grain",
+      "x": 1480,
+      "y": 356
+    },
+    {
+      "type": "funnel",
+      "id": "mouth",
+      "x": 1020,
+      "y": 490
+    },
+    {
+      "type": "bucket",
+      "id": "pail",
+      "x": 1020,
+      "y": 640,
+      "threshold": 4,
+      "eyelet": true
+    },
+    {
+      "type": "pulley",
+      "id": "wheel",
+      "x": 1020,
+      "y": 180
+    },
+    {
+      "type": "gate",
+      "id": "gate",
+      "x": 1320,
+      "y": 780,
+      "height": 250,
+      "eyelet": true
+    },
+    {
+      "type": "moth_jar",
+      "id": "pip",
+      "x": 1740,
+      "y": 240
+    },
+    {
+      "type": "burrow",
+      "id": "home",
+      "x": 1740,
+      "y": 780
+    }
+  ],
+  "spawn": {
+    "x": 240,
+    "y": 780,
+    "direction": "right",
+    "interval_s": 0.85
+  },
+  "creatures": [
+    {
+      "type": "sleepwalker",
+      "color": "pink"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "teal"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "purple"
+    }
+  ],
+  "nudges": 0,
+  "tray": [
+    {
+      "part": "drive_band",
+      "count": 2
+    },
+    {
+      "part": "gear",
+      "count": 1
+    },
+    {
+      "part": "rope",
+      "count": 1
+    }
+  ],
+  "flavour": "contraption",
+  "placement": "free",
+  "par_parts": 4,
+  "difficulty": 4,
+  "teaches": [
+    "drive_band",
+    "gear",
+    "rope"
+  ],
+  "tutorial": false,
+  "target_times": {
+    "solve_s": 90,
+    "machine_s": 24
+  },
+  "background": {
+    "scene": "Four for the Lock",
+    "image": "assets/backgrounds/01-dark-forest/07.png"
+  },
+  "flood": {
+    "y": 1020,
+    "delay_s": 7,
+    "rise": 34,
+    "top": 670
+  },
+  "solutions": [
+    {
+      "name": "Three home",
+      "parts": [
+        {
+          "part": "gear",
+          "x": 800,
+          "y": 270,
+          "id": "reverse"
+        },
+        {
+          "part": "drive_band",
+          "x": 980.0,
+          "y": 240.0,
+          "from": "motor",
+          "to": "reverse"
+        },
+        {
+          "part": "drive_band",
+          "x": 1095.0,
+          "y": 325.0,
+          "from": "reverse",
+          "to": "belt"
+        },
+        {
+          "part": "rope",
+          "x": 1170.0,
+          "y": 710.0,
+          "via": "wheel",
+          "from": "pail",
+          "to": "gate"
+        }
+      ],
+      "taps": [
+        {
+          "target": "sling",
+          "angle": 37,
+          "power": 0.94,
+          "action": "aim",
+          "at": "build"
+        },
+        {
+          "target": "pip",
+          "at": "build"
+        }
+      ]
+    }
+  ],
+  "must_fail": [
+    {
+      "name": "Untouched",
+      "parts": [],
+      "taps": []
+    },
+    {
+      "name": "Shot alone",
+      "parts": [],
+      "taps": [
+        {
+          "target": "sling",
+          "angle": 37,
+          "power": 0.94,
+          "action": "aim",
+          "at": "build"
+        }
+      ]
+    },
+    {
+      "name": "Missing shot",
+      "parts": [
+        {
+          "part": "gear",
+          "x": 800,
+          "y": 270,
+          "id": "reverse"
+        },
+        {
+          "part": "drive_band",
+          "x": 980.0,
+          "y": 240.0,
+          "from": "motor",
+          "to": "reverse"
+        },
+        {
+          "part": "drive_band",
+          "x": 1095.0,
+          "y": 325.0,
+          "from": "reverse",
+          "to": "belt"
+        },
+        {
+          "part": "rope",
+          "x": 1170.0,
+          "y": 710.0,
+          "via": "wheel",
+          "from": "pail",
+          "to": "gate"
+        }
+      ],
+      "taps": []
+    }
+  ]
+}

@@ -1,0 +1,221 @@
+{
+  "id": "machine-02",
+  "world": "01-dark-forest",
+  "title": "Let Sleeping Roots Lie",
+  "intro_text": "Free Pip. Keep the giant asleep.",
+  "hints": "Pip visits the nearest light. One glow lights the path. Steer Pip away from the red flower and toward the lock.",
+  "terrain": [
+    {
+      "type": "ground",
+      "points": [
+        [
+          0,
+          780
+        ],
+        [
+          1920,
+          780
+        ],
+        [
+          1920,
+          1080
+        ],
+        [
+          0,
+          1080
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          790,
+          570
+        ],
+        [
+          1050,
+          570
+        ],
+        [
+          1050,
+          605
+        ],
+        [
+          790,
+          605
+        ]
+      ]
+    }
+  ],
+  "fixed": [
+    {
+      "type": "slingshot_flower",
+      "id": "sling",
+      "x": 330,
+      "y": 540,
+      "manual": "build",
+      "load": "seed"
+    },
+    {
+      "type": "moth_jar",
+      "id": "pip",
+      "x": 660,
+      "y": 340,
+      "auto": "sling"
+    },
+    {
+      "type": "bloom_switch",
+      "id": "alarm",
+      "x": 1060,
+      "y": 175,
+      "target": "giant"
+    },
+    {
+      "type": "root_beast",
+      "id": "giant",
+      "x": 1300,
+      "y": 690,
+      "fragileSleep": true
+    },
+    {
+      "type": "bloom_switch",
+      "id": "key",
+      "x": 1290,
+      "y": 715,
+      "target": "gate"
+    },
+    {
+      "type": "gate",
+      "id": "gate",
+      "x": 1150,
+      "y": 780,
+      "height": 200
+    },
+    {
+      "type": "dark_zone",
+      "id": "shadow",
+      "x": 570,
+      "y": 780,
+      "width": 340,
+      "height": 120
+    },
+    {
+      "type": "burrow",
+      "id": "home",
+      "x": 1720,
+      "y": 780
+    }
+  ],
+  "spawn": {
+    "x": 240,
+    "y": 780,
+    "direction": "right",
+    "interval_s": 0.85
+  },
+  "creatures": [
+    {
+      "type": "sleepwalker",
+      "color": "pink"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "teal"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "purple"
+    }
+  ],
+  "nudges": 0,
+  "tray": [
+    {
+      "part": "glow_mushroom",
+      "count": 2
+    }
+  ],
+  "flavour": "contraption",
+  "placement": "free",
+  "par_parts": 2,
+  "difficulty": 5,
+  "teaches": [
+    "glow_mushroom"
+  ],
+  "tutorial": false,
+  "target_times": {
+    "solve_s": 90,
+    "machine_s": 24
+  },
+  "background": {
+    "scene": "Let Sleeping Roots Lie",
+    "image": "assets/backgrounds/01-dark-forest/13.png"
+  },
+  "flood": {
+    "y": 1020,
+    "delay_s": 8,
+    "rise": 32,
+    "top": 660
+  },
+  "solutions": [
+    {
+      "name": "Three home",
+      "parts": [
+        {
+          "part": "glow_mushroom",
+          "x": 570,
+          "y": 780
+        },
+        {
+          "part": "glow_mushroom",
+          "x": 960,
+          "y": 570
+        }
+      ],
+      "taps": [
+        {
+          "target": "sling",
+          "angle": 49,
+          "power": 0.89,
+          "action": "aim",
+          "at": "build"
+        }
+      ]
+    }
+  ],
+  "must_fail": [
+    {
+      "name": "Untouched",
+      "parts": [],
+      "taps": []
+    },
+    {
+      "name": "Shot alone",
+      "parts": [],
+      "taps": [
+        {
+          "target": "sling",
+          "angle": 49,
+          "power": 0.89,
+          "action": "aim",
+          "at": "build"
+        }
+      ]
+    },
+    {
+      "name": "Missing shot",
+      "parts": [
+        {
+          "part": "glow_mushroom",
+          "x": 570,
+          "y": 780
+        },
+        {
+          "part": "glow_mushroom",
+          "x": 960,
+          "y": 570
+        }
+      ],
+      "taps": []
+    }
+  ]
+}

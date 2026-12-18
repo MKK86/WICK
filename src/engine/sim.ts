@@ -1,3 +1,4 @@
+import { sapHeight } from "../parts/raft";
 import { Toybox, isToy, width } from "./toybox";
 import { span, seatPlank, thickness } from "../parts/plank";
 import { launch } from "../parts/spring";
@@ -157,6 +158,14 @@ export class Sim {
       )[0];
   }
   tick = 0;
+  sap = Infinity;
+  drainAt?: number;
+  lose(reason: string, p = this.people.find((w) => !w.home)) {
+    if (!p || this.status !== "run") return;
+    this.status = "fail";
+    this.failure = { reason, index: p.index, tick: this.tick, x: p.x, y: p.y };
+    this.events.push("lost:" + p.index);
+  }
   status: "run" | "win" | "fail" = "run";
   people: Walker[];
   objects: Fixture[];
@@ -182,6 +191,7 @@ export class Sim {
     public level: Level,
     public solution: Solution = empty(),
   ) {
+    if (level.flood) this.sap = sapHeight(level.flood, 0);
     this.objects = structuredClone(level.fixed);
     this.people = level.creatures.map((_, i) => walker(level, i));
     this.parts = solution.parts.map((a, i) => ({
@@ -343,7 +353,7 @@ export class Sim {
         this.ropes.delete(t.target);
       }
     }
-    if (o?.type !== "root_beast" || this.lift) return;
+    if (o?.type !== "root_beast" || o.fragileSleep || this.lift) return;
     if (
       t.action === "possess" &&
       (!o.requires || this.active.has(o.requires))
@@ -455,6 +465,12 @@ export class Sim {
       this.events.push("plank");
       this.trigger(this.log);
     }
+    const flood = this.level.flood;
+    if (flood) {
+      if (flood.drain && this.active.has(flood.drain))
+        this.drainAt ??= this.tick;
+      this.sap = sapHeight(flood, this.tick, this.drainAt);
+    }
     this.toys?.before();
     if (!this.toys)
       for (const p of this.parts)
@@ -506,6 +522,13 @@ export class Sim {
     this.fly();
     for (let p of this.people)
       if (!p.home && this.tick >= p.start) this.walk(p);
+    if (flood) {
+      for (const p of this.people)
+        if (!p.home && p.start <= this.tick && p.y > this.sap + 8)
+          this.lose("Swallowed by the sap", p);
+    }
+    if (this.objects.some((o) => o.fragileSleep && this.active.has(o.id)))
+      this.lose("Pip woke the sleeping giant");
     this.tick++;
     if (this.home === this.people.length) this.status = "win";
   }
@@ -629,6 +652,7 @@ export class Sim {
         return;
       }
     }
+    if (!p.air && this.toys?.waitingOnRaft(p)) stop = true;
     if (stop && !p.air) {
       if (!p.waiting) emit("wait");
       p.waiting = true;
@@ -820,6 +844,7 @@ export class Sim {
       [...this.broken],
       this.phy.snapshot(),
       this.toys?.snapshot(),
+      ...(this.level.flood ? [this.sap, this.drainAt] : []),
     ]);
   }
 }

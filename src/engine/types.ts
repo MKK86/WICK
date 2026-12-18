@@ -19,6 +19,9 @@ export type Fixture = XY &
     landing?: Point;
     range?: Point;
     wait?: boolean;
+    eyelet?: boolean;
+    manual?: "build" | "live";
+    fragileSleep?: boolean;
     auto?: string;
   };
 export type Tap = {
@@ -40,6 +43,13 @@ export type Scenery = {
   grade?: string;
 };
 export type Level = {
+  flood?: {
+    y: number;
+    top: number;
+    delay_s: number;
+    rise: number;
+    drain?: string;
+  };
   flavour?:
     | "contraption"
     | "timing"

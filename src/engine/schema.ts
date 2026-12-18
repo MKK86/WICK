@@ -13,6 +13,22 @@ export function check(data: unknown): Level {
     !data.fixed.some((o) => o.type === "burrow")
   )
     throw Error("Unique object IDs and a burrow required");
+  if (
+    data.flood &&
+    (data.flood.top >= data.flood.y ||
+      (data.flood.drain && !ids.has(data.flood.drain)))
+  )
+    throw Error("Invalid flood bounds or drain link");
+  for (const o of data.fixed) {
+    if (
+      o.type === "raft" &&
+      (!data.flood ||
+        (o.landing && (o.landing[0] !== o.x || o.landing[1] >= o.y)))
+    )
+      throw Error("A raft needs sap and a vertical route to its dock");
+    if (o.manual && (o.type !== "slingshot_flower" || !o.load))
+      throw Error("Manual slingshot needs a load");
+  }
   for (const o of data.fixed)
     if (
       [
@@ -49,6 +65,27 @@ export function check(data: unknown): Level {
         type: a.part,
       })),
     ];
+    const fired = new Set<string>();
+    for (const tap of plan.taps) {
+      const fixture = all.find((f) => f.id === tap.target);
+      const manual = fixture && "manual" in fixture && fixture.manual;
+      if (tap.action === "fire" || (manual && tap.action === "aim")) {
+        if (
+          !manual ||
+          tap.aimAt ||
+          tap.angle === undefined ||
+          tap.power === undefined ||
+          (tap.action === "fire"
+            ? manual !== "live" ||
+              tap.at_s === undefined ||
+              tap.at === "build" ||
+              fired.has(tap.target)
+            : tap.at !== "build" || manual !== "build")
+        )
+          throw Error("Invalid manual shot");
+        if (tap.action === "fire") fired.add(tap.target);
+      }
+    }
     for (const tap of plan.taps)
       if (tap.aimAt) {
         const flower = all.find((f) => f.id === tap.target);

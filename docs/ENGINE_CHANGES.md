@@ -127,3 +127,50 @@ apksigner verify --verbose WICK-0.5.apk
 ```
 
 The output path for the unsigned package must be unused. Normal browser builds still use ES modules. Android builds use a local script with relative assets and open the Workshop via the packaged index page.
+
+## Forge 0.8 · Manual machines
+
+**18 December 2026 · Decisions after the grid mockup review.** For new prototypes this supersedes the target aiming, placement and static BUILD directions in GRID_PUZZLES §§3–5 and the corresponding Batch 7 tasks. The original brief and campaign remain in place. The player pulls the sling, assembles a real machine and can see the direction of power before starting. The sampling grid belongs in authoring and tests. There are no labelled answer slots, highlighted shooting destinations, automatic corrections or cell restrictions in these candidates.
+
+Start with `VITE_FORGE=1 npm run dev`. Only [these three candidates](../content/_forge/machines/) appear in this playtest. A default build still opens the original campaign. For the offline package set both `VITE_FORGE=1` and `WICK_ANDROID=1` for the build and keep `VITE_FORGE=1` for tools/build_android.py. The Forge package updates the older preview under ee.wick.forgepreview. Keep the same signing key.
+
+### Authoring
+
+- Use `placement: "free"`. Players can put a reversing gear anywhere clear. A pulley dropped within 90 horizontal units of a fitted bucket and more than 100 above it aligns with its rope. Mark fitted rope ends with `eyelet: true`. Tap two ends to connect them, optionally tapping the pulley between. A pulley can also redirect an existing direct line. A taut line carries a load signal to a gate or bridge. A direct line allows a swing. Test both.
+- A connected drive band previews power through the same motor graph used in RUN. Animated dashes and conveyor chevrons show direction. During BUILD the preview leaves walkers, contacts, inventory, timer, signals and part credit alone. The visible mass markers use the actual loose body definitions. The stone weighs three, the seed one.
+- Give a loaded slingshot flower `manual: "build"` to store the pull until Play or `manual: "live"` to fire during RUN. Release fires one live load. Holding the live sling advances at 22% speed without changing the fixed 120 Hz step. Return to the origin within 34 units to cancel. A pull of 240 world units gives power 1, clamped to 0.25–1.5. The dotted arc is the initial ballistic path before contact. A funnel, surface or moving body can interrupt it.
+- Replays record an explicit angle and power, with `action: "aim", at: "build"` or `action: "fire", at_s: 8.85`. The tap target names the **launcher**. Manual fixtures reject `aimAt`. Legacy authored replays still support the older destination field.
+- A jar whose `auto` names a launcher is sealed against tapping and still responds to physical impact. A bloom switch linked to a Root-Beast marked `fragileSleep: true` wakes it and ends the run. This passive giant cannot be possessed. Pip still flies to the nearest unvisited light, with a one second rest. These scenes use light proximity, without microphone or sound detection.
+- The level-wide `flood` uses starting height `y`, upper limit `top`, speed `rise` and `delay_s` from GRID_PUZZLES §6. An optional `drain` names a signal. At the start of the first tick with that signal active the flood reverses permanently at twice the rise speed, capped at its initial height. Feet below the surface by more than eight units are lost. There is one shared basin.
+- A `raft` has a rest surface at y, width in world units and an optional vertical `landing: [x, dockY]`. Its deck rides 10 units above sap. Passengers queue 52 units from the forward edge, spaced 86 apart. At 90 units below a dock, the rail catches and hauls the raft up at 240 units/s. The deck stays locked through drainage. If the drain is already running for half a second and riders are stranded before the catch, the run explains the failed lift.
+- This is a three-puzzle experiment. The full Batch 7 generator, multi-ammo magazine, independent sluices, mirror optics and rail carts are still future work.
+
+### Testing and interpretation
+
+Run `npm test` for deterministic, legal solutions, explicit failures, live vs recorded shots and the direct-rope shortcut. Run `node --import tsx tools/levelgen/manual.ts` to sample variations around a known winning solution. The tool uses Sim, the same surface placement rules and the same shot inputs as the game. It changes one input at a time. Counts measure tolerance around a known answer. They cannot establish difficulty or rule out other answers.
+
+| Candidate | Winning pull samples out of 25 | Other checks |
+| --- | ---: | --- |
+| Four for the Lock | 24 | 9/9 gear drops. A direct belt sends the seed away and leaves the bucket one short. |
+| Let Sleeping Roots Lie | 25 | 9/9 drops per mushroom. The right shot with only the path illuminated wakes the giant. |
+| The Great Flood Ascent | 25 | 9/9 pulley drops. All 13 releases from 8.10 through 9.60 s worked with the reference pull. A shot at 6 s drains too early. |
+
+On a muted phone, observe what people change after the first failed attempt. If they can state the mechanical problem but struggle to pull or connect, improve the control. If they can win by touching every highlighted object, change the machine. Keep at least one choice that changes the consequence of a later action.
+
+### Reading the nine scenes
+
+These are proposed interactions for the [concept art](reference/grid-mockups/). The three playable trials borrow mechanisms from several scenes. The other proposals are design notes.
+
+| Image | Decision to preserve | How a wrong experiment should read |
+| --- | --- | --- |
+| 01 Sprout Slingshot | The barricade is above the walkers. Give the falling log a ramp and let the player choose its support. | Smash the wrong support and the log blocks the lower tunnel in full view. |
+| 03 Ricochet Siphon | Let a belt select fan direction. A manually aimed rebound can reach the lock behind a lip. | The wrong airflow returns the seed. Show the previous flight until the next pull. |
+| 04 Rail-Slide Sluice | Couple the lift and counterweight before releasing the cart. Draw both cable ends. | An unbalanced empty lift leaves before its passengers arrive. |
+| 05 Root Junction Switch | Send one walker to a holding plate and two up the other branch. The first walker still needs a route out. | The short route strands the plate holder. Keep the split and the unpowered return visible. |
+| 06 Lock & Key Lantern | Decide where Pip will fly after impact. Preview the light pool when moving a lamp. | The nearest dangerous bloom wakes the giant. Its eyes and the bloom react together even on mute. |
+| 07 Seesaw Siphon | The shaft needs a visible connection to its load. Make the projectile itself part of the final balance. | A heavy stone moves the lever but leaves it short of the latch. A second source can add the missing mass. |
+| 08 Light & Shadow | Use a shared axle so turning one mirror changes two reflections. Burn a support to move the beam again. | The beam clears one patch of thorns while another stays dark. Keep the focused spot visible. |
+| 09 Chamber of the Sleepy Beast | Distinguish this from 06 with vibration. A falling weight needs a soft landing. | Show expanding rings travelling toward the beast and a twitch before waking. |
+| 10 Great Flood Ascent | Clear the rock above the raft and give it an open shaft. One pull opens the exit and drains the lift. | Early drainage strands the raft. Late drainage buries the exit. A lit rail shows the safe interval. |
+
+Next playtest priority is 05. It makes the three walkers participants in the machine. A split route should change their jobs and give the last walker a payoff.

@@ -19,6 +19,16 @@
       "maxLength": 140,
       "pattern": "^[^\r\n]*\\S[^\r\n]*$"
     },
+    "flood": {
+      "type":"object", "required":["y","top","delay_s","rise"],
+      "additionalProperties": false,
+      "properties":{
+        "y":{"type":"number"},"top":{"type":"number"},
+        "delay_s":{"type":"number","minimum":0},
+        "rise":{"type":"number","exclusiveMinimum":0},
+        "drain":{"type":"string","minLength":1}
+      }
+    },
     "intro_text": {
       "type": "string"
     },
@@ -77,6 +87,9 @@
             "type": "string",
             "minLength": 1
           },
+          "eyelet": { "type": "boolean" },
+          "manual": { "enum": ["build", "live"] },
+          "fragileSleep": { "type": "boolean" },
           "type": {
             "enum": [
               "burrow",
@@ -121,6 +134,7 @@
               "light_button",
               "perch",
               "leaf_ferry",
+              "raft",
               "drawbridge",
               "hollow_log",
               "hatch",
@@ -700,6 +714,7 @@
                     "exit",
                     "cut",
                     "nudge",
+                    "fire",
                     "aim"
                   ]
                 },
@@ -918,6 +933,7 @@
                     "exit",
                     "cut",
                     "nudge",
+                    "fire",
                     "aim"
                   ]
                 },

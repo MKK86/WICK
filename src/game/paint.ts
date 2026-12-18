@@ -1,3 +1,5 @@
+import { paintRail, paintSap } from "./sap";
+import { arc } from "../parts/slingshot_flower";
 import { Forest } from "./forest";
 import { drawToys, sprite } from "./toys";
 import { isToy } from "../engine/toybox";
@@ -313,6 +315,31 @@ export class Paint {
     }
     sprite(this, "funnel", u, v - 24, 202, 176);
   }
+  pull(o: Sim["objects"][number]) {
+    const a = o.knobs?.angle ?? 45,
+      power = o.knobs?.power ?? 1;
+    const x = o.x - Math.cos((a * Math.PI) / 180) * power * 126,
+      y = o.y + Math.sin((a * Math.PI) / 180) * power * 126;
+    this.stroke(
+      [
+        [o.x - 30, o.y - 19],
+        [x, y],
+        [o.x + 30, o.y - 19],
+      ],
+      "#fbcc84",
+      7,
+    );
+    this.glow(x, y, 68);
+    sprite(this, o.load!, x, y, 78, 78);
+    const g = this.g;
+    for (const [u, v] of arc(a, power)) {
+      if (v + o.y > 1080) break;
+      g.beginPath();
+      g.arc(o.x + u, o.y + v, 7, 0, Math.PI * 2);
+      g.fillStyle = "#fff6c1";
+      g.fill();
+    }
+  }
   draw(
     s: Sim,
     t: number,
@@ -362,6 +389,7 @@ export class Paint {
     );
     this.forest.floor(s);
     for (let path of ghost) this.stroke(path, "#c7ffff42", 4);
+    if (l.flood) paintRail(this, s, t);
     drawToys(this, s, build, t);
     for (let o of s.objects) {
       if (s.broken.has(o.id)) continue;
@@ -437,10 +465,20 @@ export class Paint {
         this.image(
           "gate",
           x,
-          y - h / 2 - (lit ? 560 : 0),
+          y - h / 2 - (lit ? (o.eyelet ? 280 : 560) : 0),
           Math.min(169, h * 0.49),
           h,
         );
+      }
+      if (type === "gate" && o.eyelet) {
+        const v = y - (o.height ?? 300) / 2 - (lit ? 280 : 0);
+        this.glow(x, v, 72, lit ? "#2dffb2" : "#ffba51");
+        g.beginPath();
+        g.arc(x, v, 22, 0, Math.PI * 2);
+        g.lineWidth = 8;
+        g.strokeStyle = "#ffde93";
+        g.stroke();
+        if (l.flood?.drain === id) this.text("Drain", x, v + 85, 40);
       }
       if (type === "root_beast") {
         const dir = s.approaching
@@ -448,18 +486,35 @@ export class Paint {
           : s.move;
         this.actor(
           "root-beast",
-          beastPose(s, o),
+          o.fragileSleep && lit ? "wake" : beastPose(s, o),
           tick / 26,
           this.motion.point(o, alpha).x,
           y - 268,
           748,
-          544,
+          544 + (o.fragileSleep ? 10 * Math.sin(t * 0.0025) : 0),
           dir,
         );
 
-        if (s.owner === id) this.glow(x + 36, y - 200, 170);
-        else if (!build && !s.lift && s.people.some((a) => a.waiting))
-          this.text("↓", x, y - 422 + 15 * Math.sin(t * 0.006), 112);
+        if (o.fragileSleep)
+          this.text(
+            lit ? "!" : "Z z",
+            x + 170,
+            y - 401 + Math.sin(t * 0.003) * 12,
+            66,
+            lit ? "#ff8479" : "#ffeaba",
+          );
+        else if (s.owner === id) this.glow(x + 36, y - 200, 170);
+        else if (
+          !build &&
+          !s.lift &&
+          (!o.requires || s.active.has(o.requires)) &&
+          s.people.some((a) => a.waiting)
+        ) {
+          const pulse = Math.sin(t * 0.006);
+          this.glow(x + 36, y - 200, 125 + 28 * pulse);
+          this.text("Tap to wake", x, y - 342, 42);
+          this.text("↓", x, y - 230 + 15 * pulse, 104);
+        }
       }
       if (type === "moth_baron_guard") {
         const guard = guardPose(o, s, build);
@@ -494,6 +549,17 @@ export class Paint {
       if (type === "light" || type === "bloom_switch") {
         this.glow(x, y, 125, "#ef75dc");
         this.image("bloom_switch", x, y, 119, 114);
+        if (o.target && s.objects.some((f) => f.fragileSleep)) {
+          const danger = s.objects.find((f) => f.id === o.target)?.fragileSleep;
+          this.glow(x, y, 104, danger ? "#ff3737" : "#53ffe3");
+          this.text(
+            danger ? "!" : "⚿",
+            x + 65,
+            y + 10,
+            57,
+            danger ? "#ff8c82" : "#74fff0",
+          );
+        }
         if (lit) this.glow(x, y, 95, "#ffe476");
       }
       if (type === "pressure_plate") {
@@ -569,7 +635,7 @@ export class Paint {
         );
       else if (p.part === "plank")
         this.board(q.x, q.y + 3, span(p), q.angle, 30);
-      else this.part({ ...p, ...q }, build ? 0 : t);
+      else this.part({ ...p, ...q }, t);
     }
 
     for (const p of s.people) {
@@ -677,8 +743,13 @@ export class Paint {
         dir,
       );
     }
+    if (l.flood) paintSap(this, s, t);
     let beast = s.objects.find((o) => o.id === s.owner),
-      dest = beast ? { x: beast.x + 43, y: beast.y - 207 } : target;
+      dest = beast
+        ? { x: beast.x + 43, y: beast.y - 207 }
+        : l.flood
+          ? { x: Math.max(80, target.x - 122), y: Math.max(125, target.y - 62) }
+          : target;
     w.x += (dest.x - w.x) * lag(dt);
     w.y += (dest.y - w.y) * lag(dt);
     this.glow(w.x, w.y, 148);

@@ -1,0 +1,235 @@
+{
+  "id": "machine-03",
+  "world": "01-dark-forest",
+  "title": "The Great Flood Ascent",
+  "intro_text": "Build the drain. Pull and release during the ride.",
+  "hints": "The gate drains the sap. Let the raft reach its catch first. Hold the sling to slow time and allow for the flight.",
+  "terrain": [
+    {
+      "type": "ground",
+      "points": [
+        [
+          0,
+          780
+        ],
+        [
+          480,
+          780
+        ],
+        [
+          480,
+          1080
+        ],
+        [
+          0,
+          1080
+        ]
+      ]
+    },
+    {
+      "type": "ground",
+      "points": [
+        [
+          1080,
+          540
+        ],
+        [
+          1920,
+          540
+        ],
+        [
+          1920,
+          1080
+        ],
+        [
+          1080,
+          1080
+        ]
+      ]
+    }
+  ],
+  "fixed": [
+    {
+      "type": "slingshot_flower",
+      "id": "sling",
+      "x": 330,
+      "y": 490,
+      "manual": "live",
+      "load": "stone"
+    },
+    {
+      "type": "raft",
+      "id": "lift",
+      "x": 780,
+      "y": 780,
+      "width": 600,
+      "landing": [
+        780,
+        540
+      ]
+    },
+    {
+      "type": "funnel",
+      "id": "mouth",
+      "x": 870,
+      "y": 290
+    },
+    {
+      "type": "bucket",
+      "id": "pail",
+      "x": 870,
+      "y": 440,
+      "threshold": 3,
+      "eyelet": true
+    },
+    {
+      "type": "gate",
+      "id": "drain",
+      "x": 1480,
+      "y": 540,
+      "height": 240,
+      "eyelet": true
+    },
+    {
+      "type": "moth_jar",
+      "id": "pip",
+      "x": 1760,
+      "y": 180
+    },
+    {
+      "type": "burrow",
+      "id": "home",
+      "x": 1740,
+      "y": 540
+    }
+  ],
+  "spawn": {
+    "x": 300,
+    "y": 780,
+    "direction": "right",
+    "interval_s": 0.85
+  },
+  "creatures": [
+    {
+      "type": "sleepwalker",
+      "color": "pink"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "teal"
+    },
+    {
+      "type": "sleepwalker",
+      "color": "purple"
+    }
+  ],
+  "nudges": 0,
+  "tray": [
+    {
+      "part": "rope",
+      "count": 1
+    },
+    {
+      "part": "pulley",
+      "count": 1
+    }
+  ],
+  "flavour": "contraption",
+  "placement": "free",
+  "par_parts": 2,
+  "difficulty": 6,
+  "teaches": [
+    "rope",
+    "pulley"
+  ],
+  "tutorial": false,
+  "target_times": {
+    "solve_s": 90,
+    "machine_s": 24
+  },
+  "background": {
+    "scene": "The Great Flood Ascent",
+    "image": "assets/backgrounds/01-dark-forest/18.png"
+  },
+  "flood": {
+    "y": 840,
+    "delay_s": 4,
+    "rise": 45,
+    "top": 370,
+    "drain": "drain"
+  },
+  "solutions": [
+    {
+      "name": "Three home",
+      "parts": [
+        {
+          "part": "pulley",
+          "x": 870,
+          "y": 130,
+          "id": "wheel"
+        },
+        {
+          "part": "rope",
+          "x": 1175.0,
+          "y": 490.0,
+          "via": "wheel",
+          "from": "pail",
+          "to": "drain"
+        }
+      ],
+      "taps": [
+        {
+          "target": "sling",
+          "angle": 46,
+          "power": 1.07,
+          "action": "fire",
+          "at_s": 8.85
+        },
+        {
+          "target": "pip",
+          "at": "build"
+        }
+      ]
+    }
+  ],
+  "must_fail": [
+    {
+      "name": "Untouched",
+      "parts": [],
+      "taps": []
+    },
+    {
+      "name": "Shot alone",
+      "parts": [],
+      "taps": [
+        {
+          "target": "sling",
+          "angle": 46,
+          "power": 1.07,
+          "action": "fire",
+          "at_s": 8.85
+        }
+      ]
+    },
+    {
+      "name": "Missing shot",
+      "parts": [
+        {
+          "part": "pulley",
+          "x": 870,
+          "y": 130,
+          "id": "wheel"
+        },
+        {
+          "part": "rope",
+          "x": 1175.0,
+          "y": 490.0,
+          "via": "wheel",
+          "from": "pail",
+          "to": "drain"
+        }
+      ],
+      "taps": []
+    }
+  ]
+}

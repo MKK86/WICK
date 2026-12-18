@@ -44,7 +44,7 @@ Review fx-v1-08 {"parts":[{"part":"fan","x":1014,"y":780,"facing":"right","knobs
 |---|---|---|---|---|
 | 01-01 | pass | 2412 / 4 | 1 / 1 | Bridge and free Pip 100%, Bridge only 100% |
 | 01-02 | pass | 2419 / 12 | 1 / 1 | Roll to the button 100%, Roll and free Pip 100% |
-| 01-03 | pass | 2417 / 10 | 0 / 1 | Fling into the bucket 100%, Fling and free Pip 100% |
+| 01-03 | pass | 2411 / 4 | 1 / 1 | Fling into the bucket 100%, Fling and free Pip 100% |
 | 01-04 | pass | 2417 / 1629 | 1 / 1 | Seed into the bucket 95%, Jump the ravine 100%, Seed in and Pip 95% |
 | 01-05 | pass | 2408 / 1672 | 1 / 1 | Bridge for Snip 100%, Blow Snip across 100%, Bridge and Pip 100% |
 | 01-06 | pass | 2407 / 1555 | 1 / 1 | Funnel them in 85%, Bounce them back 85% |
@@ -64,8 +64,6 @@ Review fx-v1-08 {"parts":[{"part":"fan","x":1014,"y":780,"facing":"right","knobs
 | 01-20 | pass | 2423 / 1512 | 1 / 1 | Owl, then beast 100%, Lantern, then beast 100%, Owl, beast and Pip 100%, Gate and fan 85% |
 
 ~~~
-Review 01-03 {"name":"empty","parts":[],"taps":[{"action":"nudge","target":"seed","direction":1,"at":"build"}]}
-Below par on 01-03 — check optional rescue cost.
 Review 01-04 {"parts":[{"part":"plank","x":1340,"y":780,"knobs":{"length":2.97}},{"part":"seesaw","x":1107,"y":780}],"taps":[],"name":"search"}
 Review 01-04 {"parts":[{"part":"spring","x":899,"y":780,"facing":"left","knobs":{"tension":0.94,"angle":8.16}},{"part":"plank","x":1098,"y":780,"knobs":{"length":2.64}},{"part":"seesaw","x":1342,"y":780}],"taps":[],"name":"search"}
 Review 01-04 {"parts":[{"part":"plank","x":703,"y":425,"knobs":{"length":1.73}},{"part":"seesaw","x":1215,"y":908}],"taps":[],"name":"search"}

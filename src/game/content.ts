@@ -12,7 +12,16 @@ const campaign = Object.values(
     import: "default",
   }),
 );
-export const levels = campaign.sort((a, b) => a.id.localeCompare(b.id));
+const ordered = campaign.sort((a, b) => a.id.localeCompare(b.id));
+export const levels =
+  import.meta.env.VITE_FORGE === "1"
+    ? Object.values(
+        import.meta.glob<Level>("../../content/_forge/machines/*.json", {
+          eager: true,
+          import: "default",
+        }),
+      ).sort((a, b) => a.id.localeCompare(b.id))
+    : ordered;
 export const scenes = import.meta.glob("../../content/cutscenes/*.json", {
   eager: true,
   import: "default",

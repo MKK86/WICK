@@ -14,6 +14,17 @@ export function snap(level: Level, p: Piece) {
     }
     return;
   }
+  if (p.part === "pulley") {
+    const bucket = level.fixed.find(
+      (o) =>
+        o.type === "bucket" &&
+        o.eyelet &&
+        p.y < o.y - 100 &&
+        Math.abs(o.x - p.x) <= 90,
+    );
+    if (bucket) p.x = bucket.x;
+    return;
+  }
   if (p.part === "lantern_weight") {
     const anchor = level.fixed.find(
       (o) =>

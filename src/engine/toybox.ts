@@ -25,6 +25,7 @@ import { solid } from "../parts/shadow_moss";
 import { silence } from "../parts/music_box";
 import { held } from "../parts/light_button";
 import { stay } from "../parts/perch";
+import { deck } from "../parts/raft";
 import { ferryX } from "../parts/leaf_ferry";
 import { dispense } from "./hatch";
 import { lowered } from "./drawbridge";
@@ -43,6 +44,7 @@ const surfaces = [
   "perch",
   "conveyor",
   "leaf_ferry",
+  "raft",
 ];
 const contactTypes = new Set([
   ...surfaces,
@@ -261,7 +263,7 @@ export class Toybox {
       ph.bodies.set(k, b);
     } else if (surfaces.includes(t)) {
       b = ph.box(k, o.x, o.y + 9, width(o), 18, 0, (a * 180) / Math.PI);
-      if (t === "leaf_ferry") b.setKinematic();
+      if (t === "leaf_ferry" || t === "raft") b.setKinematic();
     } else if (
       t === "glow_mushroom" &&
       this.nodes.some((n) => n.type === "rope" && [n.from, n.to].includes(k))
@@ -327,6 +329,28 @@ export class Toybox {
     if (!n) return;
     if (t.action === "cut" && n.type === "rope" && n.cuttable) {
       this.cut(n);
+      return;
+    }
+    if (n.manual && (t.action === "aim" || t.action === "fire")) {
+      if (
+        t.aimAt ||
+        t.angle === undefined ||
+        t.power === undefined ||
+        !n.load ||
+        this.fired.has(n.id)
+      )
+        return;
+      const angle = Math.max(0, Math.min(180, t.angle)),
+        power = Math.max(0.25, Math.min(1.5, t.power));
+      if (t.action === "aim" && t.at === "build" && n.manual === "build") {
+        n.knobs = { ...n.knobs, angle, power };
+        this.armed.add(n.id);
+      }
+      if (t.action === "fire" && t.at !== "build" && n.manual === "live") {
+        const v = shot(angle, power);
+        this.spawn(n, n.load, v.vx, v.vy);
+        this.fired.add(n.id);
+      }
       return;
     }
     if (t.at !== "build") return;
@@ -504,7 +528,7 @@ export class Toybox {
     };
   }
   // Resolve sources before consumers so JSON order doesn't add a tick per gear.
-  motors() {
+  motors(preview = false) {
     this.power.clear();
     const queue: Fixture[] = [];
     for (const n of this.nodes) {
@@ -523,7 +547,7 @@ export class Toybox {
             )
           ) {
             speed = dir(f);
-            this.used.add(f.id);
+            if (!preview) this.used.add(f.id);
           }
         speed ||= spin(dir(n), this.times.get(n.id) ?? 0, this.tick);
       } else if (n.type === "nutkin") {
@@ -561,7 +585,7 @@ export class Toybox {
       }
     }
     for (const n of queue) {
-      this.used.add(n.id);
+      if (!preview) this.used.add(n.id);
       for (const c of this.nodes)
         if (c.type === "drive_band" && this.live(c)) {
           const other = this.node(n.id === c.from ? c.to : c.from);
@@ -577,9 +601,10 @@ export class Toybox {
             other.type === "gear" ? reverse(speed) : speed,
           );
           queue.push(other);
-          this.used.add(c.id);
+          if (!preview) this.used.add(c.id);
         }
     }
+    if (preview) return;
     for (const n of this.nodes)
       if (
         ["gear", "nutkin", "windmill", "conveyor"].includes(n.type) &&
@@ -687,7 +712,68 @@ export class Toybox {
       this.log(k, "leapt");
     }
   }
+  armed = new Set<string>();
+  fired = new Set<string>();
+  docked = new Set<string>();
+  waitingOnRaft(p: Walker) {
+    return this.nodes.some(
+      (n) =>
+        n.type === "raft" &&
+        n.landing &&
+        !this.docked.has(n.id) &&
+        Math.abs(p.y - this.at(n).y + 9) < 2 &&
+        Math.abs(p.x - n.x) <= width(n) / 2 &&
+        (p.x - n.x) * p.dir >= width(n) / 2 - 52 - 86 * p.index,
+    );
+  }
+  private float(o: Fixture, b: Body) {
+    if (this.docked.has(o.id)) return;
+    const prev = this.at(o).y - 9,
+      dock = o.landing?.[1];
+    let next = deck(o.y, this.s.sap, dock);
+    if (dock !== undefined && (this.times.has(o.id) || next <= dock + 90)) {
+      if (!this.times.has(o.id)) {
+        this.times.set(o.id, this.tick);
+        this.log(o.id, "caught the rail");
+        this.s.events.push("plate");
+      }
+      next = Math.max(dock, prev - 2);
+    }
+    if (
+      this.s.drainAt !== undefined &&
+      this.s.people.some(
+        (p) =>
+          !p.home &&
+          Math.abs(p.x - o.x) < width(o) / 2 &&
+          Math.abs(p.y - prev) < 2,
+      ) &&
+      dock !== undefined &&
+      !this.times.has(o.id) &&
+      this.tick - this.s.drainAt >= 60
+    )
+      this.s.lose("The raft missed the catch");
+
+    if (next === o.landing?.[1]) {
+      this.docked.add(o.id);
+      this.log(o.id, "docked");
+    }
+    if (next === prev) return;
+    if (next < o.y && !this.used.has(o.id)) this.log(o.id, "floats on the sap");
+    b.setPosition(vector(o.x, next + 9));
+    for (const p of this.s.people)
+      if (
+        !p.home &&
+        !p.air &&
+        Math.abs(p.x - o.x) <= width(o) / 2 &&
+        Math.abs(p.y - prev) < 2
+      ) {
+        p.y = next;
+        p.top = next;
+      }
+  }
   before() {
+    for (const n of this.nodes)
+      if (n.type === "raft") this.float(n, this.body(n)!);
     const s = this.s;
     this.next.clear();
     for (const [id, t] of this.transit)
@@ -773,7 +859,13 @@ export class Toybox {
           }
         }
       }
-      if (t === "slingshot_flower" && this.tick === 0 && o.load) {
+      if (
+        t === "slingshot_flower" &&
+        this.tick === 0 &&
+        o.load &&
+        (!o.manual || this.armed.has(k))
+      ) {
+        this.fired.add(k);
         const v = shot(o.knobs?.angle, o.knobs?.power);
         this.spawn(o, o.load, v.vx, v.vy);
       }
@@ -793,7 +885,9 @@ export class Toybox {
         this.signals.set(k, pull);
         // As the bridge lowers, pay out one cell of cable on the bucket side.
         const bucket = ends.find((e) => e.type === "bucket");
-        const bridge = ends.find((e) => e.type === "drawbridge");
+        const bridge = ends.find(
+          (e) => e.type === "drawbridge" || (e.type === "gate" && e.eyelet),
+        );
         const joint = s.ropes.get(k);
         if (pull && !pulled && joint && bucket && bridge) {
           const anchor = this.body(this.node(o.via) ?? bridge)!,
@@ -1040,6 +1134,7 @@ export class Toybox {
       }
       if (
         t === "slingshot_flower" &&
+        !o.manual &&
         distance(p, h) < 48 &&
         first(h) &&
         !h.id.startsWith(k + "#")
@@ -1179,6 +1274,9 @@ export class Toybox {
   }
   snapshot() {
     return [
+      [...this.armed],
+      [...this.fired],
+      [...this.docked],
       [...this.times],
       [...this.power],
       [...this.frozen],
