@@ -1,0 +1,155 @@
+{
+ "id": "pt-02",
+ "world": "01-dark-forest",
+ "title": "Out of Reach",
+ "intro_text": "The bell for the first door is on the wrong side of it.",
+ "tutorial": false,
+ "difficulty": 3,
+ "teaches": [
+  "button",
+  "seed"
+ ],
+ "terrain": [
+  {
+   "type": "ground",
+   "points": [
+    [
+     0,
+     780
+    ],
+    [
+     1920,
+     780
+    ],
+    [
+     1920,
+     1080
+    ],
+    [
+     0,
+     1080
+    ]
+   ]
+  }
+ ],
+ "fixed": [
+  {
+   "type": "button",
+   "id": "bell1",
+   "x": 480,
+   "y": 780,
+   "target": "door2"
+  },
+  {
+   "type": "gate",
+   "id": "door1",
+   "x": 840,
+   "y": 780
+  },
+  {
+   "type": "button",
+   "id": "bell2",
+   "x": 1200,
+   "y": 780,
+   "target": "door1"
+  },
+  {
+   "type": "gate",
+   "id": "door2",
+   "x": 1680,
+   "y": 780
+  },
+  {
+   "type": "burrow",
+   "id": "burrow",
+   "x": 1800,
+   "y": 780
+  }
+ ],
+ "creatures": [
+  {
+   "type": "sleepwalker",
+   "color": "pink"
+  },
+  {
+   "type": "sleepwalker",
+   "color": "teal"
+  },
+  {
+   "type": "sleepwalker",
+   "color": "purple"
+  }
+ ],
+ "spawn": {
+  "x": 195,
+  "y": 780,
+  "direction": "right",
+  "interval_s": 1.5
+ },
+ "tray": [
+  {
+   "part": "seed",
+   "count": 1
+  },
+  {
+   "part": "perch",
+   "count": 1
+  }
+ ],
+ "hints": "A seed resting on a bell rings it once, and walkers can't flip it after that.",
+ "placement": "free",
+ "par_parts": 1,
+ "target_times": {
+  "solve_s": 120,
+  "machine_s": 45
+ },
+ "solutions": [
+  {
+   "name": "Seed on the far bell",
+   "parts": [
+    {
+     "part": "seed",
+     "x": 1200,
+     "y": 760
+    }
+   ],
+   "taps": []
+  }
+ ],
+ "must_fail": [
+  {
+   "name": "No parts",
+   "parts": [],
+   "taps": []
+  },
+  {
+   "name": "Seed on the near bell",
+   "parts": [
+    {
+     "part": "seed",
+     "x": 480,
+     "y": 760
+    }
+   ],
+   "taps": []
+  },
+  {
+   "name": "Perch only",
+   "parts": [
+    {
+     "part": "perch",
+     "x": 720,
+     "y": 780
+    }
+   ],
+   "taps": []
+  }
+ ],
+ "background": {
+  "image": "assets/backgrounds/01-dark-forest/03.png",
+  "scene": "playtest"
+ },
+ "story_clues": [],
+ "music_override": null,
+ "nudges": 0
+}

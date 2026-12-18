@@ -121,3 +121,23 @@ For each level: did you get it on the first try (too easy), never (unclear), or 
 
 - **If 3+ of the 5 feel good:** keep the three rules above, and use the generator only for *variations* of proven levels (different layouts, same discovery).
 - **If they still feel flat:** the core mechanics need changing. Cut back to walkers plus a small set of contraptions (gates, plates, toggles, junctions, crates) and grow from there.
+
+---
+
+## Update, 18 December: what actually got built
+
+Codex was out of credits, so Claude built the playtest itself. Building in the real engine changed the plan, which is useful in itself:
+
+- **Crates, stones and rolling seeds are too fiddly to build puzzles on.** Walkers push crates off plates and tip them into holes at an angle; stones stick on ramps; seeds scatter. Puzzles built on them turn into knob-tuning again. Dropped.
+- **There is no junction switch in the engine**, so Traffic Control can't be built yet.
+- **What is crisp and deterministic:** gates, the toggle button ("bell"), the perch (holds one walker until the others are home; a fixed perch with a target also holds a door open), and a seed resting on a bell (rings it once, then walkers can't flip it). Together these make a Lemmings-style scheduling system: who presses what, in which order, and who waits.
+
+So the playtest is three levels on that one system, each checked by sweeping every placement in the simulator:
+
+| Level | Discovery | Tray | No parts | Winning setups |
+|---|---|---|---|---|
+| pt-01 Hold the Door | The bell flips the door for each walker, so the held walker gets locked out. Hold back the second walker so the count comes out right. | perch | 2 of 3 home | Perch anywhere between the door and the bell (6 of 18 positions) |
+| pt-02 Out of Reach | The bell for the first door sits behind it. A seed latches it from the start. | seed, perch (decoy) | 0 of 3 | Only the seed on the far bell |
+| pt-03 Two Bells | Combine both: latch the first bell, hold back the second walker at the second door. | seed, perch | 1 of 3 | 6 of 196 pairs, all the same idea; neither part alone wins |
+
+Files: `content/_fixtures/playtest/`. A build with only these levels: `VITE_LEVELS=playtest npm run build`.

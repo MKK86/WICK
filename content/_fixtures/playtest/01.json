@@ -1,0 +1,145 @@
+{
+ "id": "pt-01",
+ "world": "01-dark-forest",
+ "title": "Hold the Door",
+ "intro_text": "One walker holds the door. Who holds it for them?",
+ "tutorial": false,
+ "difficulty": 3,
+ "teaches": [
+  "perch",
+  "button"
+ ],
+ "terrain": [
+  {
+   "type": "ground",
+   "points": [
+    [
+     0,
+     780
+    ],
+    [
+     1920,
+     780
+    ],
+    [
+     1920,
+     1080
+    ],
+    [
+     0,
+     1080
+    ]
+   ]
+  }
+ ],
+ "fixed": [
+  {
+   "type": "perch",
+   "id": "hold",
+   "x": 660,
+   "y": 780,
+   "target": "door"
+  },
+  {
+   "type": "gate",
+   "id": "door",
+   "x": 1080,
+   "y": 780
+  },
+  {
+   "type": "button",
+   "id": "bell",
+   "x": 1440,
+   "y": 780,
+   "target": "door"
+  },
+  {
+   "type": "burrow",
+   "id": "burrow",
+   "x": 1790,
+   "y": 780
+  }
+ ],
+ "creatures": [
+  {
+   "type": "sleepwalker",
+   "color": "pink"
+  },
+  {
+   "type": "sleepwalker",
+   "color": "teal"
+  },
+  {
+   "type": "sleepwalker",
+   "color": "purple"
+  }
+ ],
+ "spawn": {
+  "x": 195,
+  "y": 780,
+  "direction": "right",
+  "interval_s": 1.5
+ },
+ "tray": [
+  {
+   "part": "perch",
+   "count": 1
+  }
+ ],
+ "hints": "The bell flips the door every time someone steps on it.",
+ "placement": "free",
+ "par_parts": 1,
+ "target_times": {
+  "solve_s": 120,
+  "machine_s": 40
+ },
+ "solutions": [
+  {
+   "name": "Hold back the second walker",
+   "parts": [
+    {
+     "part": "perch",
+     "x": 1260,
+     "y": 780
+    }
+   ],
+   "taps": []
+  }
+ ],
+ "must_fail": [
+  {
+   "name": "No parts",
+   "parts": [],
+   "taps": []
+  },
+  {
+   "name": "Perch before the door",
+   "parts": [
+    {
+     "part": "perch",
+     "x": 900,
+     "y": 780
+    }
+   ],
+   "taps": []
+  },
+  {
+   "name": "Perch past the bell",
+   "parts": [
+    {
+     "part": "perch",
+     "x": 1620,
+     "y": 780
+    }
+   ],
+   "taps": []
+  }
+ ],
+ "background": {
+  "image": "assets/backgrounds/01-dark-forest/03.png",
+  "scene": "playtest"
+ },
+ "story_clues": [],
+ "music_override": null,
+ "nudges": 0
+}

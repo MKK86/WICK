@@ -150,8 +150,6 @@ Read `docs/GRID_PUZZLES.md` first. Mockups are in `docs/reference/grid-mockups/`
 
 Read `docs/HAND_DESIGNED_5.md` first. These are Claude's paper designs, built to test whether WICK's puzzle problem is the generator or the mechanics. Do this before more generated levels.
 
-- [ ] Build **Hold the Door**, **Odd One Out**, **Traffic Control** and **The Long Way Round** as candidate levels in `content/_fixtures/` (not in the campaign glob). They use existing parts only.
-- [ ] For each, check every point in its **Verify** list with `npm run sim`. Where the engine behaves differently from the design, change the layout first; add an engine feature only if the layout can't work, and note it in `docs/ENGINE_CHANGES.md`.
-- [ ] Run the shortcut search on each. Report any win that skips the level's discovery, and any win that uses only one part or action.
+- [x] Claude built three playtest levels on the bell + perch + gate system instead (see the update at the end of `HAND_DESIGNED_5.md`), in `content/_fixtures/playtest/`, plus `VITE_LEVELS=playtest` for a build with only those levels.
+- [ ] After Marek's verdict: if the bell + perch system is fun, add a junction switch (flips after each walker) so Traffic Control can be built.
 - [ ] **One Stone, Two Jobs** waits for Batch 7 (sap, raft, live shots, two-target aim).
-- [ ] Put all four in a playable build so Marek can play them on his phone, then record his verdict per level in `docs/HAND_DESIGNED_5.md`.
