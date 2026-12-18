@@ -143,3 +143,13 @@ Read `docs/GRID_PUZZLES.md` first. Mockups are in `docs/reference/grid-mockups/`
 - [ ] Mirrors and light beams.
 - [ ] Colour-matched doors, plates and burrows.
 - [ ] Share replay as a 9:16 video and a "Can you solve this?" still.
+
+---
+
+## Batch 8: Five hand-designed levels (paper test)
+
+Read `docs/HAND_DESIGNED_5.md` first. These are Claude's paper designs, built to test whether WICK's puzzle problem is the generator or the mechanics. Do this before more generated levels.
+
+- [x] Claude built three playtest levels on the bell + perch + gate system instead (see the update at the end of `HAND_DESIGNED_5.md`), in `content/_fixtures/playtest/`, plus `VITE_LEVELS=playtest` for a build with only those levels.
+- [ ] After Marek's verdict: if the bell + perch system is fun, add a junction switch (flips after each walker) so Traffic Control can be built.
+- [ ] **One Stone, Two Jobs** waits for Batch 7 (sap, raft, live shots, two-target aim).

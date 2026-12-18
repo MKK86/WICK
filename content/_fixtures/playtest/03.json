@@ -1,0 +1,168 @@
+{
+ "id": "pt-03",
+ "world": "01-dark-forest",
+ "title": "Two Bells",
+ "intro_text": "Two doors, two bells, one walker on guard.",
+ "tutorial": false,
+ "difficulty": 3,
+ "teaches": [
+  "button",
+  "perch",
+  "seed"
+ ],
+ "terrain": [
+  {
+   "type": "ground",
+   "points": [
+    [
+     0,
+     780
+    ],
+    [
+     1920,
+     780
+    ],
+    [
+     1920,
+     1080
+    ],
+    [
+     0,
+     1080
+    ]
+   ]
+  }
+ ],
+ "fixed": [
+  {
+   "type": "button",
+   "id": "bell1",
+   "x": 600,
+   "y": 780,
+   "target": "door1"
+  },
+  {
+   "type": "gate",
+   "id": "door1",
+   "x": 780,
+   "y": 780
+  },
+  {
+   "type": "perch",
+   "id": "hold",
+   "x": 1020,
+   "y": 780,
+   "target": "door2"
+  },
+  {
+   "type": "gate",
+   "id": "door2",
+   "x": 1260,
+   "y": 780
+  },
+  {
+   "type": "button",
+   "id": "bell2",
+   "x": 1560,
+   "y": 780,
+   "target": "door2"
+  },
+  {
+   "type": "burrow",
+   "id": "burrow",
+   "x": 1800,
+   "y": 780
+  }
+ ],
+ "creatures": [
+  {
+   "type": "sleepwalker",
+   "color": "pink"
+  },
+  {
+   "type": "sleepwalker",
+   "color": "teal"
+  },
+  {
+   "type": "sleepwalker",
+   "color": "purple"
+  }
+ ],
+ "spawn": {
+  "x": 195,
+  "y": 780,
+  "direction": "right",
+  "interval_s": 1.5
+ },
+ "tray": [
+  {
+   "part": "seed",
+   "count": 1
+  },
+  {
+   "part": "perch",
+   "count": 1
+  }
+ ],
+ "hints": "Each bell flips its door every time something new touches it.",
+ "placement": "free",
+ "par_parts": 2,
+ "target_times": {
+  "solve_s": 120,
+  "machine_s": 45
+ },
+ "solutions": [
+  {
+   "name": "Latch the first bell, hold back the second walker",
+   "parts": [
+    {
+     "part": "seed",
+     "x": 600,
+     "y": 760
+    },
+    {
+     "part": "perch",
+     "x": 1440,
+     "y": 780
+    }
+   ],
+   "taps": []
+  }
+ ],
+ "must_fail": [
+  {
+   "name": "No parts",
+   "parts": [],
+   "taps": []
+  },
+  {
+   "name": "Seed only",
+   "parts": [
+    {
+     "part": "seed",
+     "x": 600,
+     "y": 760
+    }
+   ],
+   "taps": []
+  },
+  {
+   "name": "Perch only",
+   "parts": [
+    {
+     "part": "perch",
+     "x": 1440,
+     "y": 780
+    }
+   ],
+   "taps": []
+  }
+ ],
+ "background": {
+  "image": "assets/backgrounds/01-dark-forest/03.png",
+  "scene": "playtest"
+ },
+ "story_clues": [],
+ "music_override": null,
+ "nudges": 0
+}
